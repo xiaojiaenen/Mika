@@ -4,6 +4,11 @@ name: Mika Dev APK
 # (Actions › Mika Dev APK › Run workflow).
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Also publish the built APKs as a pre-release on GitHub Releases"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,6 +22,9 @@ jobs:
     name: Build and upload Mika Dev
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # 发布 pre-release 要写权限;不开发布时也是一次读,不影响别的 job。
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -62,6 +70,33 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
+      # 可选:把这两个 APK 发成 pre-release。debug 签名、带 .dev 包名,只给测试用;
+      # 标成 pre-release 是为了不进 App 内更新器——它只认 latest 正式版。
+      - name: Publish pre-release
+        if: ${{ inputs.publish_release }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          short="${GITHUB_SHA::7}"
+          tag="dev-${short}"
+          title="Dev build ${short}"
+          notes=$(cat <<EOF
+          Dev build from \`${GITHUB_REF_NAME}\` at ${short}.
+
+          These are **debug-signed** test builds (package \`com.wangzan101.mika.dev\`), not the released app.
+          - \`Mika-Dev-*.apk\` — the app
+          - \`MikaHook-*.apk\` — optional LSPosed module for apps that pin certificates
+
+          A SHA256SUMS.txt is included.
+          EOF
+          )
+          # 已存在同名 tag 就直接复用,否则基于当前提交建一个
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" --notes "$notes" --prerelease
+          gh release upload "$tag" dist/test-apk/*.apk dist/test-apk/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url -q .url
       - name: Upload test reports on failure
         if: failure()
         uses: actions/upload-artifact@v7
