@@ -249,6 +249,11 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         // 已 root 的手机上用户打开了「允许 Mika 执行 root 命令」才登记 root 工具(子任务、条件检查不给)
         root = phoneServices.shellManager.root.takeIf { !conditionCheck && it.commandsAllowed() }
             ?.let { r -> RootCommands(RootShell::su, r::commandsAllowed) { a -> if (a == null) r.suGone() else r.commandsDenied(a) } },
+        // root 的后台命令、文件进出、按 App 抓包:同一个开关下给;抓包还要 Mika 自己的根证书
+        rootAdmin = rootAdmin.takeIf { !conditionCheck && phoneServices.shellManager.root.commandsAllowed() },
+        rootCapture = rootCapture.takeIf { !conditionCheck && phoneServices.shellManager.root.commandsAllowed() },
+        rootCaptureCa = rootCapture.takeIf { !conditionCheck && phoneServices.shellManager.root.commandsAllowed() }?.caPem(),
+        hookModule = hookModule.takeIf { !conditionCheck && phoneServices.shellManager.root.commandsAllowed() },
         // 看/操作 Mika 自己;开关关着时只给只读状态
         self = selfPort,
         selfOperate = selfPort?.takeIf { FeatureFlags.get(service).selfOperate() },

@@ -1,0 +1,1 @@
+Stop capturing and put the phone back: the redirect rules for that app are removed, the injected certificate is taken out of the app's trust store, and the local proxy shuts down. Without sessionId every session stops and every redirect is undone. Stop as soon as the user has what they need; until then that app's traffic goes through Mika.

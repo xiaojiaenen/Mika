@@ -182,7 +182,7 @@
     <string name="phone_root_commands_title">允许执行 root 命令?</string>
     <string name="phone_root_commands_warning">root 命令能修改或删除手机上的任何东西,包括其他 App 的数据,甚至可能让手机无法正常使用。打开就是授权:Mika 执行 root 命令时不再逐条问你。没人看着、或不是在手机上发起的任务(定时、渠道、电脑发起的)里,会修改或删除东西的 root 命令不会执行。明白风险再打开。</string>
     <string name="phone_root_commands_confirm">允许</string>
-    <string name="phone_root_commands_note">这与启动助手相互独立。开启后,助手仍以受限身份运行,只是任务中会增加 root 命令工具。</string>
+    <string name="phone_root_commands_note">这与启动助手相互独立。开启后,助手仍以受限身份运行,只是任务中会增加 root 工具:跑命令、后台长命令、读写任意文件(含其他 App 的私有数据)、以及对某个 App 抓接口和改包。抓包只影响你点名的那个 App,停掉即恢复。</string>
     <string name="phone_root_note">检测到这台手机上有 su。用 root 启动的手机助手仍以同样的受限身份运行,权限和经无线调试启动时一样。</string>
     <string name="phone_root_entry_on">自动启动助手;root 命令已开启</string>
     <string name="phone_root_entry_off">自动启动助手;root 命令已关闭</string>

@@ -27,6 +27,8 @@ cli() {
 app() {
   # assembleDebug 验证单测碰不到的打包路径；设备测试只编译、不运行。
   ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:compileDebugAndroidTestKotlin --stacktrace
+  # LSPosed 模块:单独一个 APK,单测 + 打包 + Lint 一并查(它不在 app 的构建图里)。
+  ./gradlew :companions:mika-hook:testDebugUnitTest :companions:mika-hook:assembleDebug :companions:mika-hook:lintDebug --stacktrace
   # 存量问题冻结在 app/lint-baseline.xml，只拦新增的错误级问题。
   ./gradlew :app:lintDebug --stacktrace
 }

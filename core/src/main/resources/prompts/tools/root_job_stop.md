@@ -1,0 +1,1 @@
+Stop a background root command started by root_run_command with background: true. Its process group is ended and no more output is produced. Use it when the user no longer needs the command, or before starting another one when several are already running.

@@ -1,0 +1,1 @@
+Show the capture sessions running now: which app each one follows, the local proxy port, whether HTTPS is decrypted, how many requests it has recorded, and when it started. Pass sessionId to also list that session's rules with their ids and match counts. Use it to check what is still running before starting another session or stopping everything.

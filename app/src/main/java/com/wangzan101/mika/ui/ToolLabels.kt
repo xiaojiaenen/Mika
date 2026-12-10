@@ -32,6 +32,16 @@ class ToolLabels(tools: () -> ToolIndex = ::knownTools, legacy: () -> LegacyName
         /** 同一动作在不同界面上说法不同的工具,按工具名取。 */
         val BY_NAME: Map<String, Int> = mapOf(
             "web_wait_for" to R.string.tool_wait_page,
+            "root_job_output" to R.string.tool_root_job_output,
+            "root_job_stop" to R.string.tool_root_job_stop,
+            "root_copy_out" to R.string.tool_root_copy_out,
+            "root_copy_in" to R.string.tool_root_copy_in,
+            "root_delete" to R.string.tool_root_delete,
+            "root_capture_start" to R.string.tool_root_capture_start,
+            "root_capture_read" to R.string.tool_root_capture_read,
+            "root_capture_stop" to R.string.tool_root_capture_stop,
+            "root_capture_rule" to R.string.tool_root_capture_rule,
+            "root_capture_list" to R.string.tool_root_capture_list,
         )
 
         /** 动作 → 界面文字;中文资源与工具声明的 label 一字不差(ToolLabelsTest 核对每个声明了 label 的工具)。 */

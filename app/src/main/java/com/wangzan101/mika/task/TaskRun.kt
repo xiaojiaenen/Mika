@@ -312,6 +312,40 @@ class TaskRun(
         private set
     /** App 给的手机服务(共用的 shell 连接、「去设置」提示)、记忆、经验路线、异常退出后的恢复。 */
     internal val phoneServices = PhoneServices.of(service)
+    /** root 的后台命令、文件进出、按 App 抓包:一个任务一份,任务结束时收场。 */
+    internal val rootAdmin by lazy {
+        com.wangzan101.mika.cap.root.RootAdmin(
+            su = { com.wangzan101.mika.cap.phone.setup.RootShell.su() },
+            allowed = { phoneServices.shellManager.root.commandsAllowed() },
+            privateDir = java.io.File(service.cacheDir, "mika-root"),
+        )
+    }
+    internal val rootCapture by lazy {
+        com.wangzan101.mika.core.cap.root.RootCapture(rootAdmin, java.io.File(service.filesDir, "root-capture"))
+    }
+    /** 给 Mika Hook 模块推配置:模块在目标 App 里替我们接管证书校验、记明文。 */
+    internal val hookModule by lazy {
+        com.wangzan101.mika.cap.root.AndroidHookModule(
+            admin = rootAdmin,
+            shell = { cmd ->
+                when (val r = rootCommands()?.run(cmd, 20_000)) {
+                    is com.wangzan101.mika.core.cap.root.RootRun.Done -> r.stdout + r.stderr
+                    else -> ""
+                }
+            },
+            cacheDir = java.io.File(service.cacheDir, "mika-hook"),
+        )
+    }
+
+    /** 一条能跑 root 命令的端口;开关没开时为 null。 */
+    private fun rootCommands(): com.wangzan101.mika.core.cap.root.RootPort? {
+        val r = phoneServices.shellManager.root
+        if (!r.commandsAllowed()) return null
+        return com.wangzan101.mika.cap.root.RootCommands(
+            com.wangzan101.mika.cap.phone.setup.RootShell::su,
+            r::commandsAllowed,
+        ) { a -> if (a == null) r.suGone() else r.commandsDenied(a) }
+    }
     internal val memoryRuntime = MemoryRuntime.of(service)
     internal val routeStore = FileRouteStore.shared(service)
     internal val recovery = TaskRecovery.of(service)

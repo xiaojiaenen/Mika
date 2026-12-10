@@ -27,7 +27,11 @@ import kotlinx.serialization.json.JsonObject
 internal fun allCapabilitiesDispatcher() = toolDispatcher(FakeScreen(), web = FakeWebPort(), sandbox = FakeSandbox(), workspace = { "w" }, audio = NoAudioPort, audioSaveEnabled = true, audioSpeakTool = true, transcribe = NoTranscribePort,
             image = NoImagePort, imageSaveEnabled = true, video = NoVideoPort, videoGeneration = NoVideoGeneration, root = object : com.wangzan101.mika.core.cap.root.RootPort {
             override suspend fun run(command: String, timeoutMs: Long) = com.wangzan101.mika.core.cap.root.RootRun.Unavailable
-        }, deviceFiles = object : com.wangzan101.mika.core.cap.devicefiles.DeviceFilesPort {
+        },
+        rootAdmin = NoRootAdmin,
+        rootCapture = NoRootCapture,
+        rootCaptureCa = "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----",
+        deviceFiles = object : com.wangzan101.mika.core.cap.devicefiles.DeviceFilesPort {
             override suspend fun search(query: com.wangzan101.mika.core.workspace.DeviceFileSearchQuery): com.wangzan101.mika.core.workspace.DeviceFileSearchResult = error("read call reached device files")
             override suspend fun list(path: String?, cursor: String?, limit: Int): com.wangzan101.mika.core.cap.devicefiles.DeviceFilePage = error("read call reached device files")
             override suspend fun importFile(path: String, workspace: String): com.wangzan101.mika.core.workspace.DeviceFileImport = error("read call reached device files")
@@ -98,3 +102,38 @@ private object NoImagePort : ImagePort {
         override suspend fun store(image: GeneratedImage, nameHint: String?, prompt: String) = StoredImage("/workspace/out/images/x.png", 0, 0, 0)
         override suspend fun saveToGallery(path: String, name: String?) = SavedImage("Pictures/Mika/x.png", "content://x", 0)
     }
+
+/** 给 ToolRiskTest 用的空 root 端口:每个方法都是空实现,只是为了把 root 那一组工具都登记出来。 */
+private object NoRootAdmin : com.wangzan101.mika.core.cap.root.RootAdminPort {
+    override suspend fun startJob(command: String, timeoutSec: Int) = com.wangzan101.mika.core.cap.root.RootJobStart("j", 1)
+    override suspend fun readJob(id: String, offset: Long, waitMs: Long): com.wangzan101.mika.core.cap.root.RootJobRead? = null
+    override suspend fun stopJob(id: String): Boolean = false
+    override suspend fun listJobs(): List<com.wangzan101.mika.core.cap.root.RootJobInfo> = emptyList()
+    override fun cleanupInBackground() {}
+    override suspend fun exportFile(source: String, maxBytes: Long) = com.wangzan101.mika.core.cap.root.RootExport(source, 0, false)
+    override suspend fun importFile(appPath: String, target: String) {}
+    override suspend fun injectCa(packageName: String, caDir: String) = com.wangzan101.mika.core.cap.root.RootCaInjection(packageName, 1, caDir, "/x")
+    override suspend fun removeCaInjection(packageName: String): Boolean = false
+    override suspend fun injectedPackages(): List<String> = emptyList()
+    override suspend fun addRedirect(uid: Int, ports: List<Int>, toPort: Int) {}
+    override suspend fun removeRedirect(uid: Int, ports: List<Int>, toPort: Int) {}
+    override suspend fun redirects(): List<com.wangzan101.mika.core.cap.root.RootRedirect> = emptyList()
+    override suspend fun identity(packageName: String): com.wangzan101.mika.core.cap.root.RootAppIdentity? = null
+    override suspend fun installSystemCa(caPem: String) = com.wangzan101.mika.core.cap.root.RootCaInstall(false, "/x", "")
+    override suspend fun removeSystemCa(): Boolean = false
+}
+
+private object NoRootCapture : com.wangzan101.mika.core.cap.root.RootCapturePort {
+    override suspend fun start(
+        packageName: String, caPem: String, includeHttps: Boolean,
+        strategy: com.wangzan101.mika.core.cap.root.TrustStrategy,
+    ) = com.wangzan101.mika.core.cap.root.RootCaptureSession("s", packageName, 0, includeHttps)
+    override suspend fun stop(sessionId: String) {}
+    override suspend fun hits(sessionId: String?, urlContains: String?, limit: Int): List<com.wangzan101.mika.core.cap.root.RootCaptureHit> = emptyList()
+    override suspend fun clear(sessionId: String?) {}
+    override suspend fun addRule(sessionId: String, rule: com.wangzan101.mika.core.cap.root.RootCaptureRule): String = "r"
+    override suspend fun rules(sessionId: String): List<com.wangzan101.mika.core.cap.root.RootCaptureRuleEntry> = emptyList()
+    override suspend fun removeRule(sessionId: String, ruleId: String): Boolean = false
+    override suspend fun sessions(): List<com.wangzan101.mika.core.cap.root.RootCaptureSessionInfo> = emptyList()
+    override fun stopAllInBackground() {}
+}

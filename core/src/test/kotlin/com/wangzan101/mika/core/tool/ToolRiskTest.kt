@@ -73,6 +73,8 @@ class ToolRiskTest {
                 "image_generate", "image_edit", "image_save",
                 "video_frames", "video_info", "video_save", "video_generate", "channel_send_owner",
                 "phone_data_read", "phone_data_write", "sms_send", "copy_media_to_workspace",
+                "root_job_output", "root_job_stop", "root_copy_out", "root_copy_in", "root_delete",
+                "root_capture_start", "root_capture_read", "root_capture_stop", "root_capture_rule", "root_capture_list",
                 "miniapp_open", "miniapp_query", "miniapp_run", "miniapp_undo", "miniapp_save")
         assertEquals(refused, allTools().filter { !it.readOnly }.map { it.name }.toSet())
         // root 命令、通话工具都只在给了端口时登记:各给一个,所有工具都在

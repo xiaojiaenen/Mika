@@ -1,6 +1,7 @@
 name: Mika Dev APK
 
-# Build a dev APK from any branch on demand (Actions › Mika Dev APK › Run workflow).
+# Build a dev APK (and the Mika Hook LSPosed module) from any branch on demand
+# (Actions › Mika Dev APK › Run workflow).
 on:
   workflow_dispatch:
 
@@ -32,18 +33,26 @@ jobs:
           cache-provider: basic
       - name: Unit tests and independent test APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PdevInstall --stacktrace
+      # Mika Hook 是独立 APK(证书固定 App 的抓包),不在 app 的构建图里,单独打。
+      - name: Mika Hook module tests and APK
+        run: ./gradlew :companions:mika-hook:testDebugUnitTest :companions:mika-hook:assembleDebug --stacktrace
       - name: Prepare download
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist/test-apk
-          task_apk_name="Mika-Dev-${GITHUB_SHA::7}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/test-apk/${task_apk_name}"
+          short="${GITHUB_SHA::7}"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/test-apk/Mika-Dev-${short}.apk"
+          cp companions/mika-hook/build/outputs/apk/debug/mika-hook-debug.apk "dist/test-apk/MikaHook-${short}.apk"
           (cd dist/test-apk && sha256sum *.apk > SHA256SUMS.txt)
           {
-            printf '%s\n' '## Mika Dev test APK'
-            printf '%s\n' 'Download the Mika-Dev artifact below, unzip it, and install the APK.'
-            printf '%s\n' 'Package: com.wangzan101.mika.dev. It installs alongside Mika; configure its model and phone permissions separately.'
+            printf '%s\n' '## Mika Dev APK'
+            printf '%s\n' 'Download the Mika-Dev artifact below and unzip it. It contains two APKs:'
+            printf '%s\n' ''
+            printf '%s\n' '- **Mika-Dev-*.apk** — the app. Package: com.wangzan101.mika.dev. Installs alongside Mika; configure its model and phone permissions separately.'
+            printf '%s\n' '- **MikaHook-*.apk** — the optional LSPosed module. Only needed to capture apps that pin certificates (WeChat, Alipay, banks). Enable it in LSPosed, tick the app you want to capture, and restart that app.'
+            printf '%s\n' ''
+            printf '%s\n' 'A SHA256SUMS.txt is included.'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload test APK
         uses: actions/upload-artifact@v7
@@ -61,5 +70,7 @@ jobs:
           path: |
             app/build/test-results/testDebugUnitTest/
             app/build/reports/tests/testDebugUnitTest/
+            companions/mika-hook/build/test-results/testDebugUnitTest/
+            companions/mika-hook/build/reports/tests/testDebugUnitTest/
           if-no-files-found: ignore
           retention-days: 7

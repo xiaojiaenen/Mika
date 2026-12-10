@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="module_name">Mika Hook</string>
+    <string name="module_description">配合 Mika 抓包:让目标 App 信任 Mika 的证书(含证书固定),并记录应用层加解密明文。</string>
+
+    <string name="status_title">模块状态</string>
+    <string name="status_active">已生效</string>
+    <string name="status_inactive">未生效</string>
+    <string name="status_not_loaded">模块还没被任何 App 加载。先在 LSPosed 里启用它,并勾选要抓的 App,然后重启那个 App。</string>
+
+    <string name="trust_title">信任 Mika 的证书</string>
+    <string name="trust_desc">让这个 App 接受 Mika 抓包时现签的证书,证书固定也一并放行。关掉后 App 恢复原本的校验。</string>
+
+    <string name="crypto_title">记录应用层明文</string>
+    <string name="crypto_desc">记下 Cipher / Mac / MessageDigest 的入参和返回值,也就是加密前和解密后的内容。只记到本地日志,Mika 读它来显示明文。</string>
+
+    <string name="ca_title">Mika 的根证书</string>
+    <string name="ca_desc">抓 HTTPS 时 Mika 用这张证书现签叶子证书。这里只是让你确认它有没有配好。</string>
+    <string name="ca_missing">还没配。先在 Mika 里开始一次抓包,Mika 会把证书交给这个模块。</string>
+    <string name="ca_ok">已配置</string>
+
+    <string name="log_title">最近的记录</string>
+    <string name="log_empty">还没有记录。打开这个 App 用一会儿再回来。</string>
+    <string name="log_clear">清空</string>
+    <string name="refresh">刷新</string>
+</resources>

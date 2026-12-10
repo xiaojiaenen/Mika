@@ -169,6 +169,14 @@ fun toolDispatcher(
     imageMaxPerTask: Int = 8,
     /** 以 root 跑命令(已 root 的手机上用户打开了「允许 Mika 执行 root 命令」才给);为空时 root 工具不登记。 */
     root: RootPort? = null,
+    /** root 的后台命令、文件进出;为空时只给 root_run_command。 */
+    rootAdmin: com.wangzan101.mika.core.cap.root.RootAdminPort? = null,
+    /** 按 App 抓接口;为空时不登记抓包工具。 */
+    rootCapture: com.wangzan101.mika.core.cap.root.RootCapturePort? = null,
+    /** 给 Mika Hook 模块推配置的通道;为空时不走模块(证书固定的 App 就抓不到)。 */
+    hookModule: com.wangzan101.mika.core.cap.root.HookModulePort? = null,
+    /** Mika 自己的根证书(PEM),抓 HTTPS 时装进目标 App 的信任库。 */
+    rootCaptureCa: String? = null,
     /** 用户配置并启用的通用网页搜索;为空时保持原有浏览器搜索路径。 */
     webSearch: com.wangzan101.mika.core.search.WebSearch? = null,
     /** 不开浏览器读网页(直接取,网页搜索选了 Ollama 时先经 Ollama);为空时不提供 web_fetch,只能用浏览器读页面。 */
@@ -264,7 +272,7 @@ fun toolDispatcher(
     }) + listOfNotNull(root?.let { port ->
         object : CapabilityProvider {
             override val id = RootCapability.KEY.name
-            override fun open(spec: RunSpec) = RootCapability(port)
+            override fun open(spec: RunSpec) = RootCapability(port, rootAdmin, rootCapture, hookModule, rootCaptureCa)
         }
     }, phoneCalls?.let { port ->
         object : CapabilityProvider {
@@ -339,7 +347,7 @@ fun recordedTools(): ToolIndex = legacyNames().let { legacy -> ToolIndex(allTool
 
 /** Mika 所有可能提供的工具,按发给模型的顺序。 */
 internal fun allTools(): List<AgentTool> =
-    GeneralGroup.tools + PhoneCapability.tools() + WebGroup.tools + SandboxGroup.tools + com.wangzan101.mika.core.cap.audio.AudioGroup.tools + com.wangzan101.mika.core.cap.transcribe.TranscribeGroup.tools + com.wangzan101.mika.core.cap.image.ImageGroup.tools + com.wangzan101.mika.core.cap.video.VideoGroup.tools + com.wangzan101.mika.core.miniapp.MiniAppGroup.tools + RootGroup.tools + com.wangzan101.mika.core.calls.callAgentTools + com.wangzan101.mika.core.cap.phonedata.PhoneDataGroup.tools + CopyMediaToWorkspace + helperFileTools + com.wangzan101.mika.core.cap.channel.channelOwnerAgentTools
+    GeneralGroup.tools + PhoneCapability.tools() + WebGroup.tools + SandboxGroup.tools + com.wangzan101.mika.core.cap.audio.AudioGroup.tools + com.wangzan101.mika.core.cap.transcribe.TranscribeGroup.tools + com.wangzan101.mika.core.cap.image.ImageGroup.tools + com.wangzan101.mika.core.cap.video.VideoGroup.tools + com.wangzan101.mika.core.miniapp.MiniAppGroup.tools + RootGroup.tools(admin = true, capture = true) + com.wangzan101.mika.core.calls.callAgentTools + com.wangzan101.mika.core.cap.phonedata.PhoneDataGroup.tools + CopyMediaToWorkspace + helperFileTools + com.wangzan101.mika.core.cap.channel.channelOwnerAgentTools
 
 /** Mika 所有可能提供的工具的声明。 */
 fun knownTools(): ToolIndex = ToolIndex(allTools())

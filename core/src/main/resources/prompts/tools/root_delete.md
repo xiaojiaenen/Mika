@@ -1,0 +1,1 @@
+Delete one path on the phone as root. Set recursive: true to delete a directory and everything under it. It asks the user first, showing the path. Deleting a file another app is using can corrupt that app; stop the app first when the user wants its data gone. Check that the path is the one the user meant: there is no undo.

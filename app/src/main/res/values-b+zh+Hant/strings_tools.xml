@@ -93,4 +93,14 @@
     <string name="tool_sms_send">傳送簡訊</string>
     <string name="tool_take_user_app">接手你螢幕上的 App</string>
     <string name="tool_present_to_user">把 App 放回你的螢幕</string>
+    <string name="tool_root_job_output">讀 root 背景命令</string>
+    <string name="tool_root_job_stop">停 root 背景命令</string>
+    <string name="tool_root_copy_out">root 取檔案</string>
+    <string name="tool_root_copy_in">root 寫檔案</string>
+    <string name="tool_root_delete">root 刪檔案</string>
+    <string name="tool_root_capture_start">抓 App 介面</string>
+    <string name="tool_root_capture_read">讀抓到的介面</string>
+    <string name="tool_root_capture_stop">停抓包</string>
+    <string name="tool_root_capture_rule">改包規則</string>
+    <string name="tool_root_capture_list">看抓包狀態</string>
 </resources>

@@ -36,26 +36,50 @@ sealed interface RootRun {
 }
 
 /**
- * root 命令:一个工具 [RootRunCommand]。只有用户打开了、App 给了端口才装上;不动屏幕,不收起(只有一个工具)。
- * 会改动东西的命令询问时先问用户(工具按参数声明,见 [RootRunCommand.approvalRisk])。
+ * root 能力:命令、后台命令、文件进出、按 App 抓包改包。
+ *
+ * [admin] 为空时只给 [RootRunCommand];[capture] 为空时不登记抓包那几个工具。
+ * 两者都由装配层按「用户打开了 root、App 有没有对应的实现」决定。
  */
-internal class RootCapability(val port: RootPort) : Capability {
+internal class RootCapability(
+    val port: RootPort,
+    val admin: RootAdminPort? = null,
+    val capture: RootCapturePort? = null,
+    /** 给 Mika Hook 模块推配置的通道;模块没装时为 null。 */
+    val hookModule: HookModulePort? = null,
+    /** Mika 自己的根证书(PEM);抓 HTTPS 时装进目标 App 的信任库。没有时抓包只能看明文。 */
+    val caPem: String? = null,
+) : Capability {
     override val id = ROOT
 
     override fun status(): CapabilityStatus = CapabilityStatus.Available
 
-    override fun tools(): List<AgentTool> = RootGroup.tools
+    override fun tools(): List<AgentTool> = RootGroup.tools(admin != null, capture != null)
 
     override fun sections(env: PromptEnv): List<String> =
-        if (RootGroup.tools.any { it.name in env.offered }) listOf(env.gate(Prompts.capability(ROOT))) else emptyList()
+        if (RootGroup.tools(admin != null, capture != null).any { it.name in env.offered }) {
+            listOf(env.gate(Prompts.capability(ROOT)))
+        } else emptyList()
 
     override fun onTaskStart(ctx: ToolContext) {
         ctx[KEY] = this
+        caPem?.let { ctx[CA_KEY] = it }
+    }
+
+    /** 任务结束:后台命令、重定向、CA 注入、抓包会话全部收掉(实现自己换到后台线程做完)。 */
+    override fun onTaskEnd(ctx: ToolContext) {
+        runCatching { admin?.cleanupInBackground() }
+        runCatching { capture?.stopAllInBackground() }
     }
 
     companion object {
         val KEY = CapabilityKey<RootCapability>(ROOT)
+        val CA_KEY = CapabilityKey<String>("root.ca")
     }
 }
 
 internal val ToolContext.rootPort: RootPort? get() = this[RootCapability.KEY]?.port
+internal val ToolContext.rootAdmin: RootAdminPort? get() = this[RootCapability.KEY]?.admin
+internal val ToolContext.rootCapture: RootCapturePort? get() = this[RootCapability.KEY]?.capture
+internal val ToolContext.rootCaptureCa: String? get() = this[RootCapability.CA_KEY]
+internal val ToolContext.hookModule: HookModulePort? get() = this[RootCapability.KEY]?.hookModule

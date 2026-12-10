@@ -24,6 +24,8 @@ zxing = "3.5.3"
 shizuku = "13.1.5"
 otelProto = "1.11.1-alpha"
 protobufPlugin = "0.9.5"
+libxposed = "102.0.0"
+libxposedAnnotation = "1.0.0"
 sqliteJdbc = "3.47.1.0"
 
 [libraries]
@@ -61,6 +63,10 @@ zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
 shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqliteJdbc" }
+libxposed-api = { module = "io.github.libxposed:api", version.ref = "libxposed" }
+libxposed-interface = { module = "io.github.libxposed:interface", version.ref = "libxposed" }
+libxposed-service = { module = "io.github.libxposed:service", version.ref = "libxposed" }
+libxposed-annotation = { module = "io.github.libxposed:annotation", version.ref = "libxposedAnnotation" }
 
 [plugins]
 protobuf = { id = "com.google.protobuf", version.ref = "protobufPlugin" }

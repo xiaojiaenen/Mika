@@ -18,3 +18,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Mika"
 include(":core", ":app")
+// LSPosed 模块:跑在目标 App 里,替 Mika 让证书校验通过、记应用层明文。单独一个 APK,不随主 APK 发布。
+include(":companions:mika-hook")

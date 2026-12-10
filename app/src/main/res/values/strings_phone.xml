@@ -182,7 +182,7 @@
     <string name="phone_root_commands_title">Allow root commands?</string>
     <string name="phone_root_commands_warning">Root commands can change or delete anything on the phone, including other apps’ data, and can leave the phone unusable. Turning this on is your permission: Mika runs root commands without asking each time. In tasks nobody is watching or that didn’t start on the phone (scheduled, from a channel or a computer), root commands that change or delete something aren’t run. Turn this on only if you understand the risk.</string>
     <string name="phone_root_commands_confirm">Allow</string>
-    <string name="phone_root_commands_note">This is separate from starting the helper. Turning it on does not let Mika run the helper as root; it only adds root commands to tasks.</string>
+    <string name="phone_root_commands_note">This is separate from starting the helper. Turning it on does not let Mika run the helper as root; it only adds root tools to tasks: running commands, long background commands, reading and writing any file (including other apps’ private data), and capturing and rewriting one app’s network traffic. Capture affects only the app you name and is put back when stopped.</string>
     <string name="phone_root_note">Mika found su on this phone. A helper started with root still runs as the same limited user, with the same permissions as one started over Wireless debugging.</string>
     <string name="phone_root_entry_on">Automatic helper start; root commands on</string>
     <string name="phone_root_entry_off">Automatic helper start; root commands off</string>
