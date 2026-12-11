@@ -35,10 +35,20 @@
 - **口袋防误触**:任务运行时手机被遮挡且环境暗,自动盖上一层防误触;可选任务停下后遮挡着就锁屏(`app/pocket/`)。
 - **本机拉起助手**:用 USB 启动命令启动过内置助手后,手机重启前助手停了或 Mika 更新,Mika 经本机的 adb 端口自己重新启动它,不用电脑(`HelperRestart.LocalPort`)。
 - **悬浮胶囊**:五步都已做(浮层与状态、点开的卡片、卡片里的输入、多件事、手感),加上点开后的扇形入口(`app/capsule/CapsuleArc.kt`)。
+- **fork 二开:替代系统小布**(本机 ColorOS 17 / realme RMX6699 实测,详见 [replace-breeno.md](replace-breeno.md) 与 [device-capabilities.md](device-capabilities.md)):
+  - 电源键接管:LSPosed 模块(companions/mika-hook)hook system_server 电源键消息,长按唤起 Mika 而非小布;
+  - 抓 App 接口:11 个 root 工具(文件进出、后台命令、按 UID 引流的 MITM 代理 + 现签证书 + 改包规则),证书固定的 App 由模块在目标进程接管校验;
+  - 小布记忆:root 拷库失败(加密),改由模块借宿主的加密 Room 连接只读查询,breeno_memory_read 工具可检索收藏/订单/地点;
+  - 本地语音唤醒:sherpa-onnx 的 KeywordSpotter(模型内置 4.6MB),喊「你好米卡」唤起助手并自动开听,不依赖厂商唤醒词;
+  - 一键开权限:root_grant_self 工具开通 Mika 自己的无障碍、通知监听、使用统计(真机已打通)。
 
 ## 接下来
 
 1. **真机跑真实任务**:失败按根因归类,在机制层面修,看同类任务一起变好。
+2. **fork 二开进行中**:
+   - 硬件层能力实测:设备无线调试授权失效,待恢复后跑 tools/probe-device.sh(CPU/GPU/NPU、传感器、相机、音频、虚拟显示、生物识别、厂商 HAL),结论并进 device-capabilities.md;
+   - 唤醒词发声验收:模型加载与服务常驻已验证,「喊一句能否触发」需用户配合;
+   - 候选增强(未开工):复用端侧 aiunit 做 OCR/翻译、PROCESS_TEXT 接 AI 写作、入驻负一屏与灵动岛卡片(官方第三方入口)。
 2. **重新打开核查与审批**(见下「已知问题」第 1 条)。
 3. **手机能力 v2 剩下的**:
    - 更短的界面描述(差异已只发变化,元素本身还是完整写法);
