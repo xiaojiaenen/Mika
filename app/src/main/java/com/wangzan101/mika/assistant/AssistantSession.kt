@@ -90,6 +90,9 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
 
     /** 这一次叫出来时系统交来的东西;[round] 每次叫出来加一,迟到的上一次的结果不算。 */
     private var round = 0
+
+    /** 唤醒词叫起来的:面板一显示就自动开听。 */
+    private var autoListen = false
     private val states = ArrayList<AssistState>()
     private var expected = -1
     private var screenshot: Bitmap? = null
@@ -137,6 +140,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         screenshot = null
         screenshotArrived = false
         building = null
+        autoListen = args?.getBoolean(com.wangzan101.mika.assist.MikaVoiceInteractionService.EXTRA_START_LISTENING, false) == true
         wantsAssist = showFlags and SHOW_WITH_ASSIST != 0
         wantsScreenshot = showFlags and SHOW_WITH_SCREENSHOT != 0
         ui.reset(collecting = wantsAssist || wantsScreenshot)
@@ -266,6 +270,18 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
             runCatching { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         }
         hide()
+    }
+
+    override fun onShow(args: Bundle?, showFlags: Int) {
+        super.onShow(args, showFlags)
+        // 唤醒词叫起来的:等这一帧画完再开听,否则录音起来了面板还没显示
+        if (autoListen) {
+            autoListen = false
+            scope.launch {
+                delay(200)
+                if (!ui.collecting) begin(byTouch = false)
+            }
+        }
     }
 
     override fun onHide() {

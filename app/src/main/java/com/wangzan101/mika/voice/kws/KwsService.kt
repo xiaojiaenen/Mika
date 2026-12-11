@@ -112,7 +112,7 @@ class KwsService : Service() {
     }
 
     private fun wakeAssistant() {
-        val opened = runCatching { MikaVoiceInteractionService.showSession() }.getOrDefault(false)
+        val opened = runCatching { MikaVoiceInteractionService.showSession(startListening = true) }.getOrDefault(false)
         if (opened) return
         // 没绑成语音交互服务(用户没设成默认助理)时,退到 ACTION_VOICE_COMMAND 入口
         runCatching {

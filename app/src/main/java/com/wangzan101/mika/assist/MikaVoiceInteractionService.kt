@@ -24,11 +24,18 @@ class MikaVoiceInteractionService : VoiceInteractionService() {
     companion object {
         @Volatile private var active: MikaVoiceInteractionService? = null
 
-        /** 系统正绑着 Mika 当语音交互服务时开一次助手会话,和长按电源键同一个面板;没绑着返回 false。 */
-        fun showSession(): Boolean {
+        /** 会话启动时读这个键:true 表示这次是唤醒词叫起来的,面板一显示就开始录音。 */
+        const val EXTRA_START_LISTENING = "mika.start_listening"
+
+        /**
+         * 系统正绑着 Mika 当语音交互服务时开一次助手会话,和长按电源键同一个面板;没绑着返回 false。
+         * [startListening] 为 true 时面板一显示就自动开始录音(语音唤醒用)。
+         */
+        fun showSession(startListening: Boolean = false): Boolean {
             val service = active ?: return false
+            val args = Bundle().apply { putBoolean(EXTRA_START_LISTENING, startListening) }
             return runCatching {
-                service.showSession(Bundle(), VoiceInteractionSession.SHOW_WITH_ASSIST or VoiceInteractionSession.SHOW_WITH_SCREENSHOT)
+                service.showSession(args, VoiceInteractionSession.SHOW_WITH_ASSIST or VoiceInteractionSession.SHOW_WITH_SCREENSHOT)
             }.isSuccess
         }
     }
