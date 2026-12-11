@@ -1,0 +1,156 @@
+# 替代小布:把 Mika 做成 ColorOS 的系统级 AI
+
+调研对象:[Eta](https://github.com/Mangi-11/Eta)(GPL-3.0)、[Movo / Fartown](https://github.com/Fartown/Movo)(Eta 的开源衍生,PolyForm 非商业)、
+[breeno-rikkahub](https://github.com/timetetng/breeno-rikkahub)(MIT)、[zafiro](https://github.com/niki914/zafiro)(MIT)。
+
+## 一句话结论
+
+**ColorOS 上换默认数字助理没用**:电源键不走 Android 标准的 ASSIST 链路,而是 ColorOS 自己在 system_server
+里硬编码一条消息直接拉小布。要替代它,唯一的路是 **LSPosed hook system_server 拦下这条消息**。
+
+## 为什么设默认助理无效
+
+Android 标准的助手入口有三个:VoiceInteractionService 绑定、ACTION_ASSIST、ACTION_VOICE_COMMAND。
+Mika 已经把这几个都注册好了(`app/src/main/java/com/wangzan101/mika/assist/`),在 AOSP 或接近原生的 ROM 上,设成默认助理就能长按唤起。
+
+但 ColorOS / realme UI 的电源键长按**不看这个设置**。它在 system_server 的
+PhoneWindowManagerExtImpl$OplusSpeechHandler.handleMessage() 里收到一条固定消息(某个 what 值),
+直接构造 Intent 拉起小布。用户改 secure settings 里的 `assistant`,这条路径根本不读它。
+
+Movo/Eta 的解法就是 hook 这个方法,按「目标」分发:
+
+```
+目标 = 小布    → 调原方法(保持厂商原样)
+目标 = Gemini  → 拦截,分给 Gemini
+目标 = 自己    → 拦截,分给自己的浮窗
+```
+
+## Mika 现状盘点
+
+| 能力 | 状态 | 位置 |
+| --- | --- | --- |
+| 原生数字助理四件套(VoiceInteractionService / SessionService / AssistActivity / RecognitionService) | ✅ 齐全 | `app/assist/`, `app/assistant/` |
+| 唤醒时的屏幕上下文采集 | ✅ 有(SHOW_WITH_ASSIST \| SHOW_WITH_SCREENSHOT) | `app/assistant/AssistScreen.kt` |
+| LSPosed 模块骨架(libxposed 102,配置通道,CI) | ✅ 有 | `companions/mika-hook/` |
+| 个人数据(短信/通话/通讯录/日历/健康/媒体) | ✅ 有 | `core/cap/phonedata/` |
+| Root 工具(11 个,含抓包/文件/后台命令) | ✅ 有 | `core/cap/root/` |
+| **电源键接管(system_server hook)** | ❌ 缺 | 待建 |
+| **小布记忆(com.oplus.aimemory)** | ❌ 缺 | 待建 |
+| **ColorOS 私有数据(便签/录音摘要)** | ❌ 缺 | 待建 |
+| **一圈即搜** | ❌ 缺 | 待建 |
+| 通知历史本地库 | ❌ 缺 | 待建 |
+
+**关键:Mika 的入口层已经具备了,缺的是"让电源键真的走到 Mika"这一步。** 这正好是我们上一轮建好的
+`companions/mika-hook` 要扩展的地方。
+
+## 目标架构
+
+```
+                    ┌─────────────────────────────────────┐
+   长按电源键 ──────▶│ system_server                        │
+                    │  PhoneWindowManagerExtImpl$          │
+                    │   OplusSpeechHandler.handleMessage() │
+                    │         │                            │
+                    │    [mika-hook 拦截]                   │
+                    │         │                            │
+                    │  目标=小布 → 原方法                    │
+                    │  目标=Mika → 分发到 Mika 浮窗          │
+                    └─────────────┬───────────────────────┘
+                                  │  (和标准 ASSIST 一样落到)
+                                  ▼
+                    ┌─────────────────────────────────────┐
+                    │ Mika App (com.wangzan101.mika)       │
+                    │  MikaVoiceSessionService             │
+                    │    → AssistantSession(屏幕上下文)      │
+                    │    → AgentLoop(现有 Runtime)          │
+                    │    → 工具:日历/闹钟/短信/root/抓包…   │
+                    └─────────────────────────────────────┘
+```
+
+模块进程分工(照 Movo 的做法):
+
+| 进程 | 装什么 hook |
+| --- | --- |
+| system_server | 电源键接管、助理角色校正、一圈即搜、无障碍保护 |
+| `com.heytap.speechassist`(小布) | 小布记忆读桥(只读) |
+| 目标 App(抓包时) | 证书信任接管、明文记录(上一轮已做) |
+
+## 实施路线(按依赖排序)
+
+### A. 电源键接管(Mika 的胜负手)
+
+**A1. 探测真实 hook 点** ← 必须先做,见 `tools/probe-coloros.sh`
+
+Movo 文档写的 PhoneWindowManagerExtImpl$OplusSpeechHandler + what == 0x3F3 是某个 ColorOS 版本。
+ColorOS 17 / Android 17 上类名和方法名都可能变。探测脚本会打出 framework 里真实的位置。
+
+**A2. 在 mika-hook 里加 system_server hook**
+
+- onSystemServerStarting(param) 是 libxposed 提供的 system_server 入口
+- 反射找到 OplusSpeechHandler 类,按方法签名(收 `Message` / what 判断)定位,不按混淆名
+- 目标态三档:小布 / Mika / 系统默认,写在配置里
+- **失败开放**:类找不到、方法签名对不上 → 只记日志,不动系统原逻辑
+- 拦截到目标=Mika 时:构造 ACTION_ASSIST 或直接 `showSession()`,让 Mika 的浮窗起来
+
+**A3. 助理角色校正**
+
+Mika 设为默认助理(android.app.role.ASSISTANT + secure settings)这一层仍然要做:
+hook 拦住电源键后,VoiceInteractionSession 的绑定要靠这个角色。用 AssistantManager 在开机/解锁时校正。
+
+### B. 小布记忆(个人上下文的核心差异点)
+
+ColorOS 17 的小布记忆在 `com.oplus.aimemory` 的 `ai_memory` 数据库,**新版是加密 Room 库**。
+
+两条路(照 Movo):
+1. **进程内只读桥(首选)**:hook `com.oplus.aimemory` 的 DataShareProvider.call(String,String,Bundle),
+   Mika 经 root 以固定 method 调用,模块在持有数据库权限的进程里执行固定只读查询。不提取密钥、不关宿主连接。
+2. **Root 快照(兜底)**:主库 + WAL/SHM 复制出来,只读打开,查完删。加密库快照读不了时会明确提示需要桥。
+
+查询只允许预定义的三类:系统记忆、个人订单、已保存地点。字段白名单,不向模型暴露任意 SQL。
+
+### C. ColorOS 私有数据
+
+便签、待办、录音、录音摘要走固定 Provider(root)。Mika 的 `phonedata` 能力可以扩一个 `oplus` 分支。
+
+### D. 一圈即搜(锦上添花)
+
+hook ContextualSearchManagerService 强制启用 + 把 Google App 伪装成 Samsung S24 Ultra + ro.opa.eligible_device=true。
+纯 Google 生态玩法,和"替代小布"主目标无关,放最后。
+
+### E. 通知历史本地库
+
+`NotificationListenerService` 已有。加一个本地库存标题/正文/来源/时间(7 天、1000 条),给模型检索。
+
+## 配置通道
+
+现在 mika-hook 的配置是 Mika 用 root 写进目标 App 私有目录的 `mika-hook.json`(给抓包用)。
+system_server 读不到那个路径(SELinux)。**加一条 LSPosed RemotePreferences 通道**:
+
+- Mika App 侧:`XposedServiceHelper.registerListener` 拿到 XposedService,
+  `getRemotePreferences("mika_hook").edit().putXxx(...)` 写配置
+- system_server 侧:onSystemServerStarting 里 `getRemotePreferences("mika_hook")` 读
+
+这需要主 App 引入 libxposed-service 依赖。目前只有 mika-hook 模块有。
+
+## 边界与风险(必须说清)
+
+1. **生态反噬是真的**:豆包手机助手因微信风控下线了操作微信的能力(2025-12),淘宝人机验证、银行要求关屏幕共享。
+   跨应用 GUI 操作被识别后会被风控。Mika 的 GUI 操作要留退路、要能随时停。
+2. **ColorOS 会升级对抗**:小布版本一变,hook 方法名就变(breeno-rikkahub 明说了这一点)。这是持续维护成本。
+3. **权限极大 = 风险极大**:等于把手机控制权交给模型。
+4. **服务端校验谁都破不了**:本地怎么改,上游不认照样拒。
+5. **小布的大模型接口拿不到**:它是 OPPO 云端私有协议,没有公开 API。能借的是小布的**数据/能力**(记忆、DMP、Provider),
+   不是模型。模型用 Mika 自己的 BYOK——这点和 Eta/Movo 一致,它们也没用小布的模型。
+
+## 现在能做的 / 需要设备的
+
+| 事 | 能不能现在做 |
+| --- | --- |
+| 探测真实 hook 点 | ❌ 设备离线,`tools/probe-coloros.sh` 已就绪 |
+| 写 system_server hook 骨架(失败开放、可重定向) | ✅ 可以先写,但类名等探测结果 |
+| 助理角色校正 | ✅ 可以先写 |
+| 小布记忆桥 | ⚠️ 需要设备确认包名/Provider 签名 |
+| 一圈即搜 | ⚠️ 需要设备 |
+
+**建议顺序**:先跑探测脚本 → 拿到真实的 OplusSpeechHandler 位置 → 写 A2 的 hook → 设备上验证长按电源键能起 Mika。
+这一步通了,后面才有意义。

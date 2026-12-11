@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      LSPosed 的推荐作用域。这里不预设任何 App:该抓哪个由用户在 Mika 里点名,
-      模块本身不主动碰任何进程。列出来只是让 LSPosed 的勾选界面有个默认值。
+      LSPosed 的推荐作用域。列出来只是让勾选界面有个默认值,不代表模块会主动碰这些进程:
+
+      - android:接管电源键(替代小布)。ColorOS 长按电源键是一条 system_server 内的固定消息,
+        不走标准 ASSIST,只有勾了「系统框架」才能拦它。这是「替代小布」必须的一勾。
+      - com.heytap.speechassist:小布记忆的只读桥(可选,要读小布记忆时勾)。
+
+      抓包用的目标 App 不在推荐列表里:该抓哪个由用户在 Mika 里点名,勾选时自己加。
     -->
-    <string-array name="xposed_scope" />
+    <string-array name="xposed_scope">
+        <item>android</item>
+        <item>com.heytap.speechassist</item>
+    </string-array>
 </resources>

@@ -38,6 +38,16 @@
   FlashPhone's standalone dialer layout, recording storage/playback and persisted drafts are not included.
 - Service: 实时语音经火山引擎（Volcengine）的 WebSocket 接口,凭证由用户在通话设置页填写。
 
+## Mika Hook 模块（companions/mika-hook）的电源键接管思路
+
+- Source: https://github.com/Fartown/Movo（docs/TECHNICAL.md「system_server」节）与 https://github.com/Mangi-11/Eta
+- License: PolyForm Noncommercial License 1.0.0 (Movo) / GPL-3.0 (Eta)
+- Usage: `companions/mika-hook/src/main/java/com/wangzan101/mika/hook/SystemServerHooks.kt`
+  的「hook system_server 里电源键唤醒小布的消息」这一思路参考自上述项目；Mika 只取思路，
+  未复制其代码，并改为「发现驱动 + 失败开放」（候选类名逐个试、方法签名不匹配就放弃，不预设混淆名）。
+- Modifications: 独立实现。目标三态、配置从 `/data/system/mika-hook/config.json` 读、
+  拉起助手走标准 ASSIST Intent；判错路由的纯逻辑有单元测试（`PowerKeyRouteTest`）。
+
 ## scrcpy
 
 - Project: https://github.com/Genymobile/scrcpy

@@ -29,11 +29,28 @@ class HookEntry : XposedModule() {
     /** 当前生效的会话编号:换了说明 Mika 重新开始抓包,证书要重装。 */
     @Volatile private var appliedSession: String = ""
 
+    /** system_server 里的电源键接管;只在系统进程装一次。 */
+    @Volatile private var systemHooks: SystemServerHooks? = null
+
     /** 这次会话的根证书;null 表示 Mika 还没配好,那时不接管校验。 */
     @Volatile private var ca: X509Certificate? = null
 
     override fun onModuleLoaded(param: XposedModuleInterface.ModuleLoadedParam) {
         say(Log.INFO, "loaded in ${param.processName}")
+    }
+
+    /**
+     * 系统进程启动:装电源键接管。
+     *
+     * 这是「替代小布」的核心——ColorOS 长按电源键是一条 system_server 内的固定消息,直接拉小布,
+     * 设默认数字助理对它无效。只有在这里拦下那条消息,才能把电源键接到 Mika。
+     */
+    override fun onSystemServerStarting(param: XposedModuleInterface.SystemServerStartingParam) {
+        val hooks = SystemServerHooks(this) { msg -> say(Log.INFO, msg) }
+        systemHooks = hooks
+        runCatching { hooks.install(param.classLoader) }.onFailure {
+            say(Log.WARN, "system_server hook install failed: ${it.javaClass.simpleName}")
+        }
     }
 
     override fun onPackageReady(param: XposedModuleInterface.PackageReadyParam) {
