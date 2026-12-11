@@ -133,4 +133,5 @@
     <string name="licenses_note_onnx">Statically linked by sherpa-onnx; the inference engine for offline recognition. %1$s</string>
     <string name="licenses_note_voice_pack">Not included in the package; stored on the phone after you download the voice pack. %1$s</string>
     <string name="licenses_note_models_dev">The built-in model facts (context, vision, tool calls, reasoning) are generated from its data. %1$s</string>
+    <string name="licenses_note_hook">Mika Hook (companions/mika-hook) takes over the power key and reads Breeno memory at runtime. The approach follows Movo (PolyForm Noncommercial) and Eta (GPL-3.0); Mika implements it independently.</string>
 </resources>

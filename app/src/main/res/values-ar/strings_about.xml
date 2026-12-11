@@ -132,4 +132,5 @@
     <string name="licenses_note_onnx">مربوط ثابتًا داخل sherpa-onnx؛ محرك الاستدلال للتعرّف دون اتصال. %1$s</string>
     <string name="licenses_note_voice_pack">غير مضمّن في الحزمة؛ يُحفظ على الهاتف بعد تنزيل حزمة الصوت. %1$s</string>
     <string name="licenses_note_models_dev">بيانات النماذج المضمّنة (السياق والرؤية واستدعاء الأدوات والتفكير) مولّدة من بياناته. %1$s</string>
+    <string name="licenses_note_hook">Mika Hook (companions/mika-hook) takes over the power key and reads Breeno memory at runtime. The approach follows Movo (PolyForm Noncommercial) and Eta (GPL-3.0); Mika implements it independently.</string>
 </resources>

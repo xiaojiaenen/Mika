@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kws_notification_channel">Wake word</string>
+    <string name="kws_notification_ongoing">Listening for "Hi Mika"</string>
+    <string name="kws_notification_stop">Stop</string>
+    <string name="kws_toggle_title">Wake word</string>
+    <string name="kws_toggle_subtitle">Listen for "Hi Mika" and open the assistant. Uses the microphone in the background.</string>
+</resources>

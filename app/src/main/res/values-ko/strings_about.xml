@@ -132,4 +132,5 @@
     <string name="licenses_note_onnx">sherpa-onnx에 정적 링크된 오프라인 인식용 추론 엔진. %1$s</string>
     <string name="licenses_note_voice_pack">설치 패키지에 포함되지 않으며 음성 팩을 내려받으면 휴대폰에 저장됩니다. %1$s</string>
     <string name="licenses_note_models_dev">내장 모델 정보(컨텍스트, 이미지 이해, 도구 호출, 추론)는 이 데이터로 생성합니다. %1$s</string>
+    <string name="licenses_note_hook">Mika Hook (companions/mika-hook) takes over the power key and reads Breeno memory at runtime. The approach follows Movo (PolyForm Noncommercial) and Eta (GPL-3.0); Mika implements it independently.</string>
 </resources>

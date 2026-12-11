@@ -67,6 +67,7 @@ object Licenses {
         Entry("AndroidX(含 Jetpack Compose)", "Apache-2.0", tr(R.string.licenses_note_androidx,
             "Compose 1.7.6, Material3 1.3.1, Activity 1.9.3, Lifecycle 2.8.3, Core 1.13.1, WebKit 1.12.1", "https://developer.android.com/jetpack/androidx")),
         Entry("Guava ListenableFuture(由 AndroidX 库引入)", "Apache-2.0", "listenablefuture 1.0. https://github.com/google/guava"),
+        Entry("Mika Hook 模块（companions/mika-hook）的电源键接管思路", "Apache-2.0", tr(R.string.licenses_note_hook)),
         Entry("scrcpy", "Apache-2.0", tr(R.string.licenses_note_scrcpy)),
         Entry("通话功能（calls/）实现", "Apache-2.0", tr(R.string.licenses_note_calls)),
         Entry("Alpine Linux", tr(R.string.licenses_alpine_license), RUNTIME_NOTE),

@@ -132,4 +132,5 @@
     <string name="licenses_note_onnx">Được sherpa-onnx liên kết tĩnh; công cụ suy luận cho nhận dạng ngoại tuyến. %1$s</string>
     <string name="licenses_note_voice_pack">Không đi kèm gói cài đặt; được lưu trên điện thoại sau khi bạn tải gói giọng nói. %1$s</string>
     <string name="licenses_note_models_dev">Dữ liệu mô hình tích hợp (ngữ cảnh, xem ảnh, gọi công cụ, suy luận) được tạo từ dữ liệu của nó. %1$s</string>
+    <string name="licenses_note_hook">Mika Hook (companions/mika-hook) takes over the power key and reads Breeno memory at runtime. The approach follows Movo (PolyForm Noncommercial) and Eta (GPL-3.0); Mika implements it independently.</string>
 </resources>

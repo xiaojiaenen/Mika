@@ -128,6 +128,24 @@ WAL 是标准格式但单独读不出内容。所以 root 直读这条路走不�
 
 参考:Mangi-11/Eta 的 `hook/aimemory/`(GPL-3.0),本仓库独立实现,思路相同。
 
+### B2. 本地唤醒词(已实现,待发声验证)
+
+为什么不接管"小布小布":唤醒词检测在小布 native 层 + 厂商私有协议,ROM 升级即坏,且只能用它那一个词。
+更好的方案是用 Mika 已依赖的 sherpa-onnx 做本地 KWS——自定义唤醒词、全本地、不联网、跟 ROM 无关。
+
+实现:
+- `app/src/main/java/com/wangzan101/mika/voice/kws/SherpaKws.kt`:常驻 KeywordSpotter
+  (WenetSpeech 3.3M zipformer2 transducer,ppinyin token),边录边喂 PCM,命中回调 + 4 秒冷却。
+- `KwsAssets.kt`:模型(4.6MB)内置在 assets/kws/,首次启动解到 filesDir。不走在线下载,
+  不依赖 release 附件或网络。
+- `KwsService.kt`:麦克风型前台服务,常驻听麦;命中后调 MikaVoiceInteractionService.showSession()
+  (和长按电源键同一个面板),没绑成助理时退到 ACTION_VOICE_COMMAND。
+- `WakeWord.kt`:唤醒词到关键词表一行的转换(默认"你好米卡"),有单测。
+- 开关:设置 › 语音输入 › 离线语音包页顶部的"语音唤醒",默认关(常驻听麦耗电)。
+
+现状:`MikaKws: listening for wake word` 已在真机跑通,模型加载成功。还差"喊出来能否触发"的发声验证
+(需要用户配合说话,或后续用测试音频)。模型关键词表当前只有"你好米卡""米卡米卡"两个。
+
 ### C. ColorOS 私有数据
 
 便签、待办、录音、录音摘要走固定 Provider(root)。Mika 的 `phonedata` 能力可以扩一个 `oplus` 分支。

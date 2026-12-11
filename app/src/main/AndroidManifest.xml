@@ -438,6 +438,12 @@
             android:exported="false"
             android:foregroundServiceType="microphone" />
 
+        <!-- 本地唤醒词:常驻听麦,检测"你好米卡"唤起助手;麦克风型前台服务。 -->
+        <service
+            android:name=".voice.kws.KwsService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
         <!-- 用户绑定并打开微信渠道后保持长轮询；没有本地服务器，任务仍交给 TaskService。 -->
         <service
             android:name=".wechat.WechatService"

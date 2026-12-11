@@ -132,4 +132,5 @@
     <string name="licenses_note_onnx">به‌صورت ایستا در sherpa-onnx پیوند خورده؛ موتور استنتاج تشخیص آفلاین. %1$s</string>
     <string name="licenses_note_voice_pack">همراه بسته منتشر نمی‌شود؛ پس از دانلود بسته صدا روی گوشی ذخیره می‌شود. %1$s</string>
     <string name="licenses_note_models_dev">اطلاعات داخلی مدل‌ها (بافت، بینایی، فراخوانی ابزار، استدلال) از داده‌های آن ساخته می‌شود. %1$s</string>
+    <string name="licenses_note_hook">Mika Hook (companions/mika-hook) takes over the power key and reads Breeno memory at runtime. The approach follows Movo (PolyForm Noncommercial) and Eta (GPL-3.0); Mika implements it independently.</string>
 </resources>

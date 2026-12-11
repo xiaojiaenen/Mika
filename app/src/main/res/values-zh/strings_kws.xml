@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kws_notification_channel">唤醒词</string>
+    <string name="kws_notification_ongoing">正在听「你好米卡」</string>
+    <string name="kws_notification_stop">停止</string>
+    <string name="kws_toggle_title">语音唤醒</string>
+    <string name="kws_toggle_subtitle">说「你好米卡」唤起助手，会在后台使用麦克风</string>
+</resources>
