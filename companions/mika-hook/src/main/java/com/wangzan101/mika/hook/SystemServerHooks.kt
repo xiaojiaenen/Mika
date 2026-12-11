@@ -36,13 +36,13 @@ internal class SystemServerHooks(
      */
     fun install(loader: ClassLoader) {
         target = readTarget()
-        say("system_server: target=${AssistantTarget.wire(target)}")
+        probe("install called, target=${AssistantTarget.wire(target)}")
         val clazz = findSpeechHandler(loader)
         if (clazz == null) {
-            say("system_server: no OplusSpeechHandler for this ROM, power key stays as the system has it")
+            probe("no OplusSpeechHandler for this ROM, power key stays as the system has it")
             return
         }
-        say("system_server: found ${clazz.name}, hooking handleMessage")
+        probe("found ${clazz.name}, hooking handleMessage")
         // 按签名找 handleMessage(Message),不按混淆名
         val handle = clazz.declaredMethods.firstOrNull { m ->
             m.name == "handleMessage" && m.parameterTypes.size == 1 && m.parameterTypes[0] == Message::class.java
@@ -51,7 +51,7 @@ internal class SystemServerHooks(
             m.parameterTypes.size == 1 && m.parameterTypes[0] == Message::class.java
         }
         if (handle == null) {
-            say("system_server: ${clazz.name} has no handleMessage(Message); signature drifted")
+            probe("${clazz.name} has no handleMessage(Message); signature drifted")
             return
         }
         handle.isAccessible = true
@@ -59,8 +59,22 @@ internal class SystemServerHooks(
             module.hook(handle).setId("mika-power-key").intercept { chain ->
                 onHandleMessage(chain, handle)
             }.also { handles += it }
+            probe("HOOK INSTALLED OK")
         }.onFailure {
-            say("system_server: hook failed: ${it.javaClass.simpleName}")
+            probe("hook failed: ${it.javaClass.simpleName}: ${it.message}")
+        }
+    }
+
+    /**
+     * 写状态文件 + 日志。system_server 里 logcat 会被过滤,状态文件是唯一可靠的观测手段,
+     * 也是排查 ColorOS ROM 升级后 hook 漂移的依据。写在 /data/system/mika-hook/,root 可读。
+     */
+    private fun probe(msg: String) {
+        say("system_server: $msg")
+        runCatching {
+            java.io.File("/data/system/mika-hook/status").appendText(
+                "${System.currentTimeMillis()} $msg\n"
+            )
         }
     }
 
@@ -71,9 +85,9 @@ internal class SystemServerHooks(
         val msg = chain.args.firstOrNull() as? Message
         val what = msg?.what ?: -1
         val wakes = PowerKeyRoute.isWakeMessage(what)
-        // 第一次见到不认识的 what,报出来,方便补候选值(只在候选集不含它时报,避免刷屏)
-        if (!wakes && what >= 0) {
-            say("system_server: saw what=0x${what.toString(16)} (not a known wake id)")
+        // 未知唤醒值记一条,方便 ROM 升级后定位漂移(已知的 0x3f3 不记,避免刷屏)
+        if (wakes) {
+            probe("power key wake what=0x${what.toString(16)} → dispatch ${AssistantTarget.wire(target)}")
         }
         return when (PowerKeyRoute.decide(target, wakes)) {
             PowerKeyRoute.Action.PassThrough -> chain.proceed()
@@ -128,11 +142,15 @@ internal class SystemServerHooks(
         for (name in CANDIDATE_CLASSES) {
             runCatching { Class.forName(name, false, loader) }.getOrNull()?.let { return it }
         }
-        // 兜底:扫一遍已知的 Oplus window manager 扩展类,找带 handleMessage(Message) 的那个
-        val wm = runCatching { Class.forName("com.android.server.wm.PhoneWindowManagerExtImpl", false, loader) }.getOrNull() ?: return null
-        return wm.declaredClasses.firstOrNull { c ->
-            c.declaredMethods.any { it.name == "handleMessage" && it.parameterTypes.getOrNull(0) == Message::class.java }
+        // 兜底:扫已知的 Oplus window manager 扩展类(policy 与 wm 两种包名都试),
+        // 找内部类里带 handleMessage(Message) 的那个
+        for (outer in OUTER_CLASSES) {
+            val wm = runCatching { Class.forName(outer, false, loader) }.getOrNull() ?: continue
+            wm.declaredClasses.firstOrNull { c ->
+                c.declaredMethods.any { it.name == "handleMessage" && it.parameterTypes.getOrNull(0) == Message::class.java }
+            }?.let { return it }
         }
+        return null
     }
 
     /**
@@ -175,10 +193,19 @@ internal class SystemServerHooks(
          * 已知的处理器类名。从最具体到最泛,逐个试。Movo/Eta 用的是第一个;
          * ColorOS 17 / Android 17 若改名,兜底扫描会接住。
          */
+        /** 外层类:内部类找不到时按它扫。 */
+        val OUTER_CLASSES = listOf(
+            "com.android.server.policy.PhoneWindowManagerExtImpl",
+            "com.android.server.wm.PhoneWindowManagerExtImpl",
+        )
+
         val CANDIDATE_CLASSES = listOf(
+            // realme RMX6699 / ColorOS 17 (oplus-services.jar) 实测就在这个包下。
+            // 注意是 policy 不是 wm——Movo/Eta 文档写的 wm 是别的 ROM 版本。
+            "com.android.server.policy.PhoneWindowManagerExtImpl\$OplusSpeechHandler",
             "com.android.server.wm.PhoneWindowManagerExtImpl\$OplusSpeechHandler",
+            "com.android.server.policy.PhoneWindowManagerExtImpl\$SpeechHandler",
             "com.android.server.wm.PhoneWindowManagerExtImpl\$SpeechHandler",
-            "com.android.server.wm.OplusSpeechHandler",
         )
     }
 }

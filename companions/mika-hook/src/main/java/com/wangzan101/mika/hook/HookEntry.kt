@@ -36,8 +36,7 @@ class HookEntry : XposedModule() {
     @Volatile private var ca: X509Certificate? = null
 
     override fun onModuleLoaded(param: XposedModuleInterface.ModuleLoadedParam) {
-        say(Log.INFO, "loaded in ${param.processName}")
-    }
+        say(Log.INFO, "loaded in ${param.processName}")    }
 
     /**
      * 系统进程启动:装电源键接管。
