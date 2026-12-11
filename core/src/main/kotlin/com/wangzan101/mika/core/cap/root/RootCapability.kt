@@ -54,10 +54,10 @@ internal class RootCapability(
 
     override fun status(): CapabilityStatus = CapabilityStatus.Available
 
-    override fun tools(): List<AgentTool> = RootGroup.tools(admin != null, capture != null)
+    override fun tools(): List<AgentTool> = RootGroup.tools(admin != null, capture != null, hookModule != null)
 
     override fun sections(env: PromptEnv): List<String> =
-        if (RootGroup.tools(admin != null, capture != null).any { it.name in env.offered }) {
+        if (RootGroup.tools(admin != null, capture != null, hookModule != null).any { it.name in env.offered }) {
             listOf(env.gate(Prompts.capability(ROOT)))
         } else emptyList()
 

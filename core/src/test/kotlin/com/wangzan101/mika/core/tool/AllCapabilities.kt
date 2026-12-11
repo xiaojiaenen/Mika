@@ -30,6 +30,7 @@ internal fun allCapabilitiesDispatcher() = toolDispatcher(FakeScreen(), web = Fa
         },
         rootAdmin = NoRootAdmin,
         rootCapture = NoRootCapture,
+        hookModule = NoHookModule,
         rootCaptureCa = "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----",
         deviceFiles = object : com.wangzan101.mika.core.cap.devicefiles.DeviceFilesPort {
             override suspend fun search(query: com.wangzan101.mika.core.workspace.DeviceFileSearchQuery): com.wangzan101.mika.core.workspace.DeviceFileSearchResult = error("read call reached device files")
@@ -104,6 +105,12 @@ private object NoImagePort : ImagePort {
     }
 
 /** 给 ToolRiskTest 用的空 root 端口:每个方法都是空实现,只是为了把 root 那一组工具都登记出来。 */
+private object NoHookModule : com.wangzan101.mika.core.cap.root.HookModulePort {
+    override suspend fun status(packageName: String) = com.wangzan101.mika.core.cap.root.HookModuleStatus(false, false, null, "test")
+    override suspend fun configure(packageName: String, trust: Boolean, caPem: String, logCrypto: Boolean, session: String) = Unit
+    override suspend fun clear(packageName: String) = Unit
+}
+
 private object NoRootAdmin : com.wangzan101.mika.core.cap.root.RootAdminPort {
     override suspend fun startJob(command: String, timeoutSec: Int) = com.wangzan101.mika.core.cap.root.RootJobStart("j", 1)
     override suspend fun readJob(id: String, offset: Long, waitMs: Long): com.wangzan101.mika.core.cap.root.RootJobRead? = null

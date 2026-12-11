@@ -32,6 +32,9 @@ class HookEntry : XposedModule() {
     /** system_server 里的电源键接管;只在系统进程装一次。 */
     @Volatile private var systemHooks: SystemServerHooks? = null
 
+    /** 小布记忆进程里的只读查询桥;与小布自身的抓包配置无关,独立安装。 */
+    @Volatile private var memoryHooks: MemoryHooks? = null
+
     /** 这次会话的根证书;null 表示 Mika 还没配好,那时不接管校验。 */
     @Volatile private var ca: X509Certificate? = null
 
@@ -55,6 +58,16 @@ class HookEntry : XposedModule() {
     override fun onPackageReady(param: XposedModuleInterface.PackageReadyParam) {
         // 只处理第一个包:子进程(:push、:sandbox)里重复装一遍没有意义,还会多一份日志
         if (!param.isFirstPackage) return
+
+        // 小布记忆:无论抓包配置如何都装只读查询桥。这是 Mika 读小布记忆的唯一通路。
+        if (param.packageName == AIMEMORY_PACKAGE) {
+            val hooks = MemoryHooks(this) { msg -> say(Log.INFO, msg) }
+            memoryHooks = hooks
+            runCatching { hooks.install(param.classLoader) }.onFailure {
+                say(Log.WARN, "memory hook install failed: ${it.javaClass.simpleName}")
+            }
+            return
+        }
         refresh(param.packageName, param.classLoader)
     }
 
@@ -214,6 +227,7 @@ class HookEntry : XposedModule() {
 
     private companion object {
         const val LOG_TAG = "MikaHook"
+        const val AIMEMORY_PACKAGE = "com.oplus.aimemory"
 
         /** 要记明文的类和方法。 */
         val CRYPTO_TARGETS = listOf(

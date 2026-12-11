@@ -103,4 +103,5 @@
     <string name="tool_root_capture_stop">Stop capturing</string>
     <string name="tool_root_capture_rule">Rewrite traffic rule</string>
     <string name="tool_root_capture_list">Capture status</string>
+    <string name="tool_breeno_memory_read">Read Breeno memory</string>
 </resources>

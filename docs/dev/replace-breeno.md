@@ -72,7 +72,7 @@ Movo/Eta 的解法就是 hook 这个方法,按「目标」分发:
 | 进程 | 装什么 hook |
 | --- | --- |
 | system_server | 电源键接管、助理角色校正、一圈即搜、无障碍保护 |
-| `com.heytap.speechassist`(小布) | 小布记忆读桥(只读) |
+| `com.oplus.aimemory`(小布记忆) | DataShareProvider.call 只读查询桥(已实现) |
 | 目标 App(抓包时) | 证书信任接管、明文记录(上一轮已做) |
 
 ## 实施路线(按依赖排序)
@@ -107,6 +107,26 @@ ColorOS 17 的小布记忆在 `com.oplus.aimemory` 的 `ai_memory` 数据库,**�
 2. **Root 快照(兜底)**:主库 + WAL/SHM 复制出来,只读打开,查完删。加密库快照读不了时会明确提示需要桥。
 
 查询只允许预定义的三类:系统记忆、个人订单、已保存地点。字段白名单,不向模型暴露任意 SQL。
+
+### B(已完成). 小布记忆读取 —— 真机验证通过
+
+ColorOS 17 上记忆库 `ai_memory` 是加密的:root 拷出来主库头不是 `SQLite format 3`,
+WAL 是标准格式但单独读不出内容。所以 root 直读这条路走不通,必须走进程内桥。
+
+实现(`companions/mika-hook` 的 MemoryHooks/MemoryHostDatabase/MemoryQuery):
+- hook `com.oplus.aimemory.provider.DataShareProvider.call(String,String,Bundle)`,只认约定 method,
+  只接受 uid 0(root) 调用,其它一律放行给小布自己。
+- **不提取密钥、不初始化 Room、不关闭宿主持有的连接**:反射拿到 com.oplus.aimemory.db.MemoryDatabase
+  (保留类名、继承 RoomDatabase)的静态实例 + SupportSQLiteOpenHelper,借它已打开的加密连接做只读 rawQuery。
+- 三种固定操作:search(记忆/收藏文章)、orders(订单/账单/快递)、places(收藏地点)。字段白名单 + 参数绑定,
+  不暴露任意 SQL;结果 base64 塞回 Bundle,请求/响应都有大小上限。
+- Mika 侧 breeno_memory_read 工具用 root 跑标准 `content call --uri ... --method ... --arg <base64>`,
+  解出结果标为不可信(记忆里的文章正文可能藏指令)。
+
+真机实测:读到微信收藏的文章「香港大学开源 Game-Anything」(article_info 场景,含全文摘要),
+证明加密库通过宿主连接查询成功。需要 LSPosed 作用域勾 `com.oplus.aimemory` 且完整重启一次。
+
+参考:Mangi-11/Eta 的 `hook/aimemory/`(GPL-3.0),本仓库独立实现,思路相同。
 
 ### C. ColorOS 私有数据
 

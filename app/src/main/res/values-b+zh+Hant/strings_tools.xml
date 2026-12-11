@@ -103,4 +103,5 @@
     <string name="tool_root_capture_stop">停抓包</string>
     <string name="tool_root_capture_rule">改包規則</string>
     <string name="tool_root_capture_list">看抓包狀態</string>
+    <string name="tool_breeno_memory_read">讀小布記憶</string>
 </resources>

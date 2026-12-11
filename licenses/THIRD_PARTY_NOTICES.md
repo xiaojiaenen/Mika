@@ -47,6 +47,12 @@
   未复制其代码，并改为「发现驱动 + 失败开放」（候选类名逐个试、方法签名不匹配就放弃，不预设混淆名）。
 - Modifications: 独立实现。目标三态、配置从 `/data/system/mika-hook/config.json` 读、
   拉起助手走标准 ASSIST Intent；判错路由的纯逻辑有单元测试（`PowerKeyRouteTest`）。
+- 小布记忆读取桥:同一来源(Mangi-11/Eta 的 `hook/aimemory/`)。借鉴「hook DataShareProvider.call、
+  借宿主已初始化的加密 Room 连接只读查询、不提取密钥」这一思路,独立实现于
+  `companions/mika-hook/src/main/java/com/wangzan101/mika/hook/MemoryHooks.kt`
+  及同目录的 MemoryBridge / MemoryHostDatabase / MemoryQuery / MemoryJson。
+  Mika 侧工具 `core/src/main/kotlin/com/wangzan101/mika/core/cap/root/BreenoMemoryTool.kt` 用标准 content call 发起查询。
+  三种固定操作、字段白名单、参数绑定与大小上限独立设计;协议与 SQL 拼接有单元测试。
 
 ## scrcpy
 

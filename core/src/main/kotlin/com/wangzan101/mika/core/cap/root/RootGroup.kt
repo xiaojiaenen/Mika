@@ -300,8 +300,9 @@ internal object PermissionQuote {
 
 internal object RootGroup {
     /** 按装配层给了哪些端口决定登记哪些工具。 */
-    fun tools(admin: Boolean, capture: Boolean): List<AgentTool> = buildList {
+    fun tools(admin: Boolean, capture: Boolean, memoryBridge: Boolean = false): List<AgentTool> = buildList {
         add(RootRunCommand)
+        if (memoryBridge) add(BreenoMemoryRead)
         if (admin) {
             add(RootJobOutput); add(RootJobStop)
             add(RootCopyOut); add(RootCopyIn); add(RootDelete)
