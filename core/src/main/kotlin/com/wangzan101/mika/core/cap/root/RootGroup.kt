@@ -302,6 +302,7 @@ internal object RootGroup {
     /** 按装配层给了哪些端口决定登记哪些工具。 */
     fun tools(admin: Boolean, capture: Boolean, memoryBridge: Boolean = false): List<AgentTool> = buildList {
         add(RootRunCommand)
+        if (admin) add(RootGrantSelf)
         if (memoryBridge) add(BreenoMemoryRead)
         if (admin) {
             add(RootJobOutput); add(RootJobStop)

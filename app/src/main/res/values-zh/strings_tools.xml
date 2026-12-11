@@ -104,4 +104,5 @@
     <string name="tool_root_capture_rule">改包规则</string>
     <string name="tool_root_capture_list">看抓包状态</string>
     <string name="tool_breeno_memory_read">读小布记忆</string>
+    <string name="tool_root_grant_self">开 Mika 的系统权限</string>
 </resources>

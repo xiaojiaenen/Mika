@@ -33,6 +33,7 @@ class ToolLabels(tools: () -> ToolIndex = ::knownTools, legacy: () -> LegacyName
         val BY_NAME: Map<String, Int> = mapOf(
             "web_wait_for" to R.string.tool_wait_page,
             "breeno_memory_read" to R.string.tool_breeno_memory_read,
+            "root_grant_self" to R.string.tool_root_grant_self,
             "root_job_output" to R.string.tool_root_job_output,
             "root_job_stop" to R.string.tool_root_job_stop,
             "root_copy_out" to R.string.tool_root_copy_out,
