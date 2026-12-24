@@ -132,4 +132,5 @@
     <string name="about_update_download_size">Yëngilanmini chüshürüsh · %1$s</string>
     <string name="about_update_wifi_hint">Wi-Fi gha ulan\'ghanda aptomatik chüshürülidu</string>
     <string name="licenses_note_tailscale">«Tailscale ishlitish» arqiliq yiraqtin ulinidighan xëridar kütüpxanisi (tsnet), libmikats.so gha qoshup tüzülgen. %1$s</string>
+    <string name="licenses_note_hook">Mika Hook (companions/mika-hook) takes over the power key and reads Breeno memory at runtime. The approach follows Movo (PolyForm Noncommercial) and Eta (GPL-3.0); Mika implements it independently.</string>
 </resources>
