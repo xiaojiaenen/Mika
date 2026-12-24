@@ -111,6 +111,11 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         window?.window?.let {
             WindowCompat.setDecorFitsSystemWindows(it, false)
             it.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            // 状态栏透明、内容铺到屏幕四边:边缘流光可以绕过状态栏,而不是被一条黑边截断
+            it.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
+            it.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+            it.statusBarColor = android.graphics.Color.TRANSPARENT
+            it.navigationBarColor = android.graphics.Color.TRANSPARENT
             // 包围式边缘流光:不压暗、不盖住当前页面,让主视觉留给用户原来的界面
             it.setDimAmount(0f)
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) runCatching {

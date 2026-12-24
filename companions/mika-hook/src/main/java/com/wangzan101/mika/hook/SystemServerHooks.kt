@@ -1,6 +1,8 @@
 package com.wangzan101.mika.hook
 
 import android.content.Intent
+import android.os.Bundle
+import android.os.IBinder
 import android.os.Message
 import io.github.libxposed.api.XposedInterface
 import java.lang.reflect.Method
@@ -96,8 +98,17 @@ internal class SystemServerHooks(
         }
         return when (PowerKeyRoute.decide(target, wakes)) {
             PowerKeyRoute.Action.PassThrough -> chain.proceed()
-            PowerKeyRoute.Action.DispatchMika ->
-                dispatchOrFallback(chain, "Mika") { launchAssist(MIKA_PACKAGE) }
+            PowerKeyRoute.Action.DispatchMika -> {
+                // ColorOS 同一次长按需发两条 handleMessage;不拦住重复消息,会话会被开两次然后自己顶掉
+                val now = System.currentTimeMillis()
+                if (now - lastDispatchAt < 900L) {
+                    probe("power key duplicate ignored")
+                    null
+                } else {
+                    lastDispatchAt = now
+                    dispatchOrFallback(chain, "Mika") { showMikaSession() || launchAssist(MIKA_PACKAGE) }
+                }
+            }
             PowerKeyRoute.Action.DispatchGemini ->
                 dispatchOrFallback(chain, "Gemini") { launchAssist(GEMINI_PACKAGE) }
         }
@@ -106,12 +117,105 @@ internal class SystemServerHooks(
     /** 分发失败就执行原方法,用户至少还能唤出小布,不会按了没反应。 */
     private fun dispatchOrFallback(chain: XposedInterface.Chain, name: String, launch: () -> Boolean): Any? {
         if (launch()) {
+            // 拦掉原处理器后系统原本的长按震动也一起没了,这里补一记短促触觉反馈
+            tick()
             say("system_server: power key → $name")
             return null
         }
         probe("dispatch $name failed, falling back to original handler")
         return chain.proceed()
     }
+
+    /** 接管成功时的短震:18ms / 90,类似系统唤醒助手的轻反馈。 */
+    private fun tick() {
+        runCatching {
+            val ctx = systemContext() ?: return
+            val vibrator = runCatching { ctx.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator }
+                .getOrNull() ?: ctx.getSystemService(android.os.Vibrator::class.java) ?: return
+            if (!vibrator.hasVibrator()) return
+            vibrator.vibrate(android.os.VibrationEffect.createOneShot(18L, 90))
+        }
+    }
+
+    /**
+     * 直接让系统打开 Mika 的语音交互会话,完全不启动 Activity。
+     *
+     * 走 ACTION_ASSIST 会先起一个瞬时的 AssistActivity,部分 ROM 上的小窗模块会把它截成
+     * 「轻量打开小窗」,哪怕 Activity 立刻 finish 也会留下小窗外壳。系统语音会话是
+     * TYPE_VOICE_INTERACTION 窗口,不经过 Activity 启动流程,因此不会被小窗化。
+     *
+     * 按 ROM 版本探测 Binder 方法签名,失败返回 false 由调用方回落到 ACTION_ASSIST。
+     */
+    private var lastDispatchAt = 0L
+    private var lastRebindAt = 0L
+
+    private fun showMikaSession(): Boolean {
+        // ROM 在重启/解锁后会清空 voice_interaction_service,导致 showSessionForActiveService
+        // 没有 active implementation,长按电源键就"没反应"。system_server 有权限直接补回来。
+        val ctx = systemContext() ?: return false.also { probe("no system context") }
+        val desired = "$MIKA_PACKAGE/.assist.MikaVoiceInteractionService"
+        val current = runCatching {
+            android.provider.Settings.Secure.getString(ctx.contentResolver, "voice_interaction_service")
+        }.getOrNull()
+        val rebound = current != desired
+        if (rebound) {
+            runCatching {
+                android.provider.Settings.Secure.putString(ctx.contentResolver, "voice_interaction_service", desired)
+            }.onFailure { probe("rebind voice service failed: ${it.javaClass.simpleName}: ${it.message}") }
+            probe("voice service was '${current ?: "<empty>"}', rebound to mika")
+        }
+        if (invokeShowSession()) return true
+        // SettingsObserver 异步绑定,紧接着 show 仍可能拿不到 active service;等一小会儿重入一次
+        val now = System.currentTimeMillis()
+        if (rebound && now - lastRebindAt > 1_000L) {
+            lastRebindAt = now
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                showMikaSession()
+            }, 300L)
+            probe("voice session scheduled after rebind")
+            return true
+        }
+        return false
+    }
+
+    private fun invokeShowSession(): Boolean = runCatching {
+        val sm = Class.forName("android.os.ServiceManager")
+        val getService = sm.getMethod("getService", String::class.java)
+        var binder: IBinder? = null
+        for (name in listOf("voiceinteraction", "voice_interaction")) {
+            binder = getService.invoke(null, name) as? IBinder
+            if (binder != null) break
+        }
+        if (binder == null) error("voice interaction service not found")
+        val stub = Class.forName("com.android.internal.app.IVoiceInteractionManagerService\$Stub")
+        val service = stub.getMethod("asInterface", IBinder::class.java).invoke(null, binder)
+            ?: error("IVoiceInteractionManagerService.asInterface returned null")
+        // SHOW_WITH_ASSIST(1) or SHOW_WITH_SCREENSHOT(2):和 MikaVoiceInteractionService.showSession 一致
+        val flags = 1 or 2
+        val args = Bundle().apply { putBoolean("mika.start_listening", true) }
+        val callback = runCatching { Class.forName("com.android.internal.app.IVoiceInteractionSessionShowCallback") }.getOrNull()
+        val modern = if (callback != null) runCatching {
+            service.javaClass.getMethod(
+                "showSessionForActiveService",
+                Bundle::class.java, Int::class.javaPrimitiveType, String::class.java,
+                callback, IBinder::class.java,
+            )
+        }.getOrNull() else null
+        if (modern != null) {
+            val shown = modern.invoke(service, args, flags, null, null, null) as? Boolean == true
+            if (!shown) error("showSessionForActiveService returned false")
+            probe("showSessionForActiveService → mika")
+        } else {
+            service.javaClass.getMethod(
+                "showSession",
+                Bundle::class.java, Int::class.javaPrimitiveType, String::class.java,
+            ).invoke(service, args, flags, null)
+            probe("showSession → mika")
+        }
+        true
+    }.onFailure {
+        probe("show voice session failed: ${it.javaClass.simpleName}: ${it.message}")
+    }.getOrDefault(false)
 
     /**
      * 用 system_server 的 Context 发一条 ASSIST Intent,targetPackage 决定落到哪个助手。

@@ -74,7 +74,9 @@ object AssistantRole {
      */
     suspend fun ensureByShell(context: Context): Boolean {
         if (held(context) && voiceInteractionBound(context)) return true
-        if (!optedIn(context)) return false
+        // 系统里已经把助理角色给了 Mika(哪怕是在系统设置里手动选的、本地没记 optedIn),
+        // 也应该把语音交互服务绑定补回来,否则开机后电源键会退化成会被小窗模块接管的 Activity
+        if (!optedIn(context) && !held(context)) return false
         val now = System.currentTimeMillis()
         val shouldRun = synchronized(syncLock) {
             if (syncing) {

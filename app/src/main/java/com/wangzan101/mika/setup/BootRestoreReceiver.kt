@@ -28,14 +28,15 @@ class BootRestoreReceiver : BootRestoreHandler() {
         if (restart) {
             val access = com.wangzan101.mika.calls.CallTelecomAccess(context.applicationContext)
             if (access.preparedOnEarlierBoot() || access.ready()) (context.applicationContext as com.wangzan101.mika.MikaApp).calls
-            // 内置助手恢复后,若用户此前选过 Mika 当默认助理,把被系统改回去的角色校正回来
-            val pending = goAsync()
+        }
+        // 开机或用户解锁后,若用户此前选过 Mika 当默认助理,把被系统改回去的角色与语音服务绑定校正回来。
+        // 这里用 Application 作用域而不是 goAsync():开机广播里父类已经 goAsync 并会先 finish,
+        // 再调一次 goAsync() 拿到的 PendingResult 可能已被置空,延迟 3 秒后 finish() 会崩。
+        if (restart || intent.action == Intent.ACTION_USER_UNLOCKED) {
             (context.applicationContext as com.wangzan101.mika.MikaApp).appScope.launch {
-                try {
-                    runCatching { com.wangzan101.mika.assistant.AssistantRole.ensureByShell(context) }
-                } finally {
-                    pending.finish()
-                }
+                // 等 root 守护进程和语音交互服务都起来再校正,太早写会被系统重置
+                kotlinx.coroutines.delay(3_000L)
+                runCatching { com.wangzan101.mika.assistant.AssistantRole.ensureByShell(context) }
             }
         }
     }

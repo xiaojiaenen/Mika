@@ -54,6 +54,11 @@ class WakeOverlayActivity : ComponentActivity() {
             window.setBackgroundBlurRadius(12)
         }
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        // 状态栏透明、内容铺到屏幕四边:边缘流光不被状态栏黑边截断
+        window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
         talk = CapsuleTalk(this, { app.voice }, scope, ::spoken)
         setContent {
             MikaTheme(reduceMotion = animationsOff(this)) {

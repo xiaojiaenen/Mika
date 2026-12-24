@@ -17,13 +17,13 @@
         <meta-data android:name="xposedminversion" android:value="93" />
         <meta-data android:name="xposedscope" android:resource="@array/xposed_scope" />
 
+        <!-- 桌面不显示图标:模块由 LSPosed 加载,状态页可从 LSPosed 模块页或 am start 打开 -->
         <activity
             android:name=".ModuleActivity"
             android:exported="true"
             android:label="@string/module_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
     </application>

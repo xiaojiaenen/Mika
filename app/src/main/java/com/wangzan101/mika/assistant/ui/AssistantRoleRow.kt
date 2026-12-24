@@ -43,7 +43,7 @@ fun AssistantRoleRow() {
         // 用户在系统设置里自己选过 Mika 也算明确选择;以后 ROM 改回去了才允许自动校正
         if (nowHeld) AssistantRole.markOptedIn(context)
         // 有些 ROM 只给角色、不绑语音交互服务,那样电源键仍会走普通 Activity 被小窗模块接管
-        if ((!nowHeld || !nowBound) && AssistantRole.optedIn(context)) {
+        if ((!nowHeld || !nowBound) && (AssistantRole.optedIn(context) || nowHeld)) {
             scope.launch { held = AssistantRole.ensureByShell(context) }
         }
     }
