@@ -48,20 +48,32 @@ object AssistantRole {
 
     fun command(packageName: String) = "cmd role add-role-holder ${RoleManager.ROLE_ASSISTANT} $packageName"
 
-    /** 经内置助手设成默认数字助理;返回设好了没有。 */
+    /** 系统语音交互服务的绑定项:只有绑上它,电源键才走系统助手窗口,而不是被小窗模块接管的普通 Activity。 */
+    private const val VOICE_INTERACTION_SERVICE = "voice_interaction_service"
+
+    fun voiceInteractionComponent(context: Context) = "${context.packageName}/.assist.MikaVoiceInteractionService"
+
+    /** 系统是否已经把语音交互服务交给 Mika。 */
+    fun voiceInteractionBound(context: Context): Boolean = runCatching {
+        Settings.Secure.getString(context.contentResolver, VOICE_INTERACTION_SERVICE)
+    }.getOrNull()?.startsWith(context.packageName) == true
+
+    /** 经内置助手设成默认数字助理;返回角色和语音交互服务都设好了没有。 */
     suspend fun setByShell(context: Context): Boolean {
-        runCatching { PhoneServices.of(context).shellManager.commandRunner.exec(command(context.packageName)) }
-        val ok = held(context)
+        val runner = PhoneServices.of(context).shellManager.commandRunner
+        runCatching { runner.exec(command(context.packageName)) }
+        runCatching { runner.exec("settings put secure $VOICE_INTERACTION_SERVICE ${voiceInteractionComponent(context)}") }
+        val ok = held(context) && voiceInteractionBound(context)
         if (ok) markOptedIn(context)
         return ok
     }
 
     /**
-     * 用户已经选过 Mika 时,角色若被系统改回去就校正一次。
+     * 用户已经选过 Mika 时,角色或语音交互服务若被系统改回去就校正一次。
      * 带冷却、并发合并,失败不影响调用方;返回当前是否已持有角色。
      */
     suspend fun ensureByShell(context: Context): Boolean {
-        if (held(context)) return true
+        if (held(context) && voiceInteractionBound(context)) return true
         if (!optedIn(context)) return false
         val now = System.currentTimeMillis()
         val shouldRun = synchronized(syncLock) {

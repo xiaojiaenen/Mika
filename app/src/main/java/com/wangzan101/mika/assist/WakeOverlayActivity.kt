@@ -11,7 +11,8 @@ import androidx.core.view.WindowCompat
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.assistant.AssistantUi
-import com.wangzan101.mika.assistant.ui.AssistantPanel
+import com.wangzan101.mika.assistant.ui.EdgeGlowPanel
+import com.wangzan101.mika.assistant.ui.EdgeQuickAction
 import com.wangzan101.mika.capsule.CapsuleTalk
 import com.wangzan101.mika.capsule.CapsuleVoice
 import com.wangzan101.mika.capsule.handIn
@@ -46,24 +47,29 @@ class WakeOverlayActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val startListening = intent?.getBooleanExtra(EXTRA_START_LISTENING, false) == true
-        // 面板自己带半透明玻璃底,别让系统再叠一层变暗;Android 12+ 把后面的画面磨砂,层次更像系统浮层
+        // 包围式边缘流光:不压暗、不盖住当前页面,和「打开 Mika 主界面」彻底区分开
         window.setDimAmount(0f)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) runCatching {
             window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-            window.setBackgroundBlurRadius(24)
+            window.setBackgroundBlurRadius(12)
         }
         WindowCompat.setDecorFitsSystemWindows(window, false)
         talk = CapsuleTalk(this, { app.voice }, scope, ::spoken)
         setContent {
             MikaTheme(reduceMotion = animationsOff(this)) {
-                AssistantPanel(
+                EdgeGlowPanel(
                     ui, talk,
+                    onQuickAction = { action ->
+                        when (action) {
+                            EdgeQuickAction.SummarizeScreen -> send("总结当前屏幕")
+                            EdgeQuickAction.AskScreen -> begin(byTouch = false)
+                        }
+                    },
                     onSend = { send(null) },
                     onDismiss = ::finish,
                     onMicTap = ::micTap,
                     onHoldStart = { begin(byTouch = true) },
                     onHoldEnd = { talk.finish(CapsuleVoice.Drop.Send) },
-                    onShareChoice = {},
                     onOpenMika = ::openMika,
                 )
             }

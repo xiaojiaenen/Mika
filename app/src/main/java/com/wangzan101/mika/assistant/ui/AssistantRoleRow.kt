@@ -38,10 +38,14 @@ fun AssistantRoleRow() {
     var busy by remember { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         val nowHeld = AssistantRole.held(context)
+        val nowBound = AssistantRole.voiceInteractionBound(context)
         held = nowHeld
         // 用户在系统设置里自己选过 Mika 也算明确选择;以后 ROM 改回去了才允许自动校正
         if (nowHeld) AssistantRole.markOptedIn(context)
-        else if (AssistantRole.optedIn(context)) scope.launch { held = AssistantRole.ensureByShell(context) }
+        // 有些 ROM 只给角色、不绑语音交互服务,那样电源键仍会走普通 Activity 被小窗模块接管
+        if ((!nowHeld || !nowBound) && AssistantRole.optedIn(context)) {
+            scope.launch { held = AssistantRole.ensureByShell(context) }
+        }
     }
     GroupCard {
         ListRow(

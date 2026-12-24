@@ -20,7 +20,8 @@ import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
-import com.wangzan101.mika.assistant.ui.AssistantPanel
+import com.wangzan101.mika.assistant.ui.EdgeGlowPanel
+import com.wangzan101.mika.assistant.ui.EdgeQuickAction
 import com.wangzan101.mika.cap.phone.a11y.OverlayOwners
 import com.wangzan101.mika.cap.phone.a11y.applyShareChoice
 import com.wangzan101.mika.capsule.CapsuleTalk
@@ -110,10 +111,11 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         window?.window?.let {
             WindowCompat.setDecorFitsSystemWindows(it, false)
             it.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            // 包围式边缘流光:不压暗、不盖住当前页面,让主视觉留给用户原来的界面
             it.setDimAmount(0f)
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) runCatching {
                 it.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-                it.setBackgroundBlurRadius(24)
+                it.setBackgroundBlurRadius(12)
             }
         }
     }
@@ -124,14 +126,19 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         setViewTreeViewModelStoreOwner(owners)
         setContent {
             MikaTheme(reduceMotion = animationsOff(context)) {
-                AssistantPanel(
+                EdgeGlowPanel(
                     ui, talk,
+                    onQuickAction = { action ->
+                        when (action) {
+                            EdgeQuickAction.SummarizeScreen -> send("总结当前屏幕")
+                            EdgeQuickAction.AskScreen -> begin(byTouch = false)
+                        }
+                    },
                     onSend = { send(null) },
                     onDismiss = ::hide,
                     onMicTap = ::micTap,
                     onHoldStart = { begin(byTouch = true) },
                     onHoldEnd = { talk.finish(CapsuleVoice.Drop.Send) },
-                    onShareChoice = ::allowShare,
                     onOpenMika = ::openMika,
                 )
             }
@@ -280,12 +287,12 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
 
     override fun onShow(args: Bundle?, showFlags: Int) {
         super.onShow(args, showFlags)
-        // 唤醒词叫起来的:等这一帧画完再开听,否则录音起来了面板还没显示
+        // 唤醒词/电源键叫起来的:等这一帧画完就开听;屏幕信息在后台整理,不挡着收音
         if (autoListen) {
             autoListen = false
             scope.launch {
                 delay(200)
-                if (!ui.collecting) begin(byTouch = false)
+                begin(byTouch = false)
             }
         }
     }

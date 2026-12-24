@@ -11,6 +11,8 @@
     <string name="wake_hook_root_needed">Root commands are off, so the power key target cannot be read or changed.</string>
     <string name="wake_assistant_group">Default digital assistant</string>
     <string name="wake_voice_group">Voice wake-up</string>
-    <string name="wake_panel_note">Waking Mika opens the assistant panel, never the main app. The power button starts quietly so you can type; the wake word starts listening right away.</string>
+    <string name="wake_panel_note">Waking Mika opens the assistant panel, never the main app. The power button starts listening right away; tap the capsule to stop and type.</string>
     <string name="wake_keyguard_note">Lock-screen wake-up is not enabled yet; unlock the phone first, then wake Mika.</string>
+    <string name="wake_quick_summarize">Summarize screen</string>
+    <string name="wake_quick_ask_screen">Ask about screen</string>
 </resources>

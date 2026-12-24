@@ -1,7 +1,6 @@
 package com.wangzan101.mika.assist
 
 import android.app.Activity
-import android.content.Intent
 import android.os.Bundle
 
 /**
@@ -12,10 +11,19 @@ import android.os.Bundle
 class MikaAssistActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (!MikaVoiceInteractionService.showSession()) {
-            // 语音命令入口自动开听;电源键/助手键静默唤起,让用户自己说或打字
-            WakeOverlayActivity.start(this, startListening = intent?.action == Intent.ACTION_VOICE_COMMAND)
+        if (!showSessionWithRetry(startListening = true)) {
+            // 和主流 OS 一致:长按电源键直接开听,点一下停听后可以打字
+            WakeOverlayActivity.start(this, startListening = true)
         }
         finish()
+    }
+
+    /** 刚安装/冷启动时语音交互服务可能还在 onReady,短等几轮,避免退化成会被小窗模块接管的普通 Activity。 */
+    private fun showSessionWithRetry(startListening: Boolean): Boolean {
+        repeat(4) { i ->
+            if (MikaVoiceInteractionService.showSession(startListening)) return true
+            if (i < 3) runCatching { Thread.sleep(120) }
+        }
+        return false
     }
 }

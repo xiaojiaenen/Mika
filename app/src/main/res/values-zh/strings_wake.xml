@@ -11,6 +11,8 @@
     <string name="wake_hook_root_needed">root 命令未开启，无法读取或修改电源键目标。</string>
     <string name="wake_assistant_group">默认数字助理</string>
     <string name="wake_voice_group">语音唤醒</string>
-    <string name="wake_panel_note">唤醒后直接弹出助手面板，不会打开 Mika 主界面。电源键静默唤起，可打字或说话；语音唤醒会自动开始聆听。</string>
+    <string name="wake_panel_note">唤醒后直接弹出助手面板，不会打开 Mika 主界面。长按电源键自动开始聆听，点一下胶囊可停止并打字。</string>
     <string name="wake_keyguard_note">锁屏唤醒尚未启用，请先解锁再唤醒 Mika。</string>
+    <string name="wake_quick_summarize">总结屏幕</string>
+    <string name="wake_quick_ask_screen">识屏提问</string>
 </resources>
