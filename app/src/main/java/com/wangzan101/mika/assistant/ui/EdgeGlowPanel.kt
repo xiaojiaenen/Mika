@@ -45,14 +45,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -70,7 +70,10 @@ import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.voice.HoldToTalk
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.pow
 import kotlin.math.sin
 
 /** 浮层上的两个识屏动作:和主流助手的「总结屏幕 / 问屏」芯片对齐。 */
@@ -99,7 +102,7 @@ internal fun EdgeGlowPanel(
     val state by talk.hold.state.collectAsState()
     val enter = remember { Animatable(if (reduceMotion) 1f else 0f) }
     val phaseRaw = rememberInfiniteTransition(label = "edge-glow").animateFloat(
-        0f, 1f, infiniteRepeatable(tween(7200), RepeatMode.Restart), label = "edge-glow",
+        0f, 1f, infiniteRepeatable(tween(9000), RepeatMode.Restart), label = "edge-glow",
     ).value
     val phase = if (reduceMotion) 0.18f else phaseRaw
     var dragY by remember { mutableFloatStateOf(0f) }
@@ -225,46 +228,228 @@ internal fun EdgeGlowPanel(
     }
 }
 
-/** 屏幕四周的彩色流光描边:橙红→青绿→蓝→橙缓慢绕边流动,多层叠出柔和外发光。 */
+/**
+ * 屏幕四周的液态光:不是等宽描边,而是若干团发光液体沿边缘缓慢游动、互相推挤融合,
+ * 配合一条粗细不断变化的蜿蜒液丝和柔光漫射,呈现「有表面张力的流动光带」。
+ */
 @Composable
 private fun EdgeGlow(phase: Float, alpha: Float) {
-    val angle = phase * (Math.PI * 2f).toFloat()
-    val dx = cos(angle) * 0.65f
-    val dy = sin(angle) * 0.65f
+    val time = phase * (Math.PI * 2f).toFloat()
     val palette = listOf(
-        Color(0xFFFF7A2F), // 暖橙
-        Color(0xFF28E3B2), // 青绿
-        Color(0xFF2E9BFF), // 天蓝
-        Color(0xFFFFB43D), // 琥珀
-        Color(0xFFFF5A6E), // 珊瑚
-        Color(0xFFFF7A2F),
+        Color(0xFFFF7B54), // 珊瑚橙
+        Color(0xFFFFB96B), // 暖杏
+        Color(0xFF5EE2C4), // 薄荷青
+        Color(0xFF6AA9FF), // 柔蓝
+        Color(0xFFFF7EA8), // 粉珊瑚
     )
     Canvas(
         Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha },
     ) {
-        val layers = listOf(
-            34.dp.toPx() to 0.20f,
-            16.dp.toPx() to 0.34f,
-            7.dp.toPx() to 0.58f,
-            3.dp.toPx() to 1.0f,
-        )
-        layers.forEach { (width, opacity) ->
-            val inset = 8.dp.toPx() + width / 2f
-            val cx = size.width / 2f
-            val cy = size.height / 2f
-            val span = maxOf(size.width, size.height) * 0.72f
-            drawRoundRect(
-                brush = Brush.linearGradient(
-                    colors = palette.map { it.copy(alpha = it.alpha * opacity) },
-                    start = Offset(cx - dx * span, cy - dy * span),
-                    end = Offset(cx + dx * span, cy + dy * span),
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val unit = 1.dp.toPx()
+        val track = EdgeTrack(size.width, size.height, inset = 9.dp.toPx(), corner = 44.dp.toPx())
+        val flowing = flowPalette(palette, phase)
+
+        // 1) 大面液池:极淡的大半径柔光沿边缘缓慢漫,让整片边缘像被彩色液体浸润
+        for (i in 0 until 5) {
+            val seed = i * 2.13f
+            val t = ((phase * (0.34f + 0.07f * i) + i / 5f) % 1f + 1f) % 1f
+            val (p, _, n) = track.at(t)
+            val breath = (sin(time * 0.7f + seed) + 1f) / 2f
+            val radius = lerp(160.dp.toPx(), 250.dp.toPx(), breath)
+            val center = p + n * lerp(-28.dp.toPx(), -62.dp.toPx(), breath)
+            val color = flowing[(i * 3) % flowing.size]
+            drawCircle(
+                center = center,
+                radius = radius,
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        color.copy(alpha = 0.20f),
+                        color.copy(alpha = 0.10f),
+                        Color.Transparent,
+                    ),
+                    center = center,
+                    radius = radius,
                 ),
-                topLeft = Offset(inset, inset),
-                size = androidx.compose.ui.geometry.Size(size.width - 2f * inset, size.height - 2f * inset),
-                cornerRadius = CornerRadius(34.dp.toPx()),
-                style = Stroke(width = width, cap = StrokeCap.Round),
+                blendMode = BlendMode.Screen,
             )
         }
+
+        // 2) 柔光液滴:沿轨道以不同速度流动、半径呼吸,一部分向屏内鼓起,靠近时自然融合
+        val blobs = 12
+        for (i in 0 until blobs) {
+            val seed = i * 1.618f
+            val speed = 0.55f + 0.14f * (i % 4)
+            val t = ((phase * speed + i / blobs.toFloat()) % 1f + 1f) % 1f
+            val (p, _, n) = track.at(t)
+            val sway = wobble(t, time) * unit
+            val breath = 0.55f * (sin(time * 0.9f + seed) + 1f) / 2f +
+                0.45f * (sin(time * 1.7f + seed * 2.1f) + 1f) / 2f
+            val radius = lerp(42.dp.toPx(), 128.dp.toPx(), breath)
+            // 每隔几团往屏内渗一点,像液体被表面张力拉出圆润的鼓包
+            val inward = if (i % 3 == 0) -lerp(10.dp.toPx(), 28.dp.toPx(), breath) else 2.dp.toPx()
+            val center = p + n * (sway + inward + 4.dp.toPx() * sin(time * 1.2f + seed))
+            val color = flowing[(i * 2) % flowing.size]
+            drawCircle(
+                center = center,
+                radius = radius,
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        color.copy(alpha = 0.46f),
+                        color.copy(alpha = 0.21f),
+                        color.copy(alpha = 0.06f),
+                        Color.Transparent,
+                    ),
+                    center = center,
+                    radius = radius,
+                ),
+                blendMode = BlendMode.Screen,
+            )
+        }
+
+        // 2) 粗细起伏的液丝:宽度由互素频率叠加,有的地方鼓成液滴、有的地方收成细丝
+        val samples = 220
+        fun ribbonPath(scale: Float): Path {
+            val outer = ArrayList<Offset>(samples + 1)
+            val inner = ArrayList<Offset>(samples + 1)
+            for (i in 0..samples) {
+                val t = i / samples.toFloat()
+                val (p, _, n) = track.at(t)
+                val width = liquidWidth(t, time) * unit * scale
+                val base = p + n * (wobble(t, time) * unit)
+                outer += base + n * (width / 2f)
+                inner += base - n * (width / 2f)
+            }
+            return Path().apply {
+                outer.forEachIndexed { i, pt -> if (i == 0) moveTo(pt.x, pt.y) else lineTo(pt.x, pt.y) }
+                for (i in inner.size - 1 downTo 0) lineTo(inner[i].x, inner[i].y)
+                close()
+            }
+        }
+
+        fun glowBrush(alpha: Float) = Brush.sweepGradient(
+            colors = flowing.map { it.copy(alpha = alpha) },
+            center = Offset(cx, cy),
+        )
+        // 外漫射 → 中层 → 亮核,像光渗在磨砂玻璃里
+        drawPath(ribbonPath(4.6f), glowBrush(0.12f), blendMode = BlendMode.Screen)
+        drawPath(ribbonPath(2.1f), glowBrush(0.28f), blendMode = BlendMode.Screen)
+        drawPath(ribbonPath(1.0f), glowBrush(0.74f), blendMode = BlendMode.Screen)
+
+        // 3) 液滴顶端的高光反光,让光带看起来湿润、有体积
+        for (i in 0 until 6) {
+            val t = ((phase * 0.8f + i / 6f + 0.07f) % 1f + 1f) % 1f
+            val (p, _, n) = track.at(t)
+            val base = p + n * (wobble(t, time) * unit)
+            val r = liquidWidth(t, time) * unit * 0.42f
+            drawCircle(
+                center = base - n * (r * 0.25f),
+                radius = r.coerceAtLeast(1.5f),
+                brush = Brush.radialGradient(
+                    colors = listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.12f), Color.Transparent),
+                    center = base,
+                    radius = r.coerceAtLeast(1.5f),
+                ),
+                blendMode = BlendMode.Screen,
+            )
+        }
+    }
+}
+
+/** 液丝沿法线的蜿蜒幅度(dp):两组互素频率错开,避免周期性波浪感。 */
+private fun wobble(t: Float, time: Float): Float {
+    val tau = (Math.PI * 2f).toFloat()
+    return 8f * (
+        0.62f * sin(t * tau * 2f + time * 0.85f) +
+            0.38f * sin(t * tau * 5f - time * 1.35f + 0.9f)
+        )
+}
+
+/** 液丝宽度(dp):有细颈也有鼓包,随时间缓慢变形而不是固定粗细。 */
+private fun liquidWidth(t: Float, time: Float): Float {
+    val tau = (Math.PI * 2f).toFloat()
+    val a = sin(t * tau * 3f + time * 0.95f)
+    val b = sin(t * tau * 7f - time * 1.55f + 1.4f)
+    val c = sin(t * tau * 13f + time * 2.1f + 2.7f)
+    val bulge = (0.55f * a + 0.30f * b + 0.15f * c + 1f) / 2f
+    return 1.0f + 9.5f * bulge.pow(1.9f)
+}
+
+/** 调色板沿周向循环平移并插值,让颜色像光一样绕着边框走。 */
+private fun flowPalette(palette: List<Color>, phase: Float): List<Color> {
+    val n = palette.size
+    val shift = ((phase * n) % n + n) % n
+    val i = shift.toInt()
+    val f = shift - i
+    return (0..n).map { k -> lerp(palette[(k + i) % n], palette[(k + i + 1) % n], f) }
+}
+
+/** 沿屏幕圆角矩形边缘按弧长匀速采样,提供位置和朝外的法线。 */
+private class EdgeTrack(w: Float, h: Float, inset: Float, corner: Float) {
+    private sealed interface Seg {
+        val len: Float
+        fun at(d: Float): Offset
+    }
+
+    private class Line(val a: Offset, val b: Offset) : Seg {
+        override val len = hypot(b.x - a.x, b.y - a.y)
+        override fun at(d: Float): Offset {
+            val k = (d / len).coerceIn(0f, 1f)
+            return Offset(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k)
+        }
+    }
+
+    private class Arc(val cx: Float, val cy: Float, val r: Float, val start: Float) : Seg {
+        override val len = r * (Math.PI.toFloat() / 2f)
+        override fun at(d: Float): Offset {
+            val ang = start + (d / len).coerceIn(0f, 1f) * (Math.PI.toFloat() / 2f)
+            return Offset(cx + r * cos(ang), cy + r * sin(ang))
+        }
+    }
+
+    private val segs: List<Seg>
+    private val total: Float
+
+    init {
+        val l = inset
+        val t = inset
+        val r = w - inset
+        val b = h - inset
+        val q = Math.PI.toFloat() / 2f
+        segs = listOf(
+            Line(Offset(l + corner, t), Offset(r - corner, t)),
+            Arc(r - corner, t + corner, corner, -q),
+            Line(Offset(r, t + corner), Offset(r, b - corner)),
+            Arc(r - corner, b - corner, corner, 0f),
+            Line(Offset(r - corner, b), Offset(l + corner, b)),
+            Arc(l + corner, b - corner, corner, q),
+            Line(Offset(l, b - corner), Offset(l, t + corner)),
+            Arc(l + corner, t + corner, corner, Math.PI.toFloat()),
+        )
+        total = segs.sumOf { it.len.toDouble() }.toFloat()
+    }
+
+    private fun atDist(distance: Float): Offset {
+        var d = ((distance % total) + total) % total
+        for (s in segs) {
+            if (d <= s.len) return s.at(d)
+            d -= s.len
+        }
+        return segs.last().at(segs.last().len)
+    }
+
+    /** 返回 (轨道点, 单位切向, 朝外单位法向)。 */
+    fun at(t: Float): Triple<Offset, Offset, Offset> {
+        val d = ((t % 1f) + 1f) % 1f * total
+        val p = atDist(d)
+        val p2 = atDist(d + 2f)
+        val tx = p2.x - p.x
+        val ty = p2.y - p.y
+        val len = hypot(tx, ty).coerceAtLeast(0.001f)
+        val ux = tx / len
+        val uy = ty / len
+        return Triple(p, Offset(ux, uy), Offset(uy, -ux))
     }
 }
 
