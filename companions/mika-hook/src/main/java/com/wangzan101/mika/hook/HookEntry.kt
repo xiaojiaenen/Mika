@@ -44,8 +44,9 @@ class HookEntry : XposedModule() {
     /**
      * 系统进程启动:装电源键接管。
      *
-     * 这是「替代小布」的核心——ColorOS 长按电源键是一条 system_server 内的固定消息,直接拉小布,
-     * 设默认数字助理对它无效。只有在这里拦下那条消息,才能把电源键接到 Mika。
+     * 这是「替代小布」的入口补丁——ColorOS 长按电源键是一条 system_server 内的固定消息,直接拉小布;
+     * 优先让 Mika 作为默认数字助理接管,默认助理被 ROM 锁死时才在这里拦下那条消息交还给 Mika。
+     * 找不到目标或多候选时失败开放,分发失败立即回退小布原逻辑。
      */
     override fun onSystemServerStarting(param: XposedModuleInterface.SystemServerStartingParam) {
         val hooks = SystemServerHooks(this) { msg -> say(Log.INFO, msg) }

@@ -40,7 +40,7 @@
 
 ## Mika Hook 模块（companions/mika-hook）的电源键接管思路
 
-- Source: https://github.com/Fartown/Movo（docs/TECHNICAL.md「system_server」节）与 https://github.com/Mangi-11/Eta
+- Source: https://github.com/Fartown/Movo（docs/TECHNICAL.md「system_server」节，2026-12-24 复核时公开检索未找到该仓库，归因待核实）与 https://github.com/Mangi-11/Eta
 - License: PolyForm Noncommercial License 1.0.0 (Movo) / GPL-3.0 (Eta)
 - Usage: `companions/mika-hook/src/main/java/com/wangzan101/mika/hook/SystemServerHooks.kt`
   的「hook system_server 里电源键唤醒小布的消息」这一思路参考自上述项目；Mika 只取思路，

@@ -34,7 +34,7 @@ class PowerKeyRouteTest {
     }
 
     @Test fun knownWakeIdIsRecognized() {
-        // Movo/Eta 文档里针对 ColorOS 验证过的值
+        // Eta 公开技术实现里针对 ColorOS 验证过的值
         assertTrue(PowerKeyRoute.isWakeMessage(0x3F3))
         assertFalse(PowerKeyRoute.isWakeMessage(0x123))
     }

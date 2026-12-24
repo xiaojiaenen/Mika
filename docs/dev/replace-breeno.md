@@ -3,6 +3,10 @@
 调研对象:[Eta](https://github.com/Mangi-11/Eta)(GPL-3.0)、[Movo / Fartown](https://github.com/Fartown/Movo)(Eta 的开源衍生,PolyForm 非商业)、
 [breeno-rikkahub](https://github.com/timetetng/breeno-rikkahub)(MIT)、[zafiro](https://github.com/niki914/zafiro)(MIT)。
 
+> **2026-12-24 复核(两处需留意)**
+> 1. **来源核对**:`Fartown/Movo` 目前公开检索未找到相符的开源仓库,本文涉及 system_server 电源键消息与小布记忆桥的技术细节,以 [Eta 的公开技术实现](https://github.com/Mangi-11/Eta) 为准;许可声明中的原归因暂保留,核实后再定。
+> 2. **前提待重测**:下文「设默认助理无效」是立项时按 ColorOS 旧版本得出的结论。Eta 现已演进为原生 `VoiceInteractionService` 数字助理(设为默认助理后长按电源键可直接带屏直唤,并已移除厂商助手接管),[ColorOS 唤语](https://github.com/Andrea-lyz/ColorOS-Assistant-Restore) 也在 ColorOS 17 国内版(`V17.0.0.103`,`regionmark=CN`)验证了把电源键入口交还给默认助理。Mika 自身的原生助理四件套和 `AssistantRole` 已齐全,**真机恢复后应先实测「设为默认助理 → 长按电源键」**,再决定 `system_server` hook 是保留为主入口还是降级为兜底。
+
 ## 一句话结论
 
 **ColorOS 上换默认数字助理没用**:电源键不走 Android 标准的 ASSIST 链路,而是 ColorOS 自己在 system_server

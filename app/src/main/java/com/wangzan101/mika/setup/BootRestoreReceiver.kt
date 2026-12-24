@@ -5,6 +5,7 @@ import com.wangzan101.mika.task.TriggerRuntime
 import android.content.Context
 import android.content.Intent
 import android.app.AlarmManager
+import kotlinx.coroutines.launch
 
 /**
  * 开机广播的入口:清单里登记的是这个全名;实现在手机能力里。
@@ -27,6 +28,15 @@ class BootRestoreReceiver : BootRestoreHandler() {
         if (restart) {
             val access = com.wangzan101.mika.calls.CallTelecomAccess(context.applicationContext)
             if (access.preparedOnEarlierBoot() || access.ready()) (context.applicationContext as com.wangzan101.mika.MikaApp).calls
+            // 内置助手恢复后,若用户此前选过 Mika 当默认助理,把被系统改回去的角色校正回来
+            val pending = goAsync()
+            (context.applicationContext as com.wangzan101.mika.MikaApp).appScope.launch {
+                try {
+                    runCatching { com.wangzan101.mika.assistant.AssistantRole.ensureByShell(context) }
+                } finally {
+                    pending.finish()
+                }
+            }
         }
     }
 }

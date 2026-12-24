@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # 探测 ColorOS / realme UI 上「电源键唤起小布」这条链路的真实 hook 点。
 #
-# 为什么需要探测:Movo/Eta 文档里的 PhoneWindowManagerExtImpl$OplusSpeechHandler 和 what==0x3F3
+# 为什么需要探测:Eta 公开技术实现里的 PhoneWindowManagerExtImpl$OplusSpeechHandler 和 what==0x3F3
 # 是某个具体 ColorOS 版本验证过的。换 ROM 版本,类名、方法名、消息号都可能变。照抄会静默失效。
 #
 # 用法(需要 root):

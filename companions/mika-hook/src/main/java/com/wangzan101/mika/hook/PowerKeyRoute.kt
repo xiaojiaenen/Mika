@@ -4,7 +4,7 @@ package com.wangzan101.mika.hook
  * 电源键接管的目标。ColorOS 上长按电源键是一条 system_server 内的固定消息,直接拉小布;
  * 我们要决定这条消息最终落到谁手里。
  *
- * 三档和 Movo/Eta 一致,默认 [BREENO]——新装不动系统的既有行为,用户主动切才算接管。
+ * 三档参考 Eta 的电源键路由设计,默认 [BREENO]——新装不动系统的既有行为,用户主动切才算接管。
  */
 enum class AssistantTarget {
     /** 保持厂商原样:长按还是小布。 */
@@ -66,7 +66,7 @@ object PowerKeyRoute {
      * 设备上真正命中哪个,由模块日志回报(见 [SystemServerHooks] 的日志)。
      */
     val WAKE_WHAT_CANDIDATES: Set<Int> = setOf(
-        0x3F3, // Movo / Eta 文档里针对 ColorOS 验证过的值
+        0x3F3, // Eta 公开技术实现里针对 ColorOS 验证过的值
     )
 
     /** 这条消息是不是唤醒小布。 */
