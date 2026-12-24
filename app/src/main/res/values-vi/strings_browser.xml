@@ -132,4 +132,10 @@
     <string name="browser_ask_web">Web</string>
     <string name="browser_ask_app">Ứng dụng</string>
     <string name="browser_ask_handling">Trang này thuộc về bạn. Khi bạn xong, nhấn “Xong”.</string>
+    <string name="browser_app_link_ask_named">Mở trong %1$s?</string>
+    <string name="browser_app_link_ask_any">Mở trong ứng dụng khác?</string>
+    <string name="browser_app_link_body">Trang này muốn mở một ứng dụng.</string>
+    <string name="browser_app_link_store_body">Ứng dụng mà trang này muốn mở chưa được cài đặt. Mở cửa hàng ứng dụng?</string>
+    <string name="browser_app_link_open">Mở</string>
+    <string name="browser_app_link_none">Không có ứng dụng nào trên điện thoại này mở được liên kết này.</string>
 </resources>

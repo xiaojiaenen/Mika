@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plugins_title">Plugin</string>
+    <string name="plugins_trust">Chỉ cài plugin bạn tin tưởng.</string>
+    <string name="plugins_install_sub">Chọn tệp zip plugin</string>
+    <string name="plugins_installed">Đã cài</string>
     <string name="plugins_install">Cài đặt plugin</string>
     <string name="plugins_installing">Đang cài đặt…</string>
-    <string name="plugins_empty">Chưa có plugin nào</string>
-    <string name="plugins_empty_sub">Cài tệp zip plugin để thêm kỹ năng mà Mika có thể đọc. Plugin chỉ có kỹ năng chỉ là văn bản và không đọc được dữ liệu của bạn. Plugin có công cụ script hoặc viết lại lời nhắc sẽ chạy script dưới danh nghĩa Mika, nên có thể đọc cuộc trò chuyện, bộ nhớ và khóa mô hình của bạn, đồng thời thay đổi dữ liệu và cài đặt của Mika. Chỉ cài plugin bạn tin tưởng.</string>
     <string name="plugins_enabled">Đã bật</string>
     <string name="plugins_skills">Kỹ năng</string>
     <string name="plugins_no_skills">Không có kỹ năng</string>
@@ -27,6 +28,7 @@
         <item quantity="other">%1$d plugin</item>
     </plurals>
     <string name="env_vars_title">Biến môi trường</string>
+    <string name="env_vars_sub">Cho script của plugin</string>
     <string name="env_vars_add">Thêm biến</string>
     <string name="env_vars_name">Tên</string>
     <string name="env_vars_value">Giá trị</string>

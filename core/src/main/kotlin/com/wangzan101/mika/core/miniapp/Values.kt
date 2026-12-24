@@ -93,6 +93,17 @@ object Values {
     fun defaultOf(col: ColumnDecl, nowMs: Long, zone: ZoneId = ZoneId.systemDefault()): Any? =
         col.default?.let { toDb("default", col, it, nowMs, zone).getOrThrow() }
 
+    /**
+     * [col] 的缺省值是否随写入的时刻变（time 的 "now"、"today"，date 的 "today"）。不另列关键词：
+     * 按两个不同的时刻各换算一次，和 [time]、[date] 认的写法同源，那边多认一个说法这里自动跟上。
+     * 缺省值不合法时和 [defaultOf] 一样抛。
+     */
+    fun defaultDependsOnNow(col: ColumnDecl, zone: ZoneId): Boolean =
+        col.default != null && defaultOf(col, 0L, zone) != defaultOf(col, TWO_DAYS_MS, zone)
+
+    /** [defaultDependsOnNow] 比的第二个时刻：隔开两天，"today" 在任何时区都落到另一天。 */
+    private const val TWO_DAYS_MS = 2 * 86_400_000L
+
     private fun expected(col: ColumnDecl): String = when (col.type) {
         ColType.text -> "expected a string"
         ColType.number, ColType.money -> "expected a number"

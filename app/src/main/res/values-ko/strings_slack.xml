@@ -2,7 +2,6 @@
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Socket Mode로 비공개 Slack DM에서 Mika 제어</string>
-    <string name="slack_intro">내 개인 Slack 앱으로 비공개 DM에서 Mika와 대화하세요. 공개 서버가 필요하지 않습니다.</string>
     <string name="slack_entry_unbound">연결 안 됨</string>
     <string name="slack_entry_paused">일시 중지됨</string>
     <string name="slack_entry_connected">연결됨</string>
@@ -43,9 +42,6 @@
     <string name="slack_workspace_label">워크스페이스</string>
     <string name="slack_owner_label">페어링된 소유자</string>
     <string name="slack_receive_title">Slack 메시지 수신</string>
-    <string name="slack_receive_subtitle">DM을 받을 수 있도록 백그라운드에서 Slack 연결 유지</string>
-    <string name="slack_unlock_title">원격 화면 잠금 해제</string>
-    <string name="slack_unlock_subtitle">기본값은 꺼짐입니다. Slack DM으로 요청했을 때 화면이 잠겨 있으면 저장된 PIN 또는 비밀번호로 잠금을 해제합니다.</string>
     <string name="slack_actions_section">작업</string>
     <string name="slack_send_test">테스트 메시지 보내기</string>
     <string name="slack_sending_test">전송 중…</string>
@@ -67,9 +63,8 @@
     <string name="slack_notif_turn_off">끄기</string>
     <string name="slack_open_short">열기</string>
     <string name="slack_step1_item1_title">1. 설정 구성 복사</string>
-    <string name="slack_step1_item1_sub">권한을 일일이 고르지 않아도 되도록 준비된 Slack 앱 설정을 복사합니다.</string>
     <string name="slack_step1_item2_title">2. Slack 앱 생성 및 설치</string>
-    <string name="slack_step1_item2_sub">열기 → Create New App → From a manifest에서 워크스페이스를 고르고 설정을 붙여넣은 뒤 Install to Workspace를 누르세요.</string>
+    <string name="slack_step1_item2_sub">열기 → Create New App → From a manifest에서 설정을 붙여 넣고 Install to Workspace를 누르세요.</string>
     <string name="slack_step1_item3_title">3. 두 개의 토큰 붙여넣기</string>
     <string name="slack_step1_item3_sub">Basic Information → App-Level Tokens에서 connections:write 권한의 xapp- 토큰을 만들고, OAuth &amp; Permissions에서 xoxb- 토큰을 복사하세요.</string>
     <string name="slack_tokens_label">App 및 Bot 토큰</string>
@@ -84,7 +79,8 @@
     <string name="slack_supported">지원됨</string>
     <string name="slack_footer">비공개 DM: 여기서는 페어링된 내 Slack 계정만 Mika와 대화할 수 있습니다. 「서버 및 그룹」을 켜지 않으면 워크스페이스 채널과 다른 사람은 무시됩니다. 토큰은 휴대폰에 안전하게 저장됩니다.</string>
     <string name="slack_group_step1_title">1. 앱이 멘션을 받을 수 있게 하기</string>
-    <string name="slack_group_step1_sub">Mika의 설정으로 만든 앱은 이미 됩니다. 예전 앱은 Slack App Settings의 OAuth &amp; Permissions에 app_mentions:read를, Event Subscriptions에 app_mention을 추가한 뒤 Reinstall to Workspace를 누릅니다.</string>
+    <string name="slack_group_step1_sub">Mika 설정으로 만든 앱은 바꿀 필요가 없어요. 예전 앱은 자세히를 보세요.</string>
+    <string name="slack_group_old_app">예전 앱이 @멘션을 받으려면: OAuth &amp; Permissions에 app_mentions:read, Event Subscriptions에 app_mention을 추가하고 Reinstall to Workspace를 누르세요.</string>
     <string name="slack_group_step2_title">2. 앱을 채널에 초대</string>
     <string name="slack_group_step2_sub">채널에서 /invite @Mika(내 앱 이름)를 보냅니다.</string>
     <string name="slack_group_step3_title">3. 앱 멘션</string>

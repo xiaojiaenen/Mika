@@ -108,7 +108,6 @@
     <string name="calls_msg_standby_start_on_calls_page">请在电话页面启动后台待命</string>
     <string name="calls_msg_standby_starting">后台待命正在启动</string>
     <string name="calls_msg_unobserved_call">Android 正在通话，但 Mika 尚未收到该通话的回调</string>
-    <string name="calls_msg_verify_audio_first">请先确认当前模式的双向通话音频</string>
     <string name="calls_msg_auto_list_empty">自动接听名单为空</string>
     <string name="calls_msg_device_audio_not_ready">设备通话音频尚未准备好</string>
     <string name="calls_msg_configuring">AI 电话正在配置</string>
@@ -187,14 +186,11 @@
     <string name="calls_msg_delete_in_catalog">请在语音模型目录中删除实时模型</string>
     <string name="calls_msg_voice_profile_deleted">实时语音配置已删除</string>
     <string name="calls_msg_voice_profile_unavailable_check">实时语音配置不可用，请检查凭据</string>
-    <string name="calls_msg_voice_connected">实时语音服务连接成功；手机双向音频仍需通过测试电话验证</string>
+    <string name="calls_msg_voice_connected">实时语音服务连接成功</string>
     <string name="calls_msg_voice_auth_invalid">凭据或服务权限无效</string>
     <string name="calls_msg_voice_rate_limited">实时语音服务请求过于频繁</string>
     <string name="calls_msg_voice_timeout">实时语音服务连接超时</string>
     <string name="calls_msg_voice_connect_failed">无法连接实时语音服务</string>
-    <string name="calls_msg_pick_listen_model">请先选择通话的听写模型</string>
-    <string name="calls_msg_audio_verified">已记录本机双向音频验证</string>
-    <string name="calls_msg_audio_verify_canceled">已取消双向音频验证，自动接听已关闭</string>
     <string name="calls_msg_profiles_unreadable">无法读取实时语音配置</string>
     <string name="calls_msg_credentials_incomplete">实时语音凭据不完整</string>
     <string name="calls_msg_new_profile_for_provider">请为其他服务商新建配置</string>

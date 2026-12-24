@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plugins_title">Eklentiler</string>
+    <string name="plugins_trust">Yalnızca güvendiğiniz eklentileri yükleyin.</string>
+    <string name="plugins_install_sub">Bir eklenti zip dosyası seçin</string>
+    <string name="plugins_installed">Yüklü</string>
     <string name="plugins_install">Eklenti yükle</string>
     <string name="plugins_installing">Yükleniyor…</string>
-    <string name="plugins_empty">Henüz eklenti yok</string>
-    <string name="plugins_empty_sub">Mika\'nın okuyabileceği beceriler eklemek için bir eklenti zip\'i yükleyin. Yalnızca beceri içeren bir eklenti sadece metindir ve verilerinizi okuyamaz. Betik araçları olan veya istemi yeniden yazan bir eklenti betiklerini Mika olarak çalıştırır; bu yüzden konuşmalarınızı, belleğinizi ve model anahtarlarınızı okuyabilir, Mika\'nın verilerini ve ayarlarını değiştirebilir. Yalnızca güvendiğiniz eklentileri yükleyin.</string>
     <string name="plugins_enabled">Etkin</string>
     <string name="plugins_skills">Beceriler</string>
     <string name="plugins_no_skills">Beceri yok</string>
@@ -29,6 +30,7 @@
         <item quantity="other">%1$d eklenti</item>
     </plurals>
     <string name="env_vars_title">Ortam değişkenleri</string>
+    <string name="env_vars_sub">Eklenti betikleri için</string>
     <string name="env_vars_add">Değişken ekle</string>
     <string name="env_vars_name">Ad</string>
     <string name="env_vars_value">Değer</string>

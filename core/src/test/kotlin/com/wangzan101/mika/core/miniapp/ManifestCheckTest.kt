@@ -42,6 +42,18 @@ class ManifestCheckTest {
         assertEquals(listOf("actions.x.table: no table \"entry\""), ManifestCheck.issues(bad, files))
     }
 
+    /** insert 的 params 漏了必填又没缺省值的列：不给被拒为必填、给了被拒为未知参数，这个动作一次也写不进去。 */
+    @Test fun insertParamsMustCoverRequiredColumns() {
+        val add = ledger.actions.getValue("add")
+        assertEquals(
+            listOf("actions.add.params: required column \"amount\" has no default and is not a param"),
+            ManifestCheck.issues(ledger.copy(actions = ledger.actions + ("add" to add.copy(params = listOf("note", "category")))), files),
+        )
+        // 有缺省值的必填列不用收：引擎拿缺省值填
+        val withDefault = ledger.copy(tables = mapOf("entries" to TableDecl(entries.columns + ("amount" to entries.columns.getValue("amount").copy(default = JsonPrimitive(0))))))
+        assertEquals(emptyList<String>(), ManifestCheck.issues(withDefault.copy(actions = ledger.actions + ("add" to add.copy(params = listOf("note", "category")))), files))
+    }
+
     @Test fun badNamesAndUsesAreRejected() {
         val bad = ledger.copy(tables = mapOf("_t" to entries), uses = setOf("camera"))
         val issues = ManifestCheck.issues(bad, files)
@@ -172,6 +184,105 @@ class ManifestCheckTest {
             ),
             ManifestCheck.issues(bad, files),
         )
+    }
+
+    /** fill 照 then 动作收参数的规则查：动作没收的列、引擎自己填的内部列交过去每次写入都被拒，存的时候就指出来。 */
+    @Test fun feedFillMustBeParamsOfThen() {
+        val bank = ledger.feeds.single()
+        val add = ledger.actions.getValue("add").copy(params = listOf("amount", "note"))
+        assertEquals(
+            listOf("feeds.bank.fill: \"category\" is not a param of add"),
+            ManifestCheck.issues(ledger.copy(actions = ledger.actions + ("add" to add)), files),
+        )
+        val internal = bank.copy(fill = mapOf("_source" to JsonPrimitive("bank"), "_id" to JsonPrimitive(1)))
+        assertEquals(
+            listOf("feeds.bank.fill: \"_source\" is filled in automatically", "feeds.bank.fill: \"_id\" is filled in automatically"),
+            ManifestCheck.issues(ledger.copy(feeds = listOf(internal)), files),
+        )
+        // 删、改要 _id 指行，fill 里给 _id 引擎照收
+        val remove = bank.copy(then = "remove", fill = mapOf("_id" to JsonPrimitive(1)))
+        assertEquals(emptyList<String>(), ManifestCheck.issues(ledger.copy(feeds = listOf(remove)), files))
+    }
+
+    /**
+     * 通知类数据来源:then 动作的每个必填参数都要有来处——fill 写了;正则命名组取得到且是动作收的列;开了 ai 且是动作收的列。
+     * 哪里都没有时每条命中都写不进、不留痕迹,存的时候就指出来。改、删的 _id 和 insert 的必填列是同一条规则。
+     * 定时、网页条件的由 Mika 去办,参数它自己给,不看这些。
+     */
+    @Test fun notificationFeedRequiredParamsNeedASource() {
+        val bank = ledger.feeds.single()
+        fun idIssue(kind: String, action: String) = "feeds.bank.fill: $kind action \"$action\" needs \"_id\" in fill: " +
+            "a notification can only $kind one fixed row; to record each notification, use an insert action"
+        val amountIssue = "feeds.bank.fill: required param \"amount\" of add has no source: put it in fill, " +
+            "capture it with a named group (?<amount>…) in match, or set \"ai\": true"
+
+        // insert:必填的 amount 正则组取得到(样板原样)就行;组没了、没开 ai 就拦;开 ai 或 fill 写了放行
+        val noGroup = bank.copy(on = FeedOn(notification = NotificationOn(match = "(支出|消费|扣款)\\D*\\d+元")))
+        assertEquals(listOf(amountIssue), ManifestCheck.issues(ledger.copy(feeds = listOf(noGroup)), files))
+        assertEquals(emptyList<String>(), ManifestCheck.issues(ledger.copy(feeds = listOf(noGroup.copy(ai = true))), files))
+        assertEquals(emptyList<String>(), ManifestCheck.issues(ledger.copy(feeds = listOf(noGroup.copy(fill = mapOf("amount" to JsonPrimitive(1))))), files))
+        // 加一列必填的 note2:正则没有这个组、没开 ai 就拦;开了 ai 放行
+        val withNote2 = ledger.copy(tables = mapOf("entries" to TableDecl(entries.columns + ("note2" to ColumnDecl(ColType.text, required = true)))))
+        val note2Issues = ManifestCheck.issues(withNote2, files)
+        assertTrue(note2Issues.toString(), note2Issues.single().startsWith("feeds.bank.fill: required param \"note2\" of add has no source"))
+        assertEquals(emptyList<String>(), ManifestCheck.issues(withNote2.copy(feeds = listOf(bank.copy(ai = true))), files))
+
+        // 删:_id 只能由 fill 给
+        assertEquals(listOf(idIssue("delete", "remove")), ManifestCheck.issues(ledger.copy(feeds = listOf(bank.copy(then = "remove", fill = emptyMap()))), files))
+        assertEquals(emptyList<String>(), ManifestCheck.issues(ledger.copy(feeds = listOf(bank.copy(then = "remove", fill = mapOf("_id" to JsonPrimitive(1))))), files))
+        // 改:动作收的列里没有 _id,开了 ai 模型也补不进
+        val mark = ActionDecl("标记", ActionKind.update, table = "entries", params = listOf("note"))
+        val withMark = ledger.copy(actions = ledger.actions + ("mark" to mark))
+        assertEquals(
+            listOf(idIssue("update", "mark")),
+            ManifestCheck.issues(withMark.copy(feeds = listOf(bank.copy(then = "mark", fill = mapOf("note" to JsonPrimitive("已核对")), ai = true))), files),
+        )
+        // 改、动作收 _id、开了 ai:模型补得到,不拦;没开 ai 仍拦
+        val withMarkById = ledger.copy(actions = ledger.actions + ("mark" to mark.copy(params = listOf("_id", "note"))))
+        val toMark = bank.copy(then = "mark", fill = emptyMap(), ai = true)
+        assertEquals(emptyList<String>(), ManifestCheck.issues(withMarkById.copy(feeds = listOf(toMark)), files))
+        assertEquals(listOf(idIssue("update", "mark")), ManifestCheck.issues(withMarkById.copy(feeds = listOf(toMark.copy(ai = false))), files))
+
+        // 定时的由无人在场的 Mika 去办,参数它自己给,不看 fill
+        val scheduled = bank.copy(on = FeedOn(schedule = ScheduleOn(everyMinutes = 60)), then = "remove", goal = "删掉核对过的", fill = emptyMap())
+        assertEquals(emptyList<String>(), ManifestCheck.issues(ledger.copy(feeds = listOf(scheduled)), files))
+    }
+
+    @Test fun feedFillValuesMustConvert() {
+        val bank = ledger.feeds.single()
+        val invalid = bank.copy(fill = mapOf("category" to JsonPrimitive("餐饮")))
+        val categoryIssue = "feeds.bank.fill: category: expected one of 吃饭, 交通, 购物, 其他"
+        assertEquals(listOf(categoryIssue), ManifestCheck.issues(ledger.copy(feeds = listOf(invalid)), files))
+
+        val amount = bank.copy(
+            on = FeedOn(notification = NotificationOn(match = "(支出|消费|扣款)\\D*\\d+(\\.\\d+)?元")),
+            fill = mapOf("amount" to JsonPrimitive("三十五")),
+        )
+        assertEquals(listOf("feeds.bank.fill: amount: expected a number"), ManifestCheck.issues(ledger.copy(feeds = listOf(amount)), files))
+        // 开了 ai 也不会覆盖非空的坏值，只能补空白参数
+        assertEquals(listOf("feeds.bank.fill: amount: expected a number"), ManifestCheck.issues(ledger.copy(feeds = listOf(amount.copy(ai = true))), files))
+        val modelMayFill = amount.copy(ai = true, fill = mapOf("amount" to JsonPrimitive(" ")))
+        assertEquals(emptyList<String>(), ManifestCheck.issues(ledger.copy(feeds = listOf(modelMayFill)), files))
+        val remove = bank.copy(then = "remove", fill = mapOf("_id" to JsonPrimitive("1")))
+        assertEquals(listOf("feeds.bank.fill: _id: expected an integer row id"), ManifestCheck.issues(ledger.copy(feeds = listOf(remove)), files))
+    }
+
+    @Test fun feedFillValuesThatConvertPass() {
+        val bank = ledger.feeds.single()
+        val valid = bank.copy(fill = bank.fill + ("amount" to JsonPrimitive("35.50")))
+        assertEquals(emptyList<String>(), ManifestCheck.issues(ledger.copy(feeds = listOf(valid)), files))
+
+        val byRegex = bank.copy(
+            on = FeedOn(notification = NotificationOn(match = "(?<category>\\S+)\\D*(?<amount>\\d+(\\.\\d+)?)元")),
+            fill = emptyMap(),
+        )
+        assertEquals(emptyList<String>(), ManifestCheck.issues(ledger.copy(feeds = listOf(byRegex)), files))
+        val scheduled = bank.copy(
+            on = FeedOn(schedule = ScheduleOn(everyMinutes = 60)),
+            goal = "看看今天花了多少",
+            fill = mapOf("category" to JsonPrimitive("餐饮")),
+        )
+        assertEquals(emptyList<String>(), ManifestCheck.issues(ledger.copy(feeds = listOf(scheduled)), files))
     }
 
     @Test fun templatePlaceholdersMustBeDeclaredParams() {

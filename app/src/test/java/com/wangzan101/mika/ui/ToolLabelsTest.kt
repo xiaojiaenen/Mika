@@ -8,6 +8,7 @@ import com.wangzan101.mika.i18n.ChineseTexts
 import com.wangzan101.mika.i18n.ResFileTexts
 import com.wangzan101.mika.i18n.UiText
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -62,6 +63,26 @@ class ToolLabelsTest {
         assertEquals("Send to my chat", labels.label("channel_send_owner"))
         assertEquals("Tap", custom.label("phone_tap"))
         assertEquals("Wait for page change", labels.label("web_wait_for"))
+    }
+
+    /** 没声明 label 的内置工具也按码出界面文字,步骤列表和运行过程里不露出工具名;插件工具带自己的 label,不在此列。 */
+    @Test
+    fun builtInToolsWithoutDeclaredLabelAreLocalized() {
+        val tools = knownTools()
+        val labels = ToolLabels(tools)
+        val names = listOf(
+            "phone_open_link", "spawn_agent", "schedule_task", "profile_edit", "do_each", "history_read", "notices_read",
+            "view_user_screen", "view_past_screens", "phone_describe", "web_describe", "phone_find_visually", "web_find_visually",
+            "web_script", "web_interact", "task_memory_search", "task_memory_timeline", "task_memory_step",
+            "update_device_directory_description",
+        )
+        for (name in names) {
+            assertTrue(name, name in tools.names)
+            assertNotEquals(name, name, labels.label(name))
+        }
+        for (name in tools.names) {
+            assertTrue(name, name in ToolLabels.BY_NAME || tools[name]!!.verb in ToolLabels.BY_VERB)
+        }
     }
 
     /** 建 ToolLabels 不建工具声明(启动、打开对话时只是拿着备用);第一次叫出工具名时才建,且只建一次。 */

@@ -182,12 +182,12 @@ object Feeds {
     }
 
     /** 正则里的命名组 `(?<名字>`；Java 的组名只能是字母开头的字母数字。前面是反斜杠的 `\(` 是字面括号，不算。 */
-    private fun groupNames(pattern: String): List<String> = GROUP_NAME.findAll(pattern).map { it.groupValues[1] }.distinct().toList()
+    internal fun groupNames(pattern: String): List<String> = GROUP_NAME.findAll(pattern).map { it.groupValues[1] }.distinct().toList()
 
     private val GROUP_NAME = Regex("(?<!\\\\)\\(\\?<([a-zA-Z][a-zA-Z0-9]*)>")
 
     /** 写动作收哪些列：insert、update 是 params（没写时整张表的列），delete 不收列。 */
-    private fun acceptedColumns(action: ActionDecl, manifest: MiniAppManifest): List<String> = when (action.kind) {
+    internal fun acceptedColumns(action: ActionDecl, manifest: MiniAppManifest): List<String> = when (action.kind) {
         ActionKind.insert, ActionKind.update ->
             action.params ?: action.table?.let { manifest.tables[it] }?.columns?.keys?.toList().orEmpty()
         else -> emptyList()
@@ -197,14 +197,14 @@ object Feeds {
      * 不给就被拒的参数，和动作引擎一致：insert 是表里必填且没有缺省值的列，update、delete 要 `_id`；
      * 其他种类不是数据来源能接的写动作，没有。
      */
-    private fun requiredParams(action: ActionDecl, manifest: MiniAppManifest): List<String> = when (action.kind) {
+    internal fun requiredParams(action: ActionDecl, manifest: MiniAppManifest): List<String> = when (action.kind) {
         ActionKind.insert -> action.table?.let { manifest.tables[it] }?.columns.orEmpty()
             .filter { (_, d) -> d.required && d.default == null }.keys.toList()
         ActionKind.update, ActionKind.delete -> listOf("_id")
         else -> emptyList()
     }
 
-    private fun present(v: JsonElement?): Boolean = when (v) {
+    internal fun present(v: JsonElement?): Boolean = when (v) {
         null, JsonNull -> false
         is JsonPrimitive -> !v.isString || v.content.isNotBlank()
         else -> true

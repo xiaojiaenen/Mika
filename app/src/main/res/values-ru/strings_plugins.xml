@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plugins_title">Плагины</string>
+    <string name="plugins_trust">Устанавливайте только плагины, которым доверяете.</string>
+    <string name="plugins_install_sub">Выберите zip плагина</string>
+    <string name="plugins_installed">Установленные</string>
     <string name="plugins_install">Установить плагин</string>
     <string name="plugins_installing">Установка…</string>
-    <string name="plugins_empty">Плагинов пока нет</string>
-    <string name="plugins_empty_sub">Установите zip-плагин, чтобы добавить навыки, которые может читать Mika. Плагин только с навыками — это просто текст, он не может читать ваши данные. Плагин со скриптовыми инструментами или переписыванием промпта запускает скрипты от имени Mika, поэтому может читать ваши разговоры, память и ключи моделей и менять данные и настройки Mika. Устанавливайте только плагины, которым доверяете.</string>
     <string name="plugins_enabled">Включён</string>
     <string name="plugins_skills">Навыки</string>
     <string name="plugins_no_skills">Нет навыков</string>
@@ -33,6 +34,7 @@
         <item quantity="other">%1$d плагина</item>
     </plurals>
     <string name="env_vars_title">Переменные окружения</string>
+    <string name="env_vars_sub">Для скриптов плагинов</string>
     <string name="env_vars_add">Добавить переменную</string>
     <string name="env_vars_name">Имя</string>
     <string name="env_vars_value">Значение</string>

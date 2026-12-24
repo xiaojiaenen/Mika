@@ -3,7 +3,7 @@
     <string name="voice_hub_call_mode">通话方式</string>
     <string name="voice_call_mode_standard_line">标准 · 听 → 想 → 说</string>
     <string name="voice_call_mode_realtime_line">实时 · %1$s</string>
-    <string name="call_mode_lead">语音通话和 AI 接打电话用哪种方式。</string>
+    <string name="call_mode_lead">语音通话和 AI 电话用哪种方式。</string>
     <string name="call_mode_standard">标准</string>
     <string name="call_mode_standard_sub">听 → 想 → 说，用选好的识别模型、聊天模型、合成模型。每句要等几秒。</string>
     <string name="call_mode_recommended">推荐</string>

@@ -133,4 +133,10 @@
     <string name="browser_ask_web">وب</string>
     <string name="browser_ask_app">برنامه</string>
     <string name="browser_ask_handling">صفحه در اختیار شماست. پس از پایان روی «تمام شد» بزنید.</string>
+    <string name="browser_app_link_ask_named">در %1$s باز شود؟</string>
+    <string name="browser_app_link_ask_any">در برنامه دیگری باز شود؟</string>
+    <string name="browser_app_link_body">این صفحه می‌خواهد برنامه‌ای را باز کند.</string>
+    <string name="browser_app_link_store_body">برنامه‌ای که این صفحه می‌خواهد باز کند نصب نیست. فروشگاه برنامه باز شود؟</string>
+    <string name="browser_app_link_open">باز کردن</string>
+    <string name="browser_app_link_none">هیچ برنامه‌ای در این گوشی نمی‌تواند این پیوند را باز کند.</string>
 </resources>

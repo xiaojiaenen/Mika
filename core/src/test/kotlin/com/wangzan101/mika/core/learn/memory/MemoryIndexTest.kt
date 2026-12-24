@@ -112,4 +112,30 @@ class MemoryIndexTest {
         val hits = MemoryIndex(distractors(10) + weak + strong).search("外卖不要香菜", limit = 1)
         assertEquals(listOf(strong), hits.map { it.first })
     }
+
+    // 用户主动查找:同一个词在好几条里都有,也要都能列出来(相关性召回只认独占的词,设置页搜索不能这样)
+    @Test fun lookupFindsEveryItemContainingTheSharedWord() {
+        val home = mem("用户住在上海")
+        val food = mem("用户喜欢上海菜")
+        val index = MemoryIndex(listOf(home, food))
+        assertTrue(index.search("上海", 8).isEmpty())
+        assertEquals(setOf(home, food), index.lookup("上海", 8).map { it.first }.toSet())
+    }
+
+    @Test fun lookupMatchesKeywordsAndKeepsPendingOutByDefault() {
+        val keyworded = mem("用户喜欢本帮菜", keywords = listOf("上海"))
+        val pending = mem("点上海菜先看评价", kind = MemoryKind.procedure, status = MemoryStatus.pending)
+        val index = MemoryIndex(distractors(10) + keyworded + pending)
+        assertEquals(listOf(keyworded), index.lookup("上海", 8).map { it.first })
+        assertEquals(setOf(keyworded, pending), index.lookup("上海", 8, includePending = true).map { it.first }.toSet())
+    }
+
+    @Test fun lookupNeedsEveryQueryWordAndKeepsCaseInsensitive() {
+        val target = mem("用户住在上海,不吃香菜")
+        val index = MemoryIndex(listOf(target) + distractors(10))
+        assertEquals(listOf(target), index.lookup("上海 香菜", 8).map { it.first })
+        assertTrue(index.lookup("上海 葱", 8).isEmpty())
+        val ride = mem("Use DiDi for rides")
+        assertEquals(listOf(ride), MemoryIndex(listOf(ride)).lookup("didi", 8).map { it.first })
+    }
 }

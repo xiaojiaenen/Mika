@@ -34,7 +34,7 @@
     <string name="tool_job_status">Periksa perintah latar belakang</string>
     <string name="tool_job_output">Baca keluaran latar belakang</string>
     <string name="tool_job_stop">Hentikan perintah latar belakang</string>
-    <string name="tool_export_file">Ekspor berkas</string>
+    <string name="tool_hand_over_file">Serahkan berkas</string>
     <string name="tool_open_page">Buka halaman web</string>
     <string name="tool_switch_tab">Ganti tab</string>
     <string name="tool_switch_version">Ganti versi halaman</string>
@@ -105,4 +105,21 @@
     <string name="tool_root_capture_list">Capture status</string>
     <string name="tool_breeno_memory_read">Read Breeno memory</string>
     <string name="tool_root_grant_self">Grant Mika system permissions</string>
+    <string name="tool_open_link">Buka tautan</string>
+    <string name="tool_spawn_agent">Mulai subtugas untuk meneliti</string>
+    <string name="tool_schedule_task">Kelola tugas terjadwal</string>
+    <string name="tool_profile_edit">Ubah “Tentang Anda”</string>
+    <string name="tool_do_each">Ulangi untuk setiap item</string>
+    <string name="tool_history_read">Lihat kembali percakapan ini</string>
+    <string name="tool_notices_read">Baca notifikasi</string>
+    <string name="tool_view_user_screen">Lihat layar yang dikirim</string>
+    <string name="tool_view_past_screens">Lihat kembali layar sebelumnya</string>
+    <string name="tool_describe_screen">Baca layar dari gambar</string>
+    <string name="tool_find_visually">Cari di layar dari gambar</string>
+    <string name="tool_web_script">Jalankan skrip halaman</string>
+    <string name="tool_web_interact">Tindakan mouse atau keyboard</string>
+    <string name="tool_task_memory_search">Cari tugas sebelumnya</string>
+    <string name="tool_task_memory_timeline">Baca langkah tugas sebelumnya</string>
+    <string name="tool_task_memory_step">Baca satu langkah tugas sebelumnya</string>
+    <string name="tool_update_directory_description">Perbarui deskripsi folder</string>
 </resources>

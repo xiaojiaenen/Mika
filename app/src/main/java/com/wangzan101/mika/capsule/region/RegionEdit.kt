@@ -240,7 +240,8 @@ internal data class RegionFlow(
     fun pointerMove(map: FrameMap, vx: Float, vy: Float): RegionFlow {
         val drag = model.drag ?: return this
         val (bx, by) = map.viewToBitmapClamped(vx, vy)
-        val (x, y) = if (drag.tool != null && drag.origin != null) clampPoint(bx, by, drag.origin) else bx to by
+        val free = drag.markIndex != null && freeMove(drag.handle, drag.baseMark)
+        val (x, y) = if (drag.tool != null && drag.origin != null && !free) clampPoint(bx, by, drag.origin) else bx to by
         if (drag.markIndex != null) return moveExisting(drag, x, y)
         val points = if (drag.tool == RegionTool.Mosaic || drag.tool == RegionTool.Smear) drag.points + (x to y) else drag.points
         val next = drag.copy(x = x, y = y, points = points)
@@ -401,14 +402,17 @@ internal data class RegionFlow(
         } == true
         val settled = endTyping()
         val selection = settled.model.selection ?: return settled.copy(markMenu = false)
+        // 选中的标注先认把手：文字框的移动把手在框顶上方，贴近选区顶边时落在选区外
+        settled.model.selected?.let { index ->
+            val mark = settled.model.marks.getOrNull(index) ?: return@let
+            val handle = hitMark(mark, map, vx, vy, handlePx) ?: return@let
+            val (bx, by) = map.viewToBitmapClamped(vx, vy)
+            val (x, y) = if (freeMove(handle, mark)) bx to by else clampPoint(bx, by, selection)
+            return settled.startTransform(selection, index, mark, handle, x, y)
+        }
         val raw = map.viewToBitmap(vx, vy) ?: return settled.closeSelection()
         if (!selection.contains(raw.first.toInt(), raw.second.toInt())) return settled.closeSelection()
         val (x, y) = clampPoint(raw.first, raw.second, selection)
-        settled.model.selected?.let { index ->
-            val mark = settled.model.marks.getOrNull(index) ?: return@let
-            val handle = hitMark(mark, map, vx, vy, handlePx)
-            if (handle != null) return settled.startTransform(selection, index, mark, handle, x, y)
-        }
         val hit = hitTopShape(settled.model.marks, map, vx, vy, handlePx)
         if (hit != null) {
             val (index, handle) = hit
@@ -895,6 +899,10 @@ private fun viewLarge(map: FrameMap, rect: PxRect): Boolean {
     val view = map.viewRectOf(rect)
     return view.r - view.l >= MIN_SELECTION_VIEW && view.b - view.t >= MIN_SELECTION_VIEW
 }
+
+/** 整体移动不把手指限制在选区内，由 [transformRect] / [transformLabel] 把结果收在选区内。箭头整体移动没有这层收边，仍限制手指。 */
+private fun freeMove(handle: BoxHandle, mark: RegionMark?): Boolean =
+    handle == BoxHandle.Move && mark != null && mark !is RegionMark.Arrow
 
 private fun clampPoint(x: Float, y: Float, box: PxRect): Pair<Float, Float> {
     val right = (box.r - 1).coerceAtLeast(box.l).toFloat()

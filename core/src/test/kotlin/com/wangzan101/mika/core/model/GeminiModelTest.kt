@@ -73,7 +73,7 @@ class GeminiModelTest {
             server.url("/").toString().trimEnd('/'), "gk-static", "gemini-x",
             Capabilities(true, false, 1000000, false), OkHttpClient(),
             keySupplier = { keys.removeFirstOrNull() },
-            onKeyRejected = { key, retryMs, status -> rejected += Triple(key, retryMs, status) },
+            keyLedger = { key, retryMs, status -> rejected += Triple(key, retryMs, status) },
         )
         val r = m.complete("s", user, emptyList())
         assertEquals(listOf(Triple("gk-bad", null, 403)), rejected)

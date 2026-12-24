@@ -2,7 +2,6 @@
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Управление Mika через личные сообщения Slack (Socket Mode)</string>
-    <string name="slack_intro">Общайтесь с Mika в личных сообщениях Slack через собственное приложение. Публичный сервер не нужен.</string>
     <string name="slack_entry_unbound">Не подключено</string>
     <string name="slack_entry_paused">Пауза</string>
     <string name="slack_entry_connected">Подключено</string>
@@ -43,9 +42,6 @@
     <string name="slack_workspace_label">Workspace</string>
     <string name="slack_owner_label">Владелец</string>
     <string name="slack_receive_title">Принимать сообщения Slack</string>
-    <string name="slack_receive_subtitle">Поддерживать подключение к Slack в фоне для приёма ваших ЛС</string>
-    <string name="slack_unlock_title">Удалённая разблокировка экрана</string>
-    <string name="slack_unlock_subtitle">Выключено по умолчанию. Если экран заблокирован при сообщении в Slack, Mika сможет разблокировать его сохранённым PIN-кодом или паролем.</string>
     <string name="slack_actions_section">Действия</string>
     <string name="slack_send_test">Отправить тестовое сообщение</string>
     <string name="slack_sending_test">Отправка…</string>
@@ -67,9 +63,8 @@
     <string name="slack_notif_turn_off">Выключить</string>
     <string name="slack_open_short">Открыть</string>
     <string name="slack_step1_item1_title">1. Скопируйте готовую настройку</string>
-    <string name="slack_step1_item1_sub">Копирует готовую конфигурацию Slack-приложения, чтобы не выставлять права вручную.</string>
     <string name="slack_step1_item2_title">2. Создайте и установите приложение</string>
-    <string name="slack_step1_item2_sub">Нажмите «Открыть» → Create New App → From a manifest, выберите пространство, вставьте настройку и нажмите Install to Workspace.</string>
+    <string name="slack_step1_item2_sub">«Открыть» → Create New App → From a manifest, вставьте конфигурацию и нажмите Install to Workspace.</string>
     <string name="slack_step1_item3_title">3. Вставьте оба токена</string>
     <string name="slack_step1_item3_sub">В Basic Information → App-Level Tokens создайте xapp- токен с connections:write. В OAuth &amp; Permissions скопируйте xoxb- токен.</string>
     <string name="slack_tokens_label">Токены App и Bot</string>
@@ -84,7 +79,8 @@
     <string name="slack_supported">Поддерживается</string>
     <string name="slack_footer">Личные сообщения: здесь с Mika может говорить только ваш привязанный аккаунт Slack. Каналы рабочего пространства и другие люди игнорируются, если не включить «Серверы и группы». Токены надёжно хранятся на телефоне.</string>
     <string name="slack_group_step1_title">1. Дайте приложению получать упоминания</string>
-    <string name="slack_group_step1_sub">Приложения, созданные по конфигурации Mika, уже умеют. Для старого приложения: в Slack App Settings добавьте app_mentions:read в OAuth &amp; Permissions и app_mention в Event Subscriptions, затем нажмите Reinstall to Workspace.</string>
+    <string name="slack_group_step1_sub">Приложениям, созданным по конфигурации Mika, ничего менять не нужно; для старого приложения см. «Подробнее».</string>
+    <string name="slack_group_old_app">Чтобы старое приложение получало @упоминания: добавьте app_mentions:read в OAuth &amp; Permissions и app_mention в Event Subscriptions, затем нажмите Reinstall to Workspace.</string>
     <string name="slack_group_step2_title">2. Пригласите приложение в канал</string>
     <string name="slack_group_step2_sub">В канале отправьте /invite @Mika (имя вашего приложения).</string>
     <string name="slack_group_step3_title">3. Упомяните приложение</string>

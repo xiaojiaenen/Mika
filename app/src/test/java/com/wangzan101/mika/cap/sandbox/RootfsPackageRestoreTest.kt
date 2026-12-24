@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
-/** 就绪的运行环境补装升级时没装完的包:网络不通留着清单,索引下到了每个包都有定论,清单一定会清掉。 */
+/** 就绪的运行环境补装升级时没装完的包:网络不通留着清单,下载失败(网络问题)留着重试,其它原因装不上的包放弃。 */
 class RootfsPackageRestoreTest {
     @get:Rule val tmp = TemporaryFolder()
     @get:Rule val texts = ChineseTexts()
@@ -59,6 +59,46 @@ class RootfsPackageRestoreTest {
         asked.clear()
         installer.install { _, _ -> }
         assertTrue(asked.isEmpty())
+    }
+
+    @Test
+    fun downloadFailureAfterIndexUpdateKeepsPackagesForRetry() = runBlocking {
+        ready("ffmpeg\ngit\n")
+        val commands = mutableListOf<List<String>>()
+        var online = false
+        val installer = RootfsInstaller(dirs, state, bundle, runApk = { args ->
+            commands += args
+            if (args.first() == "update" || online) 0 to "" else 1 to "ERROR: ffmpeg-6.1.1-r8: temporary error (try again later)"
+        })
+
+        installer.install { _, _ -> }
+        assertEquals("ffmpeg\ngit\n", pending.readText())
+        assertEquals(listOf(listOf("update", "-q"), listOf("add", "-q", "ffmpeg", "git")), commands)
+
+        online = true
+        commands.clear()
+        installer.install { _, _ -> }
+        assertEquals(listOf(listOf("update", "-q"), listOf("add", "-q", "ffmpeg", "git")), commands)
+        assertFalse(pending.exists())
+    }
+
+    @Test
+    fun onlyNetworkFailuresStayForRetryOtherFailuresAreDropped() = runBlocking {
+        ready("ffmpeg\nclashes\nbad-script\ngit\nvim\n")
+        val installer = RootfsInstaller(dirs, state, bundle, runApk = { args ->
+            when {
+                args.first() == "update" -> 0 to ""
+                args.size > 3 -> 1 to "ERROR: clashes-1.0-r0: trying to overwrite usr/bin/x owned by ffmpeg-6.1.1-r8."
+                "clashes" in args -> 1 to "ERROR: clashes-1.0-r0: trying to overwrite usr/bin/x owned by ffmpeg-6.1.1-r8."
+                "bad-script" in args -> 1 to "ERROR: bad-script-1.0-r0.post-install: script exited with error 1"
+                "git" in args -> 1 to "ERROR: git-2.45.2-r0: DNS lookup error"
+                "vim" in args -> 1 to "ERROR: vim-9.1-r0: operation timed out"
+                else -> 0 to ""
+            }
+        })
+
+        installer.install { _, _ -> }
+        assertEquals("git\nvim\n", pending.readText())
     }
 
     @Test

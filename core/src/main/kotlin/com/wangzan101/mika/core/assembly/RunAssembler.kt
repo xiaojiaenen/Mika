@@ -26,10 +26,9 @@ internal class RunAssembler(private val providers: List<CapabilityProvider>) {
         retired: Map<String, String>, moved: Map<String, List<String>>): ToolDispatcher {
         check(providers.map { it.id }.distinct().size == providers.size) { "duplicate capability provider ids" }
         val child = spec.provenance.origin == RunOrigin.Child
-        val readOnly = spec.readOnly || child
-        val capabilities = providers.filter { !spec.guest && (spec.capabilities == null || it.id in spec.capabilities) &&
-            // 子任务只读:小应用也只剩 miniapp_open、miniapp_query(设计稿 §10.1);要 SpawnAgent 把它放进 capabilities 才有
-            (!child || it.id in setOf("web", "sandbox", com.wangzan101.mika.core.miniapp.MINIAPP)) }
+        val readOnly = spec.readOnly
+        // 子任务有哪些能力由 SpawnAgent 写进 capabilities(和主任务一样能操作;并排派的不给手机屏)
+        val capabilities = providers.filter { !spec.guest && (spec.capabilities == null || it.id in spec.capabilities) }
             .mapNotNull { it.open(spec) }
         val general = GeneralGroup.tools.filterNot { (spec.readOnly || child) && it.verb == Verb.MemoryEdit }
             .filterNot { spec.provenance.attendance == Attendance.Unattended &&

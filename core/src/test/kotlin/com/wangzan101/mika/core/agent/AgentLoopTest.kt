@@ -88,7 +88,7 @@ class AgentLoopTest {
     /** 只有手机、展开了手机一组之后的系统提示词:几组的入口、交给用户的规矩、手机一段(去掉没提供的工具那几行)。 */
     private fun phoneOpenedPrompt(base: String) = listOf(
         base, com.wangzan101.mika.core.capability.PromptEnv(setOf("phone_launch_app", "phone_set_alarm", "phone_system_command"), false).gate(SystemPrompt.read("groups")), SystemPrompt.read("handover"),
-        SystemPrompt.read("phone").lines().filterNot { "<!-- needs: phone_open_link -->" in it || "<!-- needs: phone_find_visually -->" in it || "<!-- needs: phone_sms_login -->" in it }.joinToString("\n"),
+        SystemPrompt.read("phone").lines().filterNot { "<!-- needs: phone_open_link -->" in it || "<!-- needs: phone_find_visually -->" in it }.joinToString("\n"),
     ).joinToString("\n\n")
 
     private fun loop(
@@ -107,34 +107,16 @@ class AgentLoopTest {
             opening.single().detail.split(",").map { it.substringBefore("=") })
     }
 
-    @Test fun discussionToolProposalIsReplacedByDirectAnswer() = runTest {
-        val main = FakeModel(tools(call("phone_list_apps")), finish("可以，先讨论具体流程。"))
-        val judge = FakeModel(finish("DISCUSS"))
+    // 派出来的任务直接做:主模型提出的第一步照做,不再另判一次「是不是只想讨论」
+    @Test fun dispatchedTaskRunsTheFirstProposedTool() = runTest {
+        val main = FakeModel(tools(call("phone_list_apps")), finish("好了"))
         val events = mutableListOf<RunEvent>()
-        val end = AgentLoop(main, toolDispatcher(FakeScreen()), "BASE", intentJudge = judge,
+        val end = AgentLoop(main, toolDispatcher(FakeScreen()), "BASE",
             sink = object : RunSink { override fun event(e: RunEvent) { events += e } })
             .run("以后可以帮我把内容同步到公众号并发送，对吧？")
         assertTrue(end is TaskState.Succeeded)
         assertEquals(2, main.requests.size)
-        assertTrue(main.offeredTools.first().contains("phone_list_apps"))
-        assertTrue(main.offeredTools.last().isEmpty())
-        assertTrue(events.none { it is RunEvent.ToolResult })
-        assertTrue(events.filterIsInstance<RunEvent.State>().any { it.name == "intent_gate" && it.detail == "Discuss" })
-    }
-
-    // 判成讨论、第一次回复里已有话:去掉调用直接用这段话回答,不再问一次主模型
-    @Test fun discussionReusesTextOfTheFirstReply() = runTest {
-        val first = ModelReply(listOf(Part.Text("可以，流程是先导出再发布。"), Part.ToolCall("c1", "phone_list_apps", "{}")), StopReason.ToolUse, null)
-        val main = FakeModel(first, finish("不该被问到"))
-        val judge = FakeModel(finish("DISCUSS"))
-        val events = mutableListOf<RunEvent>()
-        val agent = AgentLoop(main, toolDispatcher(FakeScreen()), "BASE", intentJudge = judge,
-            sink = object : RunSink { override fun event(e: RunEvent) { events += e } })
-        val end = agent.run("以后可以帮我把内容同步到公众号并发送，对吧？")
-        assertEquals("可以，流程是先导出再发布。", (end as TaskState.Succeeded).answer)
-        assertEquals(1, main.requests.size)
-        assertTrue(events.none { it is RunEvent.ToolResult })
-        assertFalse(agent.handsOn)
+        assertTrue(events.any { it is RunEvent.ToolResult && it.tool == "phone_list_apps" })
     }
 
     // 动过手才算 handsOn:只查记忆不算,调了手机工具算
@@ -145,80 +127,6 @@ class AgentLoopTest {
         val acted = AgentLoop(FakeModel(tools(call("phone_list_apps")), finish("好了")), toolDispatcher(FakeScreen()), "BASE")
         acted.run("看看装了什么")
         assertTrue(acted.handsOn)
-    }
-
-    // 判成讨论时提议的调用没有执行:重问时说清这一点,回答里不能说「我来记」「已经发了」这种没发生的事(真机上「午饭花了 32 块」只回了「我来把这笔记到…」)
-    @Test fun discussionReAskSaysTheProposedActionWasNotCarriedOut() = runTest {
-        val main = FakeModel(tools(call("phone_list_apps")), finish("要我记下来吗？"))
-        val judge = FakeModel(finish("DISCUSS"))
-        AgentLoop(main, toolDispatcher(FakeScreen()), "BASE", intentJudge = judge).run("午饭花了 32 块")
-        val notice = com.wangzan101.mika.core.prompt.Feedback["conversation_intent"]
-        assertTrue("not carried out" in notice)
-        assertTrue(main.requests.last().flatMap { it.parts }.filterIsInstance<Part.Text>().any { notice in it.text })
-    }
-
-    @Test fun typedIntentDecisionUsesExistingDiscussionGateAndIsRecorded() = runTest {
-        val main = FakeModel(tools(call("phone_list_apps")), finish("可以，先讨论具体流程。"))
-        val judge = FakeModel()
-        val events = mutableListOf<RunEvent>()
-        val end = AgentLoop(main, toolDispatcher(FakeScreen()), "BASE", intentJudge = judge,
-            intentDecision = com.wangzan101.mika.core.model.decision.DecisionModel { _, _, _, _ ->
-                com.wangzan101.mika.core.model.decision.DecisionChoice("DISCUSS", 0.98)
-            }, sink = object : RunSink { override fun event(e: RunEvent) { events += e } })
-            .run("以后可以帮我把内容同步到公众号并发送，对吧？")
-        assertTrue(end is TaskState.Succeeded)
-        assertTrue(judge.requests.isEmpty())
-        assertTrue(events.none { it is RunEvent.ToolResult })
-        assertTrue(events.filterIsInstance<RunEvent.State>().any { it.name == "jev_intent" && it.detail == "selected:Discuss" })
-    }
-
-    // 判断不出意图(判断模型和兜底的主模型都没给出三个词之一)时照主模型原来的决定执行,不改成文字回答
-    @Test fun unclearIntentKeepsProposedTool() = runTest {
-        val main = FakeModel(tools(call("phone_list_apps")), finish("我觉得是要操作"), finish())
-        val judge = FakeModel(finish("maybe"))
-        val events = mutableListOf<RunEvent>()
-        val end = AgentLoop(main, toolDispatcher(FakeScreen()), "BASE", intentJudge = judge,
-            sink = object : RunSink { override fun event(e: RunEvent) { events += e } })
-            .run("帮我看看装了哪些 App")
-        assertTrue(end is TaskState.Succeeded)
-        assertTrue(events.filterIsInstance<RunEvent.State>().any { it.name == "intent_gate" && it.detail == "unavailable" })
-        assertTrue(events.any { it is RunEvent.ToolResult })
-        assertEquals(1, judge.requests.size)
-    }
-
-    @Test fun currentLookupStillUsesTool() = runTest {
-        val main = FakeModel(tools(call("phone_list_apps")), finish())
-        val judge = FakeModel(finish("READ"))
-        val events = mutableListOf<RunEvent>()
-        val end = AgentLoop(main, toolDispatcher(FakeScreen()), "BASE", intentJudge = judge,
-            sink = object : RunSink { override fun event(e: RunEvent) { events += e } })
-            .run("现在看看装了哪些 App")
-        assertTrue(end is TaskState.Succeeded)
-        assertEquals(2, main.requests.size)
-        assertTrue(events.any { it is RunEvent.ToolResult && it.tool == "phone_list_apps" })
-    }
-
-    @Test fun discussionSkipsMatchingReplayBeforeAnyAction() = runTest {
-        val goal = "以后打开备忘录看看，对吧？"
-        val route = com.wangzan101.mika.core.learn.replay.Route("discussion", goal, 0, emptyList(), emptyMap(), emptyList(), lastUsedMs = 0)
-        val store = object : com.wangzan101.mika.core.learn.replay.RouteStore {
-            override fun all() = listOf(route)
-            override fun put(r: com.wangzan101.mika.core.learn.replay.Route) = Unit
-            override fun remove(id: String) = Unit
-            override fun clear() = Unit
-            override fun count() = 1
-        }
-        val picker = FakeModel(finish("{\"route\":1,\"slots\":[]}"))
-        val main = FakeModel(finish("可以先讨论。"))
-        val judge = FakeModel(finish("DISCUSS"))
-        val events = mutableListOf<RunEvent>()
-        AgentLoop(main, toolDispatcher(FakeScreen()), "BASE", intentJudge = judge,
-            routes = com.wangzan101.mika.core.learn.replay.RouteMatcher(picker, store, null),
-            flags = SpeedFlags(replay = true),
-            sink = object : RunSink { override fun event(e: RunEvent) { events += e } }).run(goal)
-        assertTrue(picker.requests.isEmpty())
-        assertTrue(events.none { it is RunEvent.Replay || it is RunEvent.ToolResult })
-        assertEquals(1, main.requests.size)
     }
 
     @Test fun phoneRunRequeriesAcrossScreensAndRecordsEachAction() = runTest {
@@ -367,30 +275,6 @@ class AgentLoopTest {
         assertTrue(r is TaskState.Failed && "3" in r.reason && r.kind == FailKind.StepLimit)
         // 3 步 + 最后一轮收尾(模型还想 wait,不算数)
         assertEquals(4, m.requests.size)
-    }
-
-    @Test fun tokenBudgetExhaustionEndsAsTokenLimitEvenDuringCloseout() = runTest {
-        val raw = FakeModel(tools(call("wait", """{"seconds":0.2}""")).copy(usage = Usage(3, 2)), finish())
-        val model = raw.metered(UsageSource("p", "P", "m", UsagePurpose.Main), sink = { _, _ -> })
-        val events = mutableListOf<RunEvent>()
-        val end = loop(model, maxSteps = 1, sink = object : RunSink {
-            override fun event(e: RunEvent) { events += e }
-        }).run(RunSpec(RunId("budget"), "t", "test", tokenBudget = 5), RunInbox())
-        assertTrue("$end", end is TaskState.Failed && end.kind == FailKind.TokenLimit)
-        assertTrue(end is TaskState.Failed && "5" in end.reason)
-        assertEquals("达到预算后不能另发收尾请求", 1, raw.requests.size)
-        assertEquals(5L, (events.first() as RunEvent.TaskStarted).tokenBudget)
-    }
-
-    @Test fun dailyBudgetExhaustionEndsAsTokenLimitWithoutARequestOrCloseout() = runTest {
-        val raw = FakeModel(finish())
-        val model = raw.metered(UsageSource("p", "服务商甲", "m", UsagePurpose.Main), { _, _ -> }) {
-            throw ModelError.DailyBudgetExceeded("服务商甲", 10_000, 10_000)
-        }
-        val end = loop(model).run("t")
-        assertTrue("$end", end is TaskState.Failed && end.kind == FailKind.TokenLimit)
-        assertTrue(end is TaskState.Failed && "服务商甲" in end.reason)
-        assertEquals(0, raw.requests.size)
     }
 
 
@@ -753,7 +637,7 @@ class AgentLoopTest {
     }
 
     @Test fun unchangedElementListClosesOutWithoutNewData() = runTest {
-        // 相同元素连续读到三次后先走无新数据收尾;收尾仍只操作、不给结果时按守卫停止。
+        // 相同元素连续读到上限次后先走无新数据收尾;收尾仍只操作、不给结果时按守卫停止。
         var i = 0
         val script = mutableListOf<Any>(tools(call("phone_observe")))
         repeat(12) {
@@ -761,7 +645,7 @@ class AgentLoopTest {
             script += tools(call("phone_observe"))
         }
         val r = loop(FakeModel(*script.toTypedArray())).run("t")
-        assertTrue("$r", r is TaskState.Failed && "连续 3 次没有读到新数据" in r.reason)
+        assertTrue("$r", r is TaskState.Failed && "连续 ${NewDataTracker.LIMIT} 次没有读到新数据" in r.reason)
     }
 
     @Test fun visibleButUnreadableTreeStopsAfterThreeNoEffectTaps() = runTest {
@@ -910,17 +794,15 @@ class AgentLoopTest {
         val progress = """<task_progress>{"criteria":["收集全部记录"],"metric":{"name":"已收集","done":1,"boundary":"第 1 条"}}</task_progress>开始收集"""
         val m = FakeModel(
             reply(Part.Text(progress), call("phone_observe")),
-            tools(call("phone_observe")),
-            tools(call("phone_observe")),
-            tools(call("phone_observe")),
+            *Array(NewDataTracker.LIMIT) { tools(call("phone_observe")) },
             finish(),
             tools(call("phone_scroll", """{"direction":"down"}""")), // 停滞收尾后不得再执行
         )
         val end = AgentLoop(m, toolDispatcher(FakeScreen()), "BASE", sink = sink).run("收集记录")
         com.wangzan101.mika.core.testing.assertAnswered(DONE, end)
-        assertEquals(5, m.requests.size)
+        assertEquals(NewDataTracker.LIMIT + 2, m.requests.size)
         assertEquals(listOf("end_not_done"), m.offeredTools.last())
-        assertEquals(1, events.filterIsInstance<RunEvent.State>().count { it.name == "no_new_data" && it.detail == "3" })
+        assertEquals(1, events.filterIsInstance<RunEvent.State>().count { it.name == "no_new_data" && it.detail == "${NewDataTracker.LIMIT}" })
         assertEquals("第 1 条", events.filterIsInstance<RunEvent.Criteria>().last().progress?.boundary)
         assertTrue(m.requests.last().flatMap { it.parts }.filterIsInstance<Part.Text>().any {
             "no new content" in it.text && "Latest confirmed progress: 已收集 · 1 · 第 1 条" in it.text

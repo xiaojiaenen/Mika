@@ -2,7 +2,6 @@
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Socket Mode ile özel Slack DM üzerinden Mika’yı yönetin</string>
-    <string name="slack_intro">Kendi Slack uygulamanızla özel Slack DM’i üzerinden Mika ile sohbet edin. Herkese açık sunucu gerekmez.</string>
     <string name="slack_entry_unbound">Bağlı değil</string>
     <string name="slack_entry_paused">Duraklatıldı</string>
     <string name="slack_entry_connected">Bağlı</string>
@@ -43,9 +42,6 @@
     <string name="slack_workspace_label">Çalışma Alanı</string>
     <string name="slack_owner_label">Eşleştirilen sahip</string>
     <string name="slack_receive_title">Slack mesajlarını al</string>
-    <string name="slack_receive_subtitle">Mika’nın DM’lerinizi alabilmesi için Slack’i arka planda bağlı tutun</string>
-    <string name="slack_unlock_title">Uzaktan ekran kilidi açma</string>
-    <string name="slack_unlock_subtitle">Varsayılan olarak kapalıdır. Slack’te Mika’ya DM attığınızda telefonunuz kilitliyse, kayıtlı PIN veya şifrenizle ekranı açmasına izin verir.</string>
     <string name="slack_actions_section">İşlemler</string>
     <string name="slack_send_test">Test mesajı gönder</string>
     <string name="slack_sending_test">Gönderiliyor…</string>
@@ -67,9 +63,8 @@
     <string name="slack_notif_turn_off">Kapat</string>
     <string name="slack_open_short">Aç</string>
     <string name="slack_step1_item1_title">1. Hazır ayarları kopyalayın</string>
-    <string name="slack_step1_item1_sub">İzinleri tek tek seçmemeniz için hazır Slack uygulama kurulumunu kopyalar.</string>
     <string name="slack_step1_item2_title">2. Slack uygulamasını oluşturup kurun</string>
-    <string name="slack_step1_item2_sub">Aç → Create New App → From a manifest’e dokunun, çalışma alanını seçin, ayarları yapıştırın ve Install to Workspace’e tıklayın.</string>
+    <string name="slack_step1_item2_sub">Aç → Create New App → From a manifest, yapılandırmayı yapıştırın ve Install to Workspace\'e tıklayın.</string>
     <string name="slack_step1_item3_title">3. İki token’ı yapıştırın</string>
     <string name="slack_step1_item3_sub">Basic Information → App-Level Tokens altından connections:write yetkili xapp- token’ı oluşturun. OAuth &amp; Permissions’tan xoxb- token’ını kopyalayın.</string>
     <string name="slack_tokens_label">App ve Bot Token’ları</string>
@@ -84,7 +79,8 @@
     <string name="slack_supported">Destekleniyor</string>
     <string name="slack_footer">Özel DM’ler: burada Mika ile yalnızca eşleştirilmiş Slack hesabınız konuşabilir. «Sunucular ve gruplar» açılmadıkça çalışma alanı kanalları ve diğer kişiler yok sayılır. Token’larınız telefonunuzda güvenle saklanır.</string>
     <string name="slack_group_step1_title">1. Uygulamanın etiketleri almasını sağlayın</string>
-    <string name="slack_group_step1_sub">Mika’nın kurulum ayarıyla oluşturulan uygulamalar zaten alır. Eski bir uygulamada: Slack App Settings’te OAuth &amp; Permissions altına app_mentions:read, Event Subscriptions altına app_mention ekleyin ve Reinstall to Workspace’e dokunun.</string>
+    <string name="slack_group_step1_sub">Mika yapılandırmasıyla oluşturulan uygulamalarda değişiklik gerekmez; eski uygulama için Ayrıntılar\'a bakın.</string>
+    <string name="slack_group_old_app">Eski bir uygulamanın @bahsetmeleri alması için: OAuth &amp; Permissions\'a app_mentions:read, Event Subscriptions\'a app_mention ekleyin, ardından Reinstall to Workspace\'e dokunun.</string>
     <string name="slack_group_step2_title">2. Uygulamayı kanala davet edin</string>
     <string name="slack_group_step2_sub">Kanalda /invite @Mika gönderin (uygulamanızın adıyla).</string>
     <string name="slack_group_step3_title">3. Uygulamayı etiketleyin</string>

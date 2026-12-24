@@ -17,7 +17,7 @@ import com.wangzan101.mika.chat.ProjectStore
 import com.wangzan101.mika.chat.SharedDraft
 import com.wangzan101.mika.chat.SharedDraftAttachment
 import com.wangzan101.mika.chat.SharedDraftStore
-import com.wangzan101.mika.chat.SharedFile
+import com.wangzan101.mika.cap.sandbox.SharedFile
 import com.wangzan101.mika.chat.WorkspaceResolver
 import com.wangzan101.mika.cap.sandbox.AttachmentFailure
 import com.wangzan101.mika.cap.sandbox.ImportResult
@@ -103,6 +103,8 @@ class ChatViewModel(
     internal val runState: (String) -> StateFlow<TaskState>? = { null },
     /** 该对话正在跑的任务自己的接管进度;主聊天的问题卡替正在办的一件事画接管按钮时用。 */
     internal val runStage: (String) -> StateFlow<Takeover.Stage>? = { null },
+    /** 运行记录里记下的发起方(`RunOrigin` 小写名,手机上发起的为 null);对话页按它在气泡上方写来源。在 IO 线程上读。 */
+    internal val runOrigin: suspend (runId: String) -> String? = { null },
     /** 任务结束后补上的记忆与技能提示,按运行编号。 */
     internal val runNotes: StateFlow<Map<String, RunNotes>> = MutableStateFlow(emptyMap()),
     internal val learning: LearningActions? = null,
@@ -158,15 +160,13 @@ class ChatViewModel(
     /** 正在跟用户学习时不另开任务，也不把这句话记成已经开始。 */
     internal val teaching: () -> Boolean = { false },
     internal val onTeachingBlocked: () -> Unit = {},
-    /** 用户暂停了 Mika:这句话不发出去(不进前台、不开任务),提示一声。 */
-    internal val paused: () -> Boolean = { false },
-    internal val onPausedBlocked: () -> Unit = {},
     /** 朗读一条回答;没配置声音模型时不做。 */
     private val speakText: suspend (String) -> Unit = {},
     private val stopVoice: () -> Unit = {},
     private val voicePlayback: StateFlow<com.wangzan101.mika.voice.VoicePlayback> =
         MutableStateFlow(com.wangzan101.mika.voice.VoicePlayback.Idle),
     private val voiceReady: StateFlow<Boolean> = MutableStateFlow(false),
+    val reading: StateFlow<Boolean> = MutableStateFlow(false),
     /** 每条完成的回答自动朗读;默认关。 */
     internal val autoRead: StateFlow<Boolean> = MutableStateFlow(false),
     /** 播放工作区里的一段音频(对话编号, 路径);默认不做。 */
@@ -195,10 +195,10 @@ class ChatViewModel(
     internal val sending = ChatSendOps(this, session)
     internal val noting = ChatNoteOps(this, session)
     internal val desking: ChatDesk? = desk?.let { ChatDesk(this, session, it) }
+    internal val pendingReplyTitles: StateFlow<Map<String, String>> = desking?.pendingTitles ?: MutableStateFlow(emptyMap())
 
     /** 接这条会话的前台;没接前台、或这是前台派出的子任务的对话时为 null(照旧直接对任务说,见 [ChatDesk.handles])。 */
     internal fun deskFor(conversationId: String?): ChatDesk? = desking?.takeIf { it.handles(conversationId) }
-    private var autoReadKey by session::autoReadKey
     private val _ui = session._ui
     private val _jump = session._jump
     private val drafts = session.drafts
@@ -219,16 +219,18 @@ class ChatViewModel(
     /** 用户在对话页上关掉留在后台的那一页。 */
     fun closeKeptPage() = closeKept()
 
-    /** 说话状态;回答下面的「朗读/停止」按它显示。 */
+    /** 共享播放器的状态，含工作区音频。 */
     val voice: StateFlow<com.wangzan101.mika.voice.VoicePlayback> get() = voicePlayback
 
     /** 有没有可用的声音模型;没有时不显示朗读入口。 */
     val canSpeak: StateFlow<Boolean> get() = voiceReady
 
-    fun speak(text: String) {
+    fun speak(text: String) = launchPlayback { speakText(text) }
+
+    private fun launchPlayback(play: suspend () -> Unit) {
         scope.launch {
             try {
-                speakText(text)
+                play()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -239,21 +241,21 @@ class ChatViewModel(
 
     fun stopSpeaking() = stopVoice()
 
-    /** 播放这一轮生成的一段音频;没有对话编号时不做。 */
-    fun playAudio(path: String) {
-        val id = _ui.value.conversationId ?: return
-        scope.launch { playAudio(id, path) }
+    /** 播放这一轮生成的音频;前台汇报时从任务子会话 [owner] 的工作区读。 */
+    fun playAudio(path: String, owner: String? = null) {
+        val id = owner ?: _ui.value.conversationId ?: return
+        launchPlayback { playAudio.invoke(id, path) }
     }
 
-    /** 用系统播放器打开这一轮生成的一段视频;没有对话编号时不做。 */
-    fun playVideo(path: String) {
-        val id = _ui.value.conversationId ?: return
-        scope.launch { playVideo(id, path) }
+    /** 用系统播放器打开这一轮生成的一段视频;文件在 [owner] 那条对话(前台汇报时是任务子会话)的工作区,null 为当前对话。 */
+    fun playVideo(path: String, owner: String? = null) {
+        val id = owner ?: _ui.value.conversationId ?: return
+        scope.launch { playVideo.invoke(id, path) }
     }
 
     /** 视频卡片的封面(首帧);取不到返回 null。 */
-    suspend fun loadVideoPoster(path: String): android.graphics.Bitmap? {
-        val id = _ui.value.conversationId ?: return null
+    suspend fun loadVideoPoster(path: String, owner: String? = null): android.graphics.Bitmap? {
+        val id = owner ?: _ui.value.conversationId ?: return null
         return videoPosterLoader(id, path)
     }
 
@@ -263,24 +265,24 @@ class ChatViewModel(
     /** 未物化对话的选择由进程级 [ConversationStore] 保存；首句被收下时才写入旁文件。 */
     private val materializedMainChoices = mutableSetOf<String>()
 
+    internal fun conversationSettings(): ConversationSettings {
+        val id = _ui.value.conversationId
+        store.pendingSettings(id)?.let { return it }
+        return if (id != null && (id in materializedMainChoices || store.exists(id))) store.settings(id)
+        else ConversationSettings()
+    }
+
+    fun chooseAutoRead(value: Boolean?) = updateSettings { it.copy(autoRead = value) }
+
     internal fun refreshMainModel() {
         val catalog = mainModels
         if (catalog == null) {
             _ui.update { it.copy(mainModel = MainModelUi()) }
             return
         }
-        val id = _ui.value.conversationId
-        val saved = when {
-            store.hasPendingMainChoice(id) -> store.pendingMainChoice(id)
-            id != null && (id in materializedMainChoices || store.exists(id)) -> runCatching { store.settings(id).main }.getOrNull()
-            else -> null
-        }
+        val settings = conversationSettings()
+        val saved = settings.main
         val usable = catalog.usable(saved)
-        val effort = when {
-            store.hasPendingMainChoice(id) -> store.pendingSettings(id)?.effort
-            id != null && (id in materializedMainChoices || store.exists(id)) -> runCatching { store.settings(id).effort }.getOrNull()
-            else -> null
-        }
         val global = catalog.globalLabel()
         val options = catalog.options()
         val model = MainModelUi(
@@ -291,7 +293,7 @@ class ChatViewModel(
             fallback = saved != null && usable == null,
             globalLabel = global,
             options = options,
-            effort = effort,
+            effort = settings.effort,
             globalEffort = catalog.globalReasoningEffort(),
             efforts = catalog.reasoningLevels(usable),
         )
@@ -302,7 +304,6 @@ class ChatViewModel(
     fun chooseMainModel(choice: ModelChoice?) {
         val catalog = mainModels ?: return
         if (choice != null && catalog.usable(choice) == null) return
-        val id = _ui.value.conversationId
         updateSettings { it.copy(main = choice) }
     }
 
@@ -358,9 +359,17 @@ class ChatViewModel(
     val deleted: StateFlow<Set<String>> = _deleted.asStateFlow()
     val branchCopy: StateFlow<BranchCopyResult?> = _branchCopy.asStateFlow()
 
+    /**
+     * 有任务在跑或排队的、给用户看的对话 → 在它名下跑的任务所在的对话。前台派出去的子对话算在它所属的那条聊天名下,
+     * 子对话本身不出现在侧栏和顶部提示里(见 [ConversationStore.shownConversation])。
+     */
+    val runningByShown: StateFlow<Map<String, List<String>>> = activeConversations.map { active ->
+        active.groupBy(store::shownConversation)
+    }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
+
     /** 屏上这个对话以外、有任务在跑或排队的对话(顶部「另 n 个任务进行中」)。 */
-    val otherRunning: StateFlow<List<String>> = combine(activeConversations, _ui.map { it.conversationId }.distinctUntilChanged()) { active, current ->
-        active.filter { it != current }
+    val otherRunning: StateFlow<List<String>> = combine(runningByShown, _ui.map { it.conversationId }.distinctUntilChanged()) { byShown, current ->
+        byShown.keys.filter { it != current }
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     init {
@@ -399,7 +408,6 @@ class ChatViewModel(
         scope.launch { screenOpen.collect { if (it && session.ownTask()) live.onScreenOpened() } }
         scope.launch { sandboxReady.collect { r -> _ui.update { it.copy(attachEnabled = r) } } }
         scope.launch { sharedFiles.collect { if (session.ownTask()) live.onSharedFiles(it) } }
-        scope.launch { autoRead.collect { if (!it) autoReadKey = null } }
         scope.launch { generatedAudios.collect { if (session.ownTask()) live.onAudios(it) } }
         scope.launch { generatedPhotos.collect { if (session.ownTask()) live.onPhotos(it) } }
         scope.launch { generatedVideos.collect { if (session.ownTask()) live.onVideos(it) } }
@@ -443,8 +451,6 @@ class ChatViewModel(
 
     // ChatConversationOps
     fun switchTo(conversationId: String) = chats.switchTo(conversationId)
-    fun openWorkflowConversation(conversationId: String) = chats.openWorkflowConversation(conversationId)
-    fun openPersonalTask(conversationId: String) = chats.openPersonalTask(conversationId)
     fun openConversationAt(id: String, target: ChatTarget) = chats.openConversationAt(id, target)
 
     /** 这个对话的语音通话记录(聊天页画通话起止线用);没有对话为空。 */
@@ -509,6 +515,9 @@ class ChatViewModel(
 
     // ChatSendOps
     fun quote(from: QuoteMessage.From, text: String) = sending.quote(from, text)
+    fun addAnnotated(from: QuoteMessage.From, text: String, note: String = "") = sending.addAnnotated(from, text, note)
+    fun removeQuote(index: Int) = sending.removeQuote(index)
+    fun updateNote(index: Int, note: String) = sending.updateNote(index, note)
     fun clearQuote() = sending.clearQuote()
     fun send(text: String, check: Prerequisites.Check): Boolean = sending.send(text, check)
     fun startQueued() = sending.startQueued()
@@ -574,8 +583,6 @@ class ChatViewModel(
     // ChatNoteOps
     fun noteText(note: MemoryNote): String = noting.noteText(note)
     fun undoNote(runId: String, note: MemoryNote) = noting.undoNote(runId, note)
-    fun approveNote(runId: String, note: MemoryNote) = noting.approveNote(runId, note)
-    fun rejectNote(runId: String, note: MemoryNote) = noting.rejectNote(runId, note)
     fun usedMemoryTexts(ids: List<String>): List<String> = noting.usedMemoryTexts(ids)
     fun viewSkill(note: SkillNote) = noting.viewSkill(note)
     fun restoreSkill(runId: String, note: SkillNote) = noting.restoreSkill(runId, note)

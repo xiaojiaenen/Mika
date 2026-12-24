@@ -25,6 +25,12 @@ class ChecksTest {
         assertFalse(Checks.passes(c, obs("你的版本是 14")))
     }
 
+    @Test fun answerChecksReadPastMarkup() {
+        assertTrue(Checks.passes(Check.AnswerRegex("是同一|不是同一"), obs("所以两边第一条是**同一条**")))
+        assertTrue(Checks.passes(Check.AnswerRegex("MU\\s*5401"), obs("最便宜的直飞是 `MU5401`")))
+        assertTrue(Checks.passes(Check.AnswerContains(listOf("律动S2")), obs("最便宜的是 __律动__S2")))
+    }
+
     @Test fun answerGroundedAcceptsItemsSeenOnScreen() {
         val answer = """
             首页前三条标题如下:

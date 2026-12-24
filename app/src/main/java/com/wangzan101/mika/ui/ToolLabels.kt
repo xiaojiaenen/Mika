@@ -48,7 +48,6 @@ class ToolLabels(tools: () -> ToolIndex = ::knownTools, legacy: () -> LegacyName
 
         /** 动作 → 界面文字;中文资源与工具声明的 label 一字不差(ToolLabelsTest 核对每个声明了 label 的工具)。 */
         val BY_VERB: Map<Verb, Int> = mapOf(
-            Verb.SmsLogin to R.string.sms_login_tool,
             Verb.ListApps to R.string.tool_list_apps,
             Verb.LaunchApp to R.string.tool_open_app,
             Verb.TakeUserApp to R.string.tool_take_user_app,
@@ -79,6 +78,7 @@ class ToolLabels(tools: () -> ToolIndex = ::knownTools, legacy: () -> LegacyName
             Verb.PhoneGesture to R.string.tool_gesture,
             Verb.PhoneCommand to R.string.tool_shell,
             Verb.RootCommand to R.string.tool_root,
+            Verb.Skydive to R.string.tool_skydive,
             Verb.CallState to R.string.calls_tool_state,
             Verb.CallDial to R.string.calls_tool_dial,
             Verb.CallAnswer to R.string.calls_answer,
@@ -102,8 +102,8 @@ class ToolLabels(tools: () -> ToolIndex = ::knownTools, legacy: () -> LegacyName
             Verb.JobStatus to R.string.tool_job_status,
             Verb.JobOutput to R.string.tool_job_output,
             Verb.JobStop to R.string.tool_job_stop,
-            Verb.ShareFile to R.string.tool_export_file,
-            Verb.ListFolderFiles to R.string.tool_list_folder_files,
+            Verb.ShareFile to R.string.tool_hand_over_file,
+
             Verb.PhoneDataRead to R.string.tool_phone_data_read,
             Verb.PhoneDataWrite to R.string.tool_phone_data_write,
             Verb.SmsSend to R.string.tool_sms_send,
@@ -169,6 +169,25 @@ class ToolLabels(tools: () -> ToolIndex = ::knownTools, legacy: () -> LegacyName
             Verb.MiniAppRun to R.string.tool_miniapp_run,
             Verb.MiniAppUndo to R.string.tool_miniapp_undo,
             Verb.MiniAppSave to R.string.tool_miniapp_save,
+            Verb.OpenLink to R.string.tool_open_link,
+            Verb.SpawnAgent to R.string.tool_spawn_agent,
+            Verb.ScheduleTask to R.string.tool_schedule_task,
+            Verb.ProfileEdit to R.string.tool_profile_edit,
+            Verb.DoEach to R.string.tool_do_each,
+            Verb.HistoryRead to R.string.tool_history_read,
+            Verb.NoticesRead to R.string.tool_notices_read,
+            Verb.ViewUserScreen to R.string.tool_view_user_screen,
+            Verb.ViewPastScreens to R.string.tool_view_past_screens,
+            Verb.Describe to R.string.tool_describe_screen,
+            Verb.FindVisually to R.string.tool_find_visually,
+            Verb.Script to R.string.tool_web_script,
+            // 经 MCP 的调用在界面上说连接器名,这里只管网页上的鼠标键盘操作
+            Verb.Interact to R.string.tool_web_interact,
+            Verb.TaskMemorySearch to R.string.tool_task_memory_search,
+            Verb.TaskMemoryTimeline to R.string.tool_task_memory_timeline,
+            Verb.TaskMemoryStep to R.string.tool_task_memory_step,
+
+            Verb.UpdateDeviceDirectoryDescription to R.string.tool_update_directory_description,
         )
     }
 }

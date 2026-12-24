@@ -2,7 +2,6 @@
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">透過 Socket Mode 在 Slack 私訊指揮 Mika</string>
-    <string name="slack_intro">使用你自己的 Slack 應用在私訊中與 Mika 對話，不需任何公開伺服器。</string>
     <string name="slack_entry_unbound">未連線</string>
     <string name="slack_entry_paused">已暫停</string>
     <string name="slack_entry_connected">已連線</string>
@@ -43,9 +42,6 @@
     <string name="slack_workspace_label">工作區</string>
     <string name="slack_owner_label">已綁定擁有者</string>
     <string name="slack_receive_title">接收 Slack 訊息</string>
-    <string name="slack_receive_subtitle">在背景保持 Slack 連線以接收你的私訊</string>
-    <string name="slack_unlock_title">遠端喚醒與解鎖</string>
-    <string name="slack_unlock_subtitle">預設關閉。開啟後，當你在 Slack 私訊傳任務且手機鎖定時，允許 Mika 用已儲存的密碼解鎖螢幕。</string>
     <string name="slack_actions_section">操作</string>
     <string name="slack_send_test">傳送測試訊息</string>
     <string name="slack_sending_test">傳送中…</string>
@@ -67,9 +63,8 @@
     <string name="slack_notif_turn_off">關閉</string>
     <string name="slack_open_short">開啟</string>
     <string name="slack_step1_item1_title">1. 複製應用設定</string>
-    <string name="slack_step1_item1_sub">一鍵複製預設好的 Slack 應用設定，不必手動勾選權限。</string>
     <string name="slack_step1_item2_title">2. 建立並安裝 Slack 應用</string>
-    <string name="slack_step1_item2_sub">點擊開啟 → Create New App → From a manifest，選擇工作區、貼上設定並點 Install to Workspace。</string>
+    <string name="slack_step1_item2_sub">點「開啟」→ Create New App → From a manifest，貼上設定，點 Install to Workspace。</string>
     <string name="slack_step1_item3_title">3. 貼上兩個權杖</string>
     <string name="slack_step1_item3_sub">在 Basic Information → App-Level Tokens 建立含 connections:write 權限的 xapp- 權杖；在 OAuth &amp; Permissions 複製 xoxb- 權杖。</string>
     <string name="slack_tokens_label">應用與機器人權杖</string>
@@ -84,7 +79,8 @@
     <string name="slack_supported">已支援</string>
     <string name="slack_footer">私訊：只有你配對的 Slack 帳號能在這裡與 Mika 對話。工作區頻道與其他人都會被忽略，除非你開啟了「伺服器與群組」。權杖安全儲存在本機。</string>
     <string name="slack_group_step1_title">1. 讓 App 收得到 @</string>
-    <string name="slack_group_step1_sub">用 Mika 提供的設定新建的 App 已經可以。舊 App：在 Slack App 後台的 OAuth &amp; Permissions 加上 app_mentions:read，在 Event Subscriptions 加上 app_mention，再點 Reinstall to Workspace。</string>
+    <string name="slack_group_step1_sub">用 Mika 給的設定新建的應用不用改；舊應用的改法見詳情。</string>
+    <string name="slack_group_old_app">舊應用要收到 @：在 OAuth &amp; Permissions 加上 app_mentions:read，在 Event Subscriptions 加上 app_mention，再點 Reinstall to Workspace。</string>
     <string name="slack_group_step2_title">2. 把 App 邀請進頻道</string>
     <string name="slack_group_step2_sub">在頻道裡傳送 /invite @Mika（換成你的 App 名稱）。</string>
     <string name="slack_group_step3_title">3. @App</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="discord_title">Discord</string>
     <string name="discord_entry_subtitle">Управление Mika через личные сообщения со своим ботом</string>
-    <string name="discord_intro">Общайтесь с Mika в личных сообщениях Discord через собственного бота. Сообщения не проходят через общие серверы.</string>
     <string name="discord_entry_unbound">Не подключено</string>
     <string name="discord_entry_paused">Пауза</string>
     <string name="discord_entry_connected">Подключено</string>
@@ -38,9 +37,6 @@
     <string name="discord_bot_label">Бот</string>
     <string name="discord_owner_label">Владелец</string>
     <string name="discord_receive_title">Принимать сообщения Discord</string>
-    <string name="discord_receive_subtitle">Поддерживать подключение к Discord в фоне для приёма ваших ЛС</string>
-    <string name="discord_unlock_title">Удалённая разблокировка экрана</string>
-    <string name="discord_unlock_subtitle">Выключено по умолчанию. Если экран заблокирован при сообщении в ЛС Discord, Mika сможет разблокировать его сохранённым PIN-кодом или паролем.</string>
     <string name="discord_actions_section">Действия</string>
     <string name="discord_send_test">Отправить тестовое сообщение</string>
     <string name="discord_sending_test">Отправка…</string>
@@ -60,11 +56,12 @@
     <string name="discord_notif_turn_off">Выключить</string>
     <string name="discord_open_short">Открыть</string>
     <string name="discord_step1_item1_title">1. Создайте приложение и бота Discord</string>
-    <string name="discord_step1_item1_sub">Нажмите «Открыть», войдите, создайте New Application, откройте вкладку Bot и нажмите Reset Token → Copy.</string>
+    <string name="discord_step1_item1_sub">После открытия: New Application → Bot → Reset Token, затем скопируйте токен.</string>
     <string name="discord_step1_item3_title">2. Вставьте токен бота</string>
-    <string name="discord_step1_item3_sub">Вставьте токен ниже и нажмите «Проверить токен» (права на сервере для личных сообщений не нужны).</string>
+    <string name="discord_step1_item3_sub">Отмечать разрешения сервера не нужно.</string>
     <string name="discord_pair_step1_title">1. Сначала добавьте бота на личный сервер</string>
-    <string name="discord_pair_step1_sub">Discord блокирует ЛС без общего сервера или авторизации. Нажмите «Добавить», выберите личный сервер и нажмите Authorize.</string>
+    <string name="discord_pair_step1_sub">Нажмите «Добавить», выберите свой сервер и нажмите Authorize.</string>
+    <string name="discord_pair_why">Discord разрешает личные сообщения только с ботом, который состоит с вами на одном сервере (или авторизован), поэтому сначала добавьте его на свой сервер.</string>
     <string name="discord_add_bot_short">Добавить</string>
     <string name="discord_pair_step2_title">2. Скопируйте код привязки</string>
     <string name="discord_pair_step3_title">3. Откройте ЛС и отправьте</string>
@@ -79,7 +76,7 @@
     <string name="discord_group_step1_title">1. Добавьте бота на сервер</string>
     <string name="discord_group_step1_sub">Если его там ещё нет, откройте ту же ссылку «Добавить бота», что и при привязке, и выберите этот сервер.</string>
     <string name="discord_group_step2_title">2. Дайте ему читать и писать в канале</string>
-    <string name="discord_group_step2_sub">Бот должен видеть канал и отправлять туда сообщения (настройки канала → Права доступа). На большинстве серверов это уже разрешено.</string>
+    <string name="discord_group_step2_sub">На большинстве серверов это уже разрешено; если нет — измените в настройках канала → Права.</string>
     <string name="discord_group_step3_title">3. Упомяните бота</string>
     <string name="discord_group_step3_sub">В этом канале напишите @ваш_бот и что нужно сделать. Mika ответит в канале.</string>
 </resources>

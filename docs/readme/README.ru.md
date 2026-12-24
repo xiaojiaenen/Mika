@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 6d96cde7318e -->
+<!-- translated-from: README.md @ 4826ee1853c8 -->
 <div align="center">
 
 <img src="../media/logo.png" alt="Mika" width="88" />
@@ -9,15 +9,16 @@
 
 Он работает с приложениями, ищет в интернете, запускает код, создаёт картинки и видео, принимает и совершает звонки, читает и записывает данные телефона. Всё это происходит на скрытом фоновом экране, так что вы продолжаете пользоваться телефоном как обычно.
 
-<a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20APK-Android%2010%2B-2ea043?style=for-the-badge&logo=android&logoColor=white" alt="Скачать APK" /></a> <a href="#начните-в-три-шага"><img src="https://img.shields.io/badge/%D0%9D%D0%B0%D1%87%D0%B0%D1%82%D1%8C-↓-555?style=for-the-badge" alt="Начать" /></a> <a href="../README.en.md"><img src="https://img.shields.io/badge/%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D0%B0%D1%86%D0%B8%D1%8F-%D0%A0%D1%83%D0%BA%D0%BE%D0%B2%D0%BE%D0%B4%D1%81%D1%82%D0%B2%D0%BE-555?style=for-the-badge" alt="Документация" /></a>
+<a href="https://github.com/wangzan101/Mika/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/download.ru.dark.svg" /><img src="../media/readme/download.ru.light.svg" height="102" alt="Скачать APK" /></picture></a>&nbsp;<a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/star.ru.dark.svg" /><img src="../media/readme/star.ru.light.svg" height="102" alt="Star" /></picture></a>
+
+<sub>Android 10+ · Открытый исходный код и бесплатно · Без сервера · Без root</sub><br/>
+<sub><a href="#начните-в-три-шага">Начать ↓</a> · <a href="../README.en.md">Документация</a></sub>
 
 <a href="https://github.com/wangzan101/Mika"><img src="https://img.shields.io/github/stars/wangzan101/Mika?style=flat&logo=github&label=Star&color=FFD700" alt="Star" /></a> <a href="https://github.com/wangzan101/Mika/releases"><img src="https://img.shields.io/github/downloads/wangzan101/Mika/total?label=downloads&color=2ea043" alt="загрузки" /></a> <a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/github/v/release/wangzan101/Mika?include_prereleases&label=version" alt="версия" /></a> <a href="https://trendshift.io/repositories/326940#achievements"><img src="https://img.shields.io/badge/Trendshift-%231%20Kotlin%20daily%20%26%20weekly-555" alt="Trendshift: №1 среди Kotlin-репозиториев за день и за неделю" /></a>
 
-<sub>Открытый исходный код и бесплатно · Без сервера · Без root</sub>
-
 <img src="../media/readme/hero.webp" width="100%" alt="Вступительная анимация Mika: в начале логотип Mika и фраза &quot;ИИ-помощник, который живёт в вашем телефоне&quot;; затем вы говорите &quot;сравни три чайных с молочным чаем поблизости и сделай таблицу&quot; и продолжаете листать телефон, пока Mika на фоновом экране открывает приложение доставки, сравнивает заведения одно за другим и возвращает таблицу; потом три настоящие записи экрана: сравнение двух телефонов в интернете в виде таблицы, сохранение в Dianping трёх кафе, найденных в Xiaohongshu, и диаграмма по счёту; в конце восемь видов того, что он умеет" />
 
-[English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · Русский · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · Русский · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [ئۇيغۇرچە](README.ug.md) · [Uyghurche](README.ug-Latn.md)
 
 <sub>Эта версия переведена с английского README. Если что-то звучит странно или расходится с оригиналом, будем рады вашему PR.</sub>
 
@@ -75,9 +76,9 @@
 - **Приложения**: «Перескажи, о чём сегодня говорили в группе»; сделайте Mika цифровым помощником по умолчанию и удерживайте кнопку питания, чтобы вызвать его вместе с текущим экраном <sub>(работает с любым приложением, без root и без отдельной интеграции; входы в аккаунты, коды подтверждения и оплату он передаёт вам)</sub>
 - **Интернет**: «Посмотри, что пишут об этих наушниках, и подведи итог: плюсы и минусы», «Скачай PDF этой статьи и переведи на русский» <sub>(встроенный браузер уровня десктопа: остаётся авторизованным, скачивает и загружает файлы)</sub>
 - **Файлы**: «Расшифруй эту запись и оформи протокол встречи», «Объедини таблицы с этих скриншотов в одну таблицу Excel» <sub>(у каждого разговора есть песочница Linux, в которой работают Python, Node и shell)</sub>
-- **Творчество**: отправьте фото — «поменяй фон на пляж»; «сделай 5-секундное видео из этого фото» <sub>(картинки через OpenAI или Gemini, видео через Volcengine Ark Seedance, всё на вашем собственном ключе)</sub>
-- **Звонки**: «Позвони мастеру и спроси, во сколько он сможет завтра прийти починить кондиционер»; после звонка — черновик сообщения с итогами <sub>(стандартный режим: распознавание речи → ваша чат-модель → синтез речи, подойдут любые модели; или режим реального времени через OpenAI Realtime или Volcengine Ark Doubao)</sub>
-- **Данные телефона**: «Перенеси завтрашнюю встречу на 4 и напиши SMS всем приглашённым», «Какой был код подтверждения только что?», «Включи „Не беспокоить“ и выключи завтра в 7» <sub>(перед удалением или отправкой SMS спрашивает вас)</sub>
+- **Творчество**: отправьте фото — «поменяй фон на пляж»; «сделай 5-секундное видео из этого фото» <sub>(картинки через OpenAI или Gemini, видео через Volcengine Ark Seedance или OpenAI, всё на вашем собственном ключе)</sub>
+- **Звонки**: «Позвони мастеру и спроси, во сколько он сможет завтра прийти починить кондиционер»; после звонка — черновик сообщения с итогами <sub>(стандартный режим: распознавание речи → ваша чат-модель → синтез речи, подойдут любые модели; или режим реального времени через OpenAI Realtime, Volcengine Ark Doubao или Google Gemini Live)</sub>
+- **Данные телефона**: «Перенеси завтрашнюю встречу на 4 и напиши SMS всем приглашённым», «Какой был код подтверждения только что?», «Включи „Не беспокоить“ и выключи завтра в 7»
 - **Автоматизация**: «Отмечайся каждый день в этих приложениях для покупок, и дальше делай это каждый день в 8», «Скажи, когда это подешевеет больше чем на 5000 ₽»
 - **Мини-приложения**: «Сделай мне трекер выпитой воды», «Сколько воды я выпил за эту неделю?» <sub>(небольшие инструменты, которые Mika собирает прямо в чате, у каждого свои данные и экран; запланированные задачи и напоминания тоже могут в них записывать)</sub>
 
@@ -87,6 +88,20 @@
 <tr>
 <td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="В WeChat отправьте Mika &quot;посмотри, сколько звёзд у wangzan101/Mika на GitHub, и пришли скриншот&quot;; Mika проверяет в фоне и присылает текст и скриншот обратно в WeChat" /><br/><b>Не дома? Отправьте одну фразу в WeChat</b><br/><sub>Результат придёт в WeChat; Feishu тоже подходит</sub></td>
 <td align="center" width="74%"><img src="../media/readme/remote-computer.webp" width="700" alt="Слева Claude на компьютере одной фразой передаёт задачу; справа Mika на телефоне открывает на фоновом экране график продаж внедорожников, и результат возвращается на компьютер" /><br/><b>ИИ-агенты на компьютере могут поручать ему задачи</b><br/><sub>Одна фраза в Claude Code или Codex — и дело сделано на телефоне (<a href="../computer.en.md">как управлять Mika с компьютера</a>)</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<th colspan="2" align="center">🤖 Any AI product can call Mika</th>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-doubao.webp" width="360" alt="In Doubao, say &quot;use Mika MCP, open Settings and look up this phone's model&quot;; Mika opens Settings in the background and replies with the model, system, chip, memory and storage" /><br/><b>Doubao</b><br/><sub>"Open Settings and tell me this phone's model"</sub></td>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-workbuddy.webp" width="360" alt="In WorkBuddy, say &quot;use Mika MCP to open Xiaohongshu and see what's there&quot;; Mika opens the app and lists the posts on the feed" /><br/><b>WorkBuddy</b><br/><sub>"Open Xiaohongshu and see what's there"</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-today.webp" width="180" alt="In Today, say &quot;open the first three jobs and just say hi&quot;; Mika opens each job on the app, greets the recruiter and moves on, then reports all three as delivered" /><br/><b>Today</b><br/><sub>"Open the first three jobs and say hi"</sub></td>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-manus.webp" width="180" alt="In Manus, ask to send a message to a test group; Mika opens WeChat, finds the group, sends the message and confirms it appeared" /><br/><b>Manus</b><br/><sub>"Send a message to the test group on WeChat"</sub></td>
 </tr>
 </table>
 
@@ -124,7 +139,7 @@
 - **Расширения**: MCP-серверы (Notion, GitHub и другие, с пошаговой настройкой) и плагины; бот Feishu ([Feishu](../feishu.en.md)).
 - **Видно каждый шаг**: пересмотрите, что он нажимал и вводил на каждом шаге; расход токенов по дням и по провайдерам.
 
-По умолчанию Mika работает в **режиме «Спрашивать»**: он советуется с вами только перед тратой денег (оформление заказов, оплата), а всё остальное делает сам. Вместо этого можно включить **автономный режим** ([«Спрашивать» и автономный режим](../modes.en.md)). Подробности о каждой функции — в разделе [функции подробно](../features.en.md).
+По умолчанию Mika работает в **автономном режиме** и всё делает сам; если выключить его в Настройки › Управление телефоном, Mika спросит перед оплатой, звонком, удалением или сбросом приложений ([о чём Mika спрашивает заранее](../modes.en.md)). Подробности о каждой функции — в разделе [функции подробно](../features.en.md).
 
 <details>
 <summary>Приложения и сайты со встроенными знаниями об использовании (то, чего нет в списке, тоже работает)</summary>
@@ -138,13 +153,13 @@
 
 Полный список готовых провайдеров и типов API, к которым подключается вариант «Свой», находится в разделе [And more](../../README.md#and-more) английского README и обновляется автоматически из исходного кода.
 
-Можно обойтись и без ключа — войти через аккаунт ChatGPT (Plus / Pro), xAI / Grok или OpenRouter. Как добавить модель и что нужно знать о каждом способе входа, описано в разделе [модели и вход](../models.en.md).
+Можно обойтись и без ключа — войти через аккаунт ChatGPT (Go / Plus / Pro / Business), xAI / Grok или OpenRouter. Как добавить модель и что нужно знать о каждом способе входа, описано в разделе [модели и вход](../models.en.md).
 
 </details>
 
 ## Какие телефоны подходят
 
-Чат, интернет и файлы работают начиная с Android 10; для работы с приложениями нужен Android 12, а **рекомендуется Android 14+**. Не уверены, потянет ли ваш телефон? Запустите Настройки › Дополнительно › Восстановление и ремонт › **Проверка совместимости**: это займёт около минуты, а [отправить нам результаты](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml) можно одним нажатием.
+Чат, интернет и файлы работают начиная с Android 10; для работы с приложениями нужен Android 12, а **рекомендуется Android 14+**. Не уверены, потянет ли ваш телефон? Запустите Настройки › Управление телефоном › **Проверка совместимости**: это займёт около минуты, а [отправить нам результаты](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml) можно одним нажатием.
 
 <details>
 <summary>Подробные требования</summary>
@@ -160,9 +175,9 @@
 
 ## Конфиденциальность и безопасность
 
-- **У Mika нет сервера**: то, что вы говорите, и то, что у вас на экране, отправляется только настроенному вами провайдеру модели; API-ключи и память хранятся на телефоне в зашифрованном виде, разговоры и журналы выполнения остаются на устройстве, а проверка обновлений обращается только к GitHub (и к зеркалам обновлений из раздела «О приложении»; они включены по умолчанию, их можно изменить или отключить).
-- Память хранит только те предпочтения и способы действий, о которых вы ясно сказали, и вы можете их просматривать, изменять и удалять; пароли, коды подтверждения и номера карт никогда не сохраняются.
-- Автоматическая работа со сторонними приложениями и сайтами может нарушать их условия использования, так что решайте сами. Для всего важного используйте режим «Спрашивать» и проверяйте результат ([отказ от ответственности](../disclaimer.en.md)). У приложений вроде WeChat есть собственный контроль рисков: при автоматической работе они могут показать предупреждение о безопасности или ограничить вход. Не торопитесь и будьте осторожны с важными аккаунтами.
+- **У Mika нет сервера**: то, что вы говорите, и то, что у вас на экране, отправляется только настроенному вами провайдеру модели; API-ключи хранятся на телефоне в зашифрованном виде; память, разговоры и журналы выполнения остаются на устройстве (резервная копия и перенос Android переносят их на новый телефон, без ключей), а проверка обновлений обращается только к GitHub (и к зеркалам обновлений из раздела «О приложении»; они включены по умолчанию, их можно изменить или отключить).
+- Память хранит только те предпочтения и способы действий, о которых вы ясно сказали, и вы можете их просматривать, изменять и удалять; пароли, коды и номера карт сохраняются, только если вы попросите их запомнить.
+- Автоматическая работа со сторонними приложениями и сайтами может нарушать их условия использования, так что решайте сами. Для всего важного проверяйте результат ([отказ от ответственности](../disclaimer.en.md)). У приложений вроде WeChat есть собственный контроль рисков: при автоматической работе они могут показать предупреждение о безопасности или ограничить вход. Не торопитесь и будьте осторожны с важными аккаунтами.
 
 <details>
 <summary><b>Частые вопросы</b></summary>
@@ -210,7 +225,7 @@ flowchart LR
 - **Сообщить о проблеме**: [создайте issue](https://github.com/wangzan101/Mika/issues/new/choose); в приложении через О Mika › Отправить отзыв можно приложить диагностику
 - **Участие**: проще всего начать с добавления знаний об использовании какого-нибудь приложения или сайта (обычный текст, код не нужен); вклад в код тоже приветствуется, см. [руководство для участников](../../.github/CONTRIBUTING.md)
 
-<p align="center">⭐ Если Mika экономит вам время, поставьте звезду — так его найдёт больше людей.</p>
+<p align="center"><a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/star-card.ru.dark.svg" /><img src="../media/readme/star-card.ru.light.svg" width="640" alt="Если Mika экономит вам время, поставьте звезду — так его найдёт больше людей." /></picture></a></p>
 
 ## Star History
 

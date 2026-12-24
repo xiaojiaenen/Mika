@@ -1,7 +1,5 @@
 package com.wangzan101.mika.core.model.decision
 
-import com.wangzan101.mika.core.agent.IntentGate
-import com.wangzan101.mika.core.agent.Turn
 import com.wangzan101.mika.core.model.Capabilities
 import com.wangzan101.mika.core.model.ChatModel
 import com.wangzan101.mika.core.model.Message
@@ -341,7 +339,7 @@ class GoogleDecisionModelTest {
         val decision = GoogleDecisionModel(
             server.url("/v1beta/decisions").toString(), key, DecisionConfig.GOOGLE_MODEL, client,
             keySupplier = { if (seen++ == 0) "AIza-bad" else "AIza-good" },
-            onKeyRejected = { bad, _, status -> rejected += bad to status },
+            keyLedger = { bad, _, status -> rejected += bad to status },
         )
         enqueue(
             """{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}""",
@@ -365,7 +363,7 @@ class GoogleDecisionModelTest {
         return GoogleDecisionModel(
             server.url("/v1beta/decisions").toString(), key, DecisionConfig.GOOGLE_MODEL, client,
             keySupplier = { if (seen++ == 0) "AIza-first" else "AIza-second" },
-            onKeyRejected = { bad, _, status -> rejected += bad to status },
+            keyLedger = { bad, _, status -> rejected += bad to status },
         )
     }
 
@@ -485,29 +483,6 @@ class GoogleDecisionModelTest {
         pending.cancelAndJoin()
         assertTrue(failure { pending.await() } is CancellationException)
         assertTrue(stopped.await(2, TimeUnit.SECONDS))
-    }
-
-    @Test fun integratesWithIntentGateAndFallsBackOnFailure() = runBlocking {
-        enqueue(
-            """{
-                "answers":{"choice":{"type":"choice","choice":"DISCUSS","probabilities":{"DISCUSS":0.92,"READ":0.05,"ACT":0.03},"confidence":0.9}},
-                "usage":{"total_input_tokens":90,"total_output_tokens":0}
-            }""",
-        )
-        val untouchedJudge = StubChatModel()
-        val traces = mutableListOf<String>()
-        val gate = IntentGate(untouchedJudge, decision = model(), onDecision = traces::add)
-        assertEquals(IntentGate.Intent.Discuss, gate.assess("Can we plan this for later?", listOf(Turn("Hello", "Hi", "succeeded"))))
-        assertEquals(0, untouchedJudge.calls)
-        assertEquals(listOf("selected:Discuss"), traces)
-
-        enqueue("""{"error":"upstream"}""", 500)
-        val fallbackJudge = StubChatModel("READ")
-        val fallbackTraces = mutableListOf<String>()
-        val fallbackGate = IntentGate(fallbackJudge, decision = model(), onDecision = fallbackTraces::add)
-        assertEquals(IntentGate.Intent.Read, fallbackGate.assess("Check order status", emptyList()))
-        assertEquals(1, fallbackJudge.calls)
-        assertEquals(listOf("fallback"), fallbackTraces)
     }
 
     @Test fun integratesWithRouteMatcherAndFallsBackOnFailure() = runBlocking {

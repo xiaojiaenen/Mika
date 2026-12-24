@@ -1,15 +1,20 @@
 package com.wangzan101.mika.channel.ui
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.channel.ChannelGroupPolicy
+import com.wangzan101.mika.ui.components.DetailNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
@@ -34,11 +39,10 @@ internal fun ChannelGroupMentionSection(
     var confirmPhoneTasks by remember { mutableStateOf(false) }
 
     GroupLabel(stringResource(R.string.channel_group_section_title))
-    GroupCard(note = stringResource(R.string.channel_group_section_note)) {
+    GroupCard {
         ListRow(
             icon = MikaIcons.Chats,
             title = stringResource(R.string.channel_group_allow_title),
-            subtitle = stringResource(R.string.channel_group_allow_sub),
             first = true,
             onClick = if (enabled) ({
                 val next = !policy.allowGroupMentions
@@ -93,7 +97,6 @@ internal fun ChannelGroupMentionSection(
                 ListRow(
                     icon = MikaIcons.Phone,
                     title = stringResource(R.string.channel_group_phone_others_title),
-                    subtitle = stringResource(R.string.channel_group_phone_others_sub),
                     onClick = if (enabled) ({
                         if (policy.allowNonOwnerPhoneTasks) {
                             onPolicyChange(policy.copy(allowNonOwnerPhoneTasks = false))
@@ -152,4 +155,14 @@ internal fun ChannelGroupMentionSection(
             },
         )
     }
+}
+
+/**
+ * 渠道页最下面的「详情」:隐私说明、私聊规则、支持的能力这类不影响怎么配的话收在这里,点开才看。
+ * [capabilities] 是「能力 — 支持情况」,排成一段列表放在最后。
+ */
+@Composable
+internal fun ChannelDetails(paragraphs: List<String>, capabilitiesTitle: String, capabilities: List<Pair<String, String>>) {
+    val caps = capabilitiesTitle + "\n" + capabilities.joinToString("\n") { (name, state) -> "· $name — $state" }
+    DetailNote("", (paragraphs + caps).joinToString("\n\n"), Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp))
 }

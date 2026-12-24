@@ -1,6 +1,7 @@
 package com.wangzan101.mika.voice.ui
 
 import android.Manifest
+import com.wangzan101.mika.ui.components.MikaSheet
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -41,9 +42,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -86,11 +85,12 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
+import com.wangzan101.mika.ui.components.appDetailsIntent
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
-import com.wangzan101.mika.ui.components.GlassBackdrop
+import dev.chrisbanes.haze.HazeState
 import com.wangzan101.mika.ui.components.GlassBar
 import com.wangzan101.mika.ui.components.GlassBlurSupported
 import com.wangzan101.mika.ui.components.MikaButton
@@ -569,7 +569,7 @@ private const val WAVE_BARS = 14
  * [title] 是卡片顶上那句(平时「在听」,任务在跑时「插话给『…』」)。
  */
 @Composable
-internal fun VoiceFloat(vh: VoiceHold, state: HoldToTalk.State, title: String, backdrop: GlassBackdrop?, reduceMotion: Boolean) {
+internal fun VoiceFloat(vh: VoiceHold, state: HoldToTalk.State, title: String, haze: HazeState?, reduceMotion: Boolean) {
     val gap = with(LocalDensity.current) { 12.dp.roundToPx() }
     val listening = state as? HoldToTalk.State.Listening
     // 卡片收起的动画里还要画最后那一刻的内容
@@ -592,7 +592,7 @@ internal fun VoiceFloat(vh: VoiceHold, state: HoldToTalk.State, title: String, b
                     fadeIn(tween(200)) + slideInVertically(tween(200)) { it / 12 } + scaleIn(tween(200), initialScale = 0.98f),
                 exit = fadeOut(tween(if (reduceMotion) 0 else 150)),
             ) {
-                last[0]?.let { ListenCard(it, title, vh.engine, backdrop) { at -> vh.cardAt = at } }
+                last[0]?.let { ListenCard(it, title, vh.engine, haze) { at -> vh.cardAt = at } }
             }
             val toast = vh.toast
             if (toast != null && listening == null) VoiceToast(toast)
@@ -624,14 +624,14 @@ private fun CancelHint(armed: Boolean, modifier: Modifier = Modifier) {
  */
 @Composable
 private fun ListenCard(
-    s: HoldToTalk.State.Listening, title: String, engine: String, backdrop: GlassBackdrop?, onPlaced: (Rect) -> Unit,
+    s: HoldToTalk.State.Listening, title: String, engine: String, haze: HazeState?, onPlaced: (Rect) -> Unit,
 ) {
     val c = MikaTheme.colors
     val shape = RoundedCornerShape(MikaRadius.Bubble)
     GlassBar(
         Modifier.fillMaxWidth().testTag("voice-listen").onGloballyPositioned { onPlaced(it.boundsInRoot()) }
             .then(if (s.cancelArmed || s.sendArmed) Modifier.border(1.5.dp, aimTone(s, c.accent), shape) else Modifier),
-        backdrop, shape,
+        haze, shape,
     ) {
         Column(Modifier.weight(1f).padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -796,18 +796,12 @@ internal fun VoiceSheetHost(
             body = stringResource(if (blocked) R.string.voice_mic_blocked_body else R.string.voice_permission_body)
             action = stringResource(R.string.voice_permission_open)
             go = {
-                context.startActivity(
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
+                context.startActivity(appDetailsIntent(context))
             }
         }
     }
-    ModalBottomSheet(
+    MikaSheet(
         onDismissRequest = { vh.sheet = null },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = c.surface,
-        shape = MikaShapes.SheetTop,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 18.dp).testTag("voice-sheet")) {
             Text(title, style = MikaType.Title, color = c.ink)

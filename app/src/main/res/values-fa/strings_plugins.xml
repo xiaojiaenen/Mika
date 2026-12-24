@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plugins_title">افزونه‌ها</string>
+    <string name="plugins_trust">فقط افزونه‌هایی را نصب کنید که به آن‌ها اعتماد دارید.</string>
+    <string name="plugins_install_sub">یک فایل zip افزونه انتخاب کنید</string>
+    <string name="plugins_installed">نصب‌شده</string>
     <string name="plugins_install">نصب افزونه</string>
     <string name="plugins_installing">در حال نصب…</string>
-    <string name="plugins_empty">هنوز افزونه‌ای نیست</string>
-    <string name="plugins_empty_sub">با نصب فایل zip افزونه می‌توانید مهارت‌هایی اضافه کنید که Mika می‌تواند بخواند. افزونه‌ای که فقط مهارت دارد صرفاً متن است و نمی‌تواند داده‌های شما را بخواند. افزونه‌ای که ابزار اسکریپتی دارد یا دستور سیستم را بازنویسی می‌کند، اسکریپت‌هایش را به‌عنوان Mika اجرا می‌کند، پس می‌تواند گفتگوها، حافظه و کلیدهای مدل شما را بخواند و داده‌ها و تنظیمات Mika را تغییر دهد. فقط افزونه‌هایی را نصب کنید که به آن‌ها اعتماد دارید.</string>
     <string name="plugins_enabled">فعال</string>
     <string name="plugins_skills">مهارت‌ها</string>
     <string name="plugins_no_skills">بدون مهارت</string>
@@ -29,6 +30,7 @@
         <item quantity="other">%1$d افزونه</item>
     </plurals>
     <string name="env_vars_title">متغیرهای محیطی</string>
+    <string name="env_vars_sub">برای اسکریپت‌های افزونه</string>
     <string name="env_vars_add">افزودن متغیر</string>
     <string name="env_vars_name">نام</string>
     <string name="env_vars_value">مقدار</string>

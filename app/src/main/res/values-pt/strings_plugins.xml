@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plugins_title">Plugins</string>
+    <string name="plugins_trust">Instale apenas plugins em que você confia.</string>
+    <string name="plugins_install_sub">Escolha um zip de plugin</string>
+    <string name="plugins_installed">Instalados</string>
     <string name="plugins_install">Instalar plugin</string>
     <string name="plugins_installing">Instalando…</string>
-    <string name="plugins_empty">Ainda não há plugins</string>
-    <string name="plugins_empty_sub">Instale um zip de plugin para adicionar habilidades que o Mika pode ler. Um plugin só com habilidades é apenas texto e não pode ler seus dados. Um plugin com ferramentas de script ou que reescreve o prompt executa seus scripts como o Mika, então pode ler suas conversas, memória e chaves de modelo, e alterar os dados e configurações do Mika. Instale apenas plugins em que você confia.</string>
     <string name="plugins_enabled">Ativado</string>
     <string name="plugins_skills">Habilidades</string>
     <string name="plugins_no_skills">Sem habilidades</string>
@@ -31,6 +32,7 @@
         <item quantity="other">%1$d plugins</item>
     </plurals>
     <string name="env_vars_title">Variáveis de ambiente</string>
+    <string name="env_vars_sub">Para scripts de plugins</string>
     <string name="env_vars_add">Adicionar variável</string>
     <string name="env_vars_name">Nome</string>
     <string name="env_vars_value">Valor</string>

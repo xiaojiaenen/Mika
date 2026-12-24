@@ -128,7 +128,7 @@ class TaskSetTest {
             assertTrue("${t.id}: 没有 marker", marker != null && "{run}" in marker)
             assertTrue("${t.id}: 目标里没写 marker", marker!! in t.goal)
             // 造出来的数据要能被评测器自己找回来
-            assertTrue("${t.id}: 没有按 marker 核对", t.checks.any { (it is Check.ScreenHas && marker in it.text) || (it is Check.ProbeEquals && marker in it.expected) })
+            assertTrue("${t.id}: 没有按 marker 核对", t.checks.any { (it is Check.ScreenHas && marker in it.text) || (it is Check.ProbeEquals && marker in it.expected) || (it is Check.WebHas && marker in it.text) })
         }
     }
 

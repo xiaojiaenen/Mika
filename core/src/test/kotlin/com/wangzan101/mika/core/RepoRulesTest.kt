@@ -74,6 +74,47 @@ class RepoRulesTest {
         assertTrue("core 新开的顶层包文件太少 $bad：先放进已有的组（agent、run、tool、cap、screen、safety、learn、model、device……）", bad.isEmpty())
     }
 
+    // ── 模型输出 ──
+
+    /**
+     * 模型起的名字(对话标题、任务名)过 ModelName.accept:超长就不收、退回用户原话,不截一段凑数。
+     * 起因:轻量模型回答了那句话(「抱歉，我无法……」),被截到 16 字存成标题,任务卡上一直挂着半句回答。
+     * 这里拦的是:存标题(setTitle / rename)、读模型给的 title / name 参数的同一行里用 .take( 截短。
+     */
+    @Test fun modelNamesAreNotCutToFit() {
+        val namedHere = Regex("""(setTitle|rename)\(|(arg|scalar|str|string)\("(title|name)"\)""")
+        val bad = (kt(app) + kt(core)).flatMap { f ->
+            codeLines(f).filter { (_, l) -> namedHere.containsMatchIn(l) && ".take(" in l }.map { (i, _) -> "${rel(f)}:${i + 1}" }
+        }.toList()
+        assertTrue("模型起的名字被截短 $bad:改用 ModelName.accept(超长不收),不收时退回用户原话或不记;见 docs/dev/architecture.md「模型给的名字」", bad.isEmpty())
+    }
+
+    // ── 界面 ──
+
+    /**
+     * 弹窗、底部面板、输入框、按钮用 ui/components/ 里的统一组件(MikaDialog、MikaSheet / ActionSheet、MikaTextField、MikaButton),
+     * 不在页面里直接用 Material 的原件:原件带着 Material 默认的圆角、底色、描边,页面之间就对不上了。
+     * 统一组件自己用原件实现,所以 ui/components/ 不查。
+     */
+    @Test fun pagesUseMikaComponents() {
+        val baseline = setOf(
+            // 拨号盘的圆形按键,MikaButton 没有这种形状
+            "calls/ui/CallDialPad.kt",
+        )
+        val raw = Regex("""(?<![\w.])(AlertDialog|ModalBottomSheet|OutlinedTextField|TextField|OutlinedButton|Button|FilledTonalButton|ElevatedButton)\(""")
+        val bad = kt(app).filter { f ->
+            val r = f.relativeTo(app).invariantSeparatorsPath
+            !r.startsWith("ui/components/") && r !in baseline && "import androidx.compose.material3." in f.readText()
+        }.flatMap { f ->
+            codeLines(f).filter { raw.containsMatchIn(it.value) }.map { "${it.index + 1}".let { n -> "${f.relativeTo(app).invariantSeparatorsPath}:$n" } }
+        }.toList()
+        assertTrue(
+            "页面直接用了 Material 原件,改用 ui/components/ 的统一组件:AlertDialog → MikaDialog,ModalBottomSheet → MikaSheet(选项列表用 ActionSheet)," +
+                "OutlinedTextField / TextField → MikaTextField,Button / OutlinedButton → MikaButton:\n" + bad.joinToString("\n"),
+            bad.isEmpty(),
+        )
+    }
+
     // ── 清单组件 ──
 
     /** 系统里存着清单组件的全名（无障碍服务、磁贴、通知监听……），改名或挪包会让用户已开的授权失效。 */
@@ -111,6 +152,25 @@ class RepoRulesTest {
             codeLines(f).filter { brand.containsMatchIn(it.value) }.map { "${rel(f)}:${it.index + 1}: ${it.value.trim()}" }
         }.toList()
         assertTrue("品牌名单只写在 core/device/DeviceProfile.kt（VendorFamily / SystemSkin），各处按 DeviceProfile 查，并留通用做法：\n" +
+            bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    /**
+     * 认厂商只经设备档案入口：App 进程里用 `DeviceProfiles.family` / `DeviceProfiles.current`，不再各自读 Build 字段、各传一部分
+     * （少传 PRODUCT 时官方模拟器会被认错）。shell 进程没有 App 上下文，`ShellCallAudio` 直接读三个字段交给 core；
+     * 诊断信息（设备信息、诊断包、自检、手机数据）只把厂商写进报告，不做判断。
+     */
+    @Test fun vendorBuildFieldsOnlyReadThroughDeviceProfiles() {
+        val read = Regex("""\bBuild\.(MANUFACTURER|BRAND)\b""")
+        val allowed = setOf(
+            "device/DeviceProfiles.kt", "cap/phone/shell/ShellCallAudio.kt",
+            "ui/MainActivity.kt", "about/DiagnosticsCollector.kt", "selfcheck/AndroidSelfCheck.kt", "cap/phonedata/DeviceData.kt",
+        ).map { File(app, it).canonicalFile }.toSet()
+        val bad = (kt(app) + kt(core)).filter { it.canonicalFile !in allowed }.flatMap { f ->
+            codeLines(f).filter { read.containsMatchIn(it.value) }.map { "${rel(f)}:${it.index + 1}: ${it.value.trim()}" }
+        }.toList()
+        assertTrue("Build.MANUFACTURER / Build.BRAND 只在设备档案入口（app/.../device/DeviceProfiles.kt）、shell 进程（ShellCallAudio）和诊断信息里读；" +
+            "按厂商分别处理改用 DeviceProfiles.family（只认厂商族）或 DeviceProfiles.current（带系统皮肤），测试时把 VendorFamily / DeviceProfile 当参数传进去：\n" +
             bad.joinToString("\n"), bad.isEmpty())
     }
 

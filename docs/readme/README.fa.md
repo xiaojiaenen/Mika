@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 6d96cde7318e -->
+<!-- translated-from: README.md @ 4826ee1853c8 -->
 
 <div dir="rtl">
 
@@ -12,15 +12,16 @@
 
 با برنامه‌ها کار می‌کند، در وب می‌گردد، کد اجرا می‌کند، تصویر و ویدیو می‌سازد، به تماس‌ها پاسخ می‌دهد و تماس می‌گیرد، و داده‌های گوشی‌تان را می‌خواند و می‌نویسد. روی یک صفحهٔ پس‌زمینهٔ پنهان کار می‌کند، پس شما مثل همیشه از گوشی‌تان استفاده می‌کنید.
 
-<a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/badge/Download%20APK-Android%2010%2B-2ea043?style=for-the-badge&logo=android&logoColor=white" alt="دانلود APK" /></a> <a href="#شروع-در-سه-گام"><img src="https://img.shields.io/badge/Get%20started-↓-555?style=for-the-badge" alt="شروع" /></a> <a href="../README.en.md"><img src="https://img.shields.io/badge/Docs-Guide-555?style=for-the-badge" alt="مستندات" /></a>
+<a href="https://github.com/wangzan101/Mika/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/download.fa.dark.svg" /><img src="../media/readme/download.fa.light.svg" height="102" alt="دانلود APK" /></picture></a>&nbsp;<a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/star.fa.dark.svg" /><img src="../media/readme/star.fa.light.svg" height="102" alt="Star" /></picture></a>
+
+<sub>Android 10+ · متن‌باز و رایگان · بدون سرور · بدون روت</sub><br/>
+<sub><a href="#شروع-در-سه-گام">شروع ↓</a> · <a href="../README.en.md">مستندات</a></sub>
 
 <a href="https://github.com/wangzan101/Mika"><img src="https://img.shields.io/github/stars/wangzan101/Mika?style=flat&logo=github&label=Star&color=FFD700" alt="ستاره‌ها" /></a> <a href="https://github.com/wangzan101/Mika/releases"><img src="https://img.shields.io/github/downloads/wangzan101/Mika/total?label=downloads&color=2ea043" alt="دانلودها" /></a> <a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/github/v/release/wangzan101/Mika?include_prereleases&label=version" alt="نسخه" /></a> <a href="https://trendshift.io/repositories/326940#achievements"><img src="https://img.shields.io/badge/Trendshift-%231%20Kotlin%20daily%20%26%20weekly-555" alt="Trendshift: رتبهٔ نخست مخزن‌های Kotlin در روز و هفته" /></a>
 
-<sub>متن‌باز و رایگان · بدون سرور · بدون روت</sub>
-
 <img src="../media/readme/hero.webp" width="100%" alt="انیمیشن معرفی Mika: با لوگوی Mika و جملهٔ «دستیار هوش مصنوعی‌ای که در گوشی شما زندگی می‌کند» شروع می‌شود؛ سپس می‌گویید «سه مغازهٔ چای‌شیر همین نزدیکی را مقایسه کن و یک جدول بساز» و همچنان در گوشی‌تان می‌گردید، در حالی که Mika یک برنامهٔ سفارش غذا را روی صفحهٔ پس‌زمینه‌اش باز می‌کند، مغازه‌ها را یکی‌یکی مقایسه می‌کند و یک جدول تحویل می‌دهد؛ سپس سه ضبط واقعی از صفحه: مقایسهٔ دو گوشی در وب به شکل جدول، ذخیرهٔ سه کافه‌ای که در Xiaohongshu دیده شده در Dianping، و رسم نمودار یک صورت‌حساب؛ و در پایان هشت نوع کاری که از پسش برمی‌آید" />
 
-[English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · فارسی
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · فارسی · [ئۇيغۇرچە](README.ug.md) · [Uyghurche](README.ug-Latn.md)
 
 <sub>این نسخه از README انگلیسی ترجمه شده است؛ اگر جایی نامأنوس به نظر می‌رسد یا با متن اصلی نمی‌خواند، از PR شما استقبال می‌کنیم.</sub>
 
@@ -78,9 +79,9 @@
 - **برنامه‌ها**: «خلاصه کن امروز در گروه دربارهٔ چه حرف زدند»؛ Mika را «دستیار دیجیتال پیش‌فرض» کنید و دکمهٔ پاور را نگه دارید تا آن را همراه با صفحهٔ فعلی صدا بزنید <sub>(با هر برنامه‌ای کار می‌کند، بدون روت و بدون یکپارچه‌سازی جداگانه برای هر برنامه؛ ورود به حساب، کدهای تأیید و پرداخت به خود شما سپرده می‌شود)</sub>
 - **وب**: «ببین مردم دربارهٔ این ایربادها چه می‌گویند و مزایا و معایبش را خلاصه کن»، «PDF این مقاله را دانلود کن و به فارسی ترجمه کن» <sub>(یک مرورگر داخلی در حد مرورگرهای دسکتاپ که وارد می‌ماند و دانلود و آپلود می‌کند)</sub>
 - **فایل‌ها**: «این فایل صوتی را پیاده کن و از آن صورت‌جلسه بساز»، «جدول‌های این اسکرین‌شات‌ها را در یک فایل Excel یکی کن» <sub>(هر گفتگو یک سندباکس لینوکس دارد که Python، Node و shell اجرا می‌کند)</sub>
-- **ساختن**: یک عکس بفرستید و بگویید «پس‌زمینه را ساحل کن»؛ «از این عکس یک ویدیوی 5 ثانیه‌ای بساز» <sub>(تصویر با OpenAI یا Gemini، ویدیو با Volcengine Ark Seedance، همه با کلید خودتان)</sub>
-- **تماس‌ها**: «به تعمیرکار زنگ بزن و بپرس فردا چه ساعتی می‌تواند برای تعمیر کولر بیاید»؛ بعد از تماس، پیش‌نویس یک پیام پیگیری <sub>(حالت استاندارد: تشخیص گفتار ← مدل گفتگوی شما ← تبدیل متن به گفتار، با هر مدلی؛ یا حالت بی‌درنگ با OpenAI Realtime یا Volcengine Ark Doubao)</sub>
-- **داده‌های گوشی**: «جلسهٔ فردا را به ساعت 4 منتقل کن و به همهٔ دعوت‌شده‌ها پیامک بزن»، «کد تأیید چند لحظه پیش چه بود؟»، «حالت مزاحم نشوید را روشن کن و فردا ساعت 7 خاموشش کن» <sub>(پیش از حذف یا فرستادن پیامک از شما می‌پرسد)</sub>
+- **ساختن**: یک عکس بفرستید و بگویید «پس‌زمینه را ساحل کن»؛ «از این عکس یک ویدیوی 5 ثانیه‌ای بساز» <sub>(تصویر با OpenAI یا Gemini، ویدیو با Volcengine Ark Seedance یا OpenAI، همه با کلید خودتان)</sub>
+- **تماس‌ها**: «به تعمیرکار زنگ بزن و بپرس فردا چه ساعتی می‌تواند برای تعمیر کولر بیاید»؛ بعد از تماس، پیش‌نویس یک پیام پیگیری <sub>(حالت استاندارد: تشخیص گفتار ← مدل گفتگوی شما ← تبدیل متن به گفتار، با هر مدلی؛ یا حالت بی‌درنگ با OpenAI Realtime، Volcengine Ark Doubao یا Google Gemini Live)</sub>
+- **داده‌های گوشی**: «جلسهٔ فردا را به ساعت 4 منتقل کن و به همهٔ دعوت‌شده‌ها پیامک بزن»، «کد تأیید چند لحظه پیش چه بود؟»، «حالت مزاحم نشوید را روشن کن و فردا ساعت 7 خاموشش کن»
 - **خودکارسازی**: «حضور روزانه‌ام را در این برنامه‌های خرید ثبت کن و از این به بعد هر روز ساعت 8 تکرارش کن»، «هر وقت قیمت این بیش از 50 دلار پایین آمد خبرم کن»
 - **مینی‌اپ‌ها**: «برایم یک ثبت‌کنندهٔ آب نوشیدن بساز»، «این هفته چقدر آب خوردم؟» <sub>(ابزارهای کوچکی که میکا در گفتگو می‌سازد، هر کدام با داده و صفحهٔ خودش؛ کارهای زمان‌بندی‌شده و یادآورها هم می‌توانند در آن‌ها ثبت کنند)</sub>
 
@@ -90,6 +91,20 @@
 <tr>
 <td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="در WeChat برای Mika بفرستید «ببین wangzan101/Mika در GitHub چند ستاره دارد و یک اسکرین‌شات برایم بفرست»؛ Mika در پس‌زمینه بررسی می‌کند و متن و اسکرین‌شات را به WeChat برمی‌گرداند" /><br/><b>بیرون هستید؟ یک خط در WeChat بفرستید</b><br/><sub>نتیجه به WeChat برمی‌گردد؛ Feishu هم کار می‌کند</sub></td>
 <td align="center" width="74%"><img src="../media/readme/remote-computer.webp" width="700" alt="در سمت چپ، Claude روی کامپیوتر با یک جمله کاری را واگذار می‌کند؛ در سمت راست، Mika روی گوشی نمودار فروش SUVها را روی صفحهٔ پس‌زمینه‌اش باز می‌کند و نتیجه به کامپیوتر برمی‌گردد" /><br/><b>ایجنت‌های هوش مصنوعی روی کامپیوترتان می‌توانند کار به آن بسپارند</b><br/><sub>یک جمله در Claude Code یا Codex و کار روی گوشی انجام می‌شود (<a href="../computer.en.md">استفاده از Mika از روی کامپیوتر</a>)</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<th colspan="2" align="center">🤖 Any AI product can call Mika</th>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-doubao.webp" width="360" alt="In Doubao, say &quot;use Mika MCP, open Settings and look up this phone's model&quot;; Mika opens Settings in the background and replies with the model, system, chip, memory and storage" /><br/><b>Doubao</b><br/><sub>"Open Settings and tell me this phone's model"</sub></td>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-workbuddy.webp" width="360" alt="In WorkBuddy, say &quot;use Mika MCP to open Xiaohongshu and see what's there&quot;; Mika opens the app and lists the posts on the feed" /><br/><b>WorkBuddy</b><br/><sub>"Open Xiaohongshu and see what's there"</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-today.webp" width="180" alt="In Today, say &quot;open the first three jobs and just say hi&quot;; Mika opens each job on the app, greets the recruiter and moves on, then reports all three as delivered" /><br/><b>Today</b><br/><sub>"Open the first three jobs and say hi"</sub></td>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-manus.webp" width="180" alt="In Manus, ask to send a message to a test group; Mika opens WeChat, finds the group, sends the message and confirms it appeared" /><br/><b>Manus</b><br/><sub>"Send a message to the test group on WeChat"</sub></td>
 </tr>
 </table>
 
@@ -127,7 +142,7 @@
 - **افزونه‌ها**: سرورهای MCP (Notion، GitHub و موارد دیگر، با راه‌اندازی راهنمایی‌شده) و پلاگین‌ها؛ یک ربات Feishu ([Feishu](../feishu.en.md)).
 - **دیدن همهٔ مراحل**: ببینید در هر مرحله روی چه چیزی زده و چه تایپ کرده است؛ مصرف توکن به تفکیک روز و ارائه‌دهنده.
 
-Mika به‌طور پیش‌فرض در **حالت پرسش** کار می‌کند: فقط پیش از خرج کردن پول (ثبت سفارش، پرداخت) از شما می‌پرسد و بقیهٔ کارها را خودش انجام می‌دهد. می‌توانید به‌جای آن به **حالت خودکار** بروید ([حالت پرسش و حالت خودکار](../modes.en.md)). برای جزئیات هر قابلیت، [قابلیت‌ها به تفصیل](../features.en.md) را ببینید.
+Mika به‌طور پیش‌فرض در **حالت خودکار** است و همه‌چیز را خودش انجام می‌دهد؛ اگر آن را در تنظیمات › کنترل گوشی خاموش کنید، پیش از پرداخت، تماس یا حذف و بازنشانی برنامه‌ها از شما می‌پرسد ([Mika پیش از چه کارهایی می‌پرسد](../modes.en.md)). برای جزئیات هر قابلیت، [قابلیت‌ها به تفصیل](../features.en.md) را ببینید.
 
 <details>
 <summary>برنامه‌ها و وب‌سایت‌هایی که دانش استفاده از آن‌ها از پیش در Mika هست (هر چیزی که در فهرست نیست هم کار می‌کند)</summary>
@@ -141,13 +156,13 @@ Mika به‌طور پیش‌فرض در **حالت پرسش** کار می‌کن
 
 فهرست کامل ارائه‌دهندگان از پیش تنظیم‌شده و انواع APIهایی که گزینهٔ «سفارشی» به آن‌ها وصل می‌شود، در بخش [And more](../../README.md#and-more) از README انگلیسی آمده است و خودکار از روی کد به‌روز می‌شود.
 
-همچنین می‌توانید بدون کلید، با حساب ChatGPT (Plus / Pro)، xAI / Grok یا OpenRouter وارد شوید. مراحل افزودن مدل و نکته‌های هر روش ورود در [مدل‌ها و ورود](../models.en.md) آمده است.
+همچنین می‌توانید بدون کلید، با حساب ChatGPT (Go / Plus / Pro / Business)، xAI / Grok یا OpenRouter وارد شوید. مراحل افزودن مدل و نکته‌های هر روش ورود در [مدل‌ها و ورود](../models.en.md) آمده است.
 
 </details>
 
 ## روی کدام گوشی‌ها
 
-گفتگو، وب و فایل‌ها از Android 10 کار می‌کنند؛ کار با برنامه‌ها به Android 12 نیاز دارد و **Android 14 به بالا توصیه می‌شود**. مطمئن نیستید گوشی‌تان از پسش برمی‌آید؟ تنظیمات › پیشرفته › بازیابی و تعمیر › **بررسی سازگاری** را اجرا کنید: حدود یک دقیقه طول می‌کشد و می‌توانید با یک ضربه [نتیجه را برای ما بفرستید](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml).
+گفتگو، وب و فایل‌ها از Android 10 کار می‌کنند؛ کار با برنامه‌ها به Android 12 نیاز دارد و **Android 14 به بالا توصیه می‌شود**. مطمئن نیستید گوشی‌تان از پسش برمی‌آید؟ تنظیمات › کنترل گوشی › **بررسی سازگاری** را اجرا کنید: حدود یک دقیقه طول می‌کشد و می‌توانید با یک ضربه [نتیجه را برای ما بفرستید](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml).
 
 <details>
 <summary>الزامات با جزئیات</summary>
@@ -163,9 +178,9 @@ Mika به‌طور پیش‌فرض در **حالت پرسش** کار می‌کن
 
 ## حریم خصوصی و امنیت
 
-- **Mika هیچ سروری ندارد**: آنچه می‌گویید و آنچه روی صفحه‌تان است فقط به ارائه‌دهندهٔ مدلی که تنظیم کرده‌اید می‌رود؛ کلیدهای API و حافظه به‌صورت رمزنگاری‌شده روی گوشی ذخیره می‌شوند، گفتگوها و سوابق اجرا روی دستگاه می‌مانند، و بررسی به‌روزرسانی فقط با GitHub ارتباط می‌گیرد (و با آینه‌های به‌روزرسانی فهرست‌شده در «درباره»؛ به‌طور پیش‌فرض روشن‌اند و می‌توانید آن‌ها را ویرایش یا خاموش کنید).
-- حافظه فقط ترجیحات و روش‌های انجام کار را که صریحاً به آن گفته‌اید نگه می‌دارد و می‌توانید آن‌ها را ببینید، ویرایش یا حذف کنید؛ رمزهای عبور، کدهای تأیید و شماره‌کارت‌ها هرگز نگه داشته نمی‌شوند.
-- کار خودکار با برنامه‌ها و وب‌سایت‌های شخص ثالث ممکن است شرایط استفادهٔ آن‌ها را نقض کند، پس خودتان قضاوت کنید. برای کارهای مهم از حالت پرسش استفاده کنید و نتیجه را بررسی کنید ([سلب مسئولیت](../disclaimer.en.md)). برنامه‌هایی مثل WeChat سامانهٔ کنترل ریسک خودشان را دارند و ممکن است هنگام کار خودکار هشدار امنیتی نشان دهند یا ورود را محدود کنند: سرعت را کم نگه دارید و با حساب‌های مهم محتاط باشید.
+- **Mika هیچ سروری ندارد**: آنچه می‌گویید و آنچه روی صفحه‌تان است فقط به ارائه‌دهندهٔ مدلی که تنظیم کرده‌اید می‌رود؛ کلیدهای API به‌صورت رمزنگاری‌شده روی گوشی ذخیره می‌شوند؛ حافظه، گفتگوها و سوابق اجرا روی دستگاه می‌مانند (پشتیبان‌گیری و انتقال اندروید آن‌ها را بدون کلیدها به گوشی جدید می‌برد)، و بررسی به‌روزرسانی فقط با GitHub ارتباط می‌گیرد (و با آینه‌های به‌روزرسانی فهرست‌شده در «درباره»؛ به‌طور پیش‌فرض روشن‌اند و می‌توانید آن‌ها را ویرایش یا خاموش کنید).
+- حافظه فقط ترجیحات و روش‌های انجام کار را که صریحاً به آن گفته‌اید نگه می‌دارد و می‌توانید آن‌ها را ببینید، ویرایش یا حذف کنید؛ رمزهای عبور، کدها و شماره‌کارت‌ها فقط وقتی نگه داشته می‌شوند که از آن بخواهید به خاطر بسپارد.
+- کار خودکار با برنامه‌ها و وب‌سایت‌های شخص ثالث ممکن است شرایط استفادهٔ آن‌ها را نقض کند، پس خودتان قضاوت کنید. برای کارهای مهم نتیجه را بررسی کنید ([سلب مسئولیت](../disclaimer.en.md)). برنامه‌هایی مثل WeChat سامانهٔ کنترل ریسک خودشان را دارند و ممکن است هنگام کار خودکار هشدار امنیتی نشان دهند یا ورود را محدود کنند: سرعت را کم نگه دارید و با حساب‌های مهم محتاط باشید.
 
 <details>
 <summary><b>پرسش‌های رایج</b></summary>
@@ -213,7 +228,7 @@ flowchart LR
 - **گزارش مشکل**: [یک issue باز کنید](https://github.com/wangzan101/Mika/issues/new/choose)؛ گزینهٔ دربارهٔ میکا › ارسال بازخورد در برنامه می‌تواند اطلاعات عیب‌یابی پیوست کند
 - **مشارکت**: ساده‌ترین شروع، افزودن دانش استفاده برای یک برنامه یا وب‌سایت است (متن ساده، بدون نیاز به کد)؛ از مشارکت در کد هم استقبال می‌کنیم، [راهنمای مشارکت](../../.github/CONTRIBUTING.md) را ببینید
 
-<p align="center">⭐ اگر Mika در وقتتان صرفه‌جویی می‌کند، به آن ستاره بدهید — این کمک می‌کند افراد بیشتری پیدایش کنند.</p>
+<p align="center"><a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/star-card.fa.dark.svg" /><img src="../media/readme/star-card.fa.light.svg" width="640" alt="اگر Mika در وقتتان صرفه‌جویی می‌کند، به آن ستاره بدهید — این کمک می‌کند افراد بیشتری پیدایش کنند." /></picture></a></p>
 
 ## تاریخچهٔ ستاره‌ها
 

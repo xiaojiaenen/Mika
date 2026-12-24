@@ -2,7 +2,6 @@
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Controle a Mika por DM privada do Slack via Socket Mode</string>
-    <string name="slack_intro">Converse com a Mika em uma DM privada no Slack usando seu próprio app. Nenhum servidor público é necessário.</string>
     <string name="slack_entry_unbound">Desconectado</string>
     <string name="slack_entry_paused">Pausado</string>
     <string name="slack_entry_connected">Conectado</string>
@@ -43,9 +42,6 @@
     <string name="slack_workspace_label">Workspace</string>
     <string name="slack_owner_label">Dono pareado</string>
     <string name="slack_receive_title">Receber mensagens do Slack</string>
-    <string name="slack_receive_subtitle">Mantenha o Slack conectado em segundo plano para receber suas DMs</string>
-    <string name="slack_unlock_title">Desbloqueio remoto de tela</string>
-    <string name="slack_unlock_subtitle">Desativado por padrão. Se o celular estiver bloqueado quando você mandar DM no Slack, permite desbloquear a tela com seu PIN ou senha salvos.</string>
     <string name="slack_actions_section">Ações</string>
     <string name="slack_send_test">Enviar mensagem de teste</string>
     <string name="slack_sending_test">Enviando teste…</string>
@@ -67,9 +63,8 @@
     <string name="slack_notif_turn_off">Desativar</string>
     <string name="slack_open_short">Abrir</string>
     <string name="slack_step1_item1_title">1. Copie a configuração</string>
-    <string name="slack_step1_item1_sub">Copia a configuração pronta do app para você não precisar marcar permissões manualmente.</string>
     <string name="slack_step1_item2_title">2. Crie e instale o app do Slack</string>
-    <string name="slack_step1_item2_sub">Toque em Abrir → Create New App → From a manifest, escolha seu workspace, cole a configuração e clique em Install to Workspace.</string>
+    <string name="slack_step1_item2_sub">Toque em Abrir → Create New App → From a manifest, cole a configuração e clique em Install to Workspace.</string>
     <string name="slack_step1_item3_title">3. Cole seus dois tokens</string>
     <string name="slack_step1_item3_sub">Em Basic Information → App-Level Tokens, crie um token xapp- com connections:write. Em OAuth &amp; Permissions, copie o Bot Token xoxb-.</string>
     <string name="slack_tokens_label">Tokens do App e Bot</string>
@@ -84,7 +79,8 @@
     <string name="slack_supported">Compatível</string>
     <string name="slack_footer">DMs privadas: aqui só sua conta pareada do Slack pode falar com a Mika. Canais do workspace e outras pessoas são ignorados, a menos que você ligue Servidores e grupos. Seus tokens ficam salvos com segurança no celular.</string>
     <string name="slack_group_step1_title">1. Deixe o app receber menções</string>
-    <string name="slack_group_step1_sub">Apps criados com a configuração da Mika já recebem. Se o app for antigo: em Slack App Settings, adicione app_mentions:read em OAuth &amp; Permissions e app_mention em Event Subscriptions, depois toque em Reinstall to Workspace.</string>
+    <string name="slack_group_step1_sub">Apps criados com a configuração do Mika não precisam de mudanças; para um app antigo, veja Detalhes.</string>
+    <string name="slack_group_old_app">Para um app antigo receber @menções: adicione app_mentions:read em OAuth &amp; Permissions e app_mention em Event Subscriptions, depois toque em Reinstall to Workspace.</string>
     <string name="slack_group_step2_title">2. Convide o app para o canal</string>
     <string name="slack_group_step2_sub">No canal, envie /invite @Mika (com o nome do seu app).</string>
     <string name="slack_group_step3_title">3. Mencione o app</string>

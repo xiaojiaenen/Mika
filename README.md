@@ -8,15 +8,16 @@
 
 It operates apps, browses the web, runs code, makes images and videos, answers and places calls, and reads and writes your phone's data. It works on a hidden background screen, so you keep using your phone as usual.
 
-<a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/badge/Download%20APK-Android%2010%2B-2ea043?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a> <a href="#get-started-in-three-steps"><img src="https://img.shields.io/badge/Get%20started-↓-555?style=for-the-badge" alt="Get started" /></a> <a href="docs/README.en.md"><img src="https://img.shields.io/badge/Docs-Guide-555?style=for-the-badge" alt="Docs" /></a>
+<a href="https://github.com/wangzan101/Mika/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/download.en.dark.svg" /><img src="docs/media/readme/download.en.light.svg" height="102" alt="Download APK" /></picture></a>&nbsp;<a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/star.en.dark.svg" /><img src="docs/media/readme/star.en.light.svg" height="102" alt="Star" /></picture></a>
+
+<sub>Android 10+ · Open source and free · No server · No root</sub><br/>
+<sub><a href="#get-started-in-three-steps">Get started ↓</a> · <a href="docs/README.en.md">Docs</a></sub>
 
 <a href="https://github.com/wangzan101/Mika"><img src="https://img.shields.io/github/stars/wangzan101/Mika?style=flat&logo=github&label=Star&color=FFD700" alt="Star" /></a> <a href="https://github.com/wangzan101/Mika/releases"><img src="https://img.shields.io/github/downloads/wangzan101/Mika/total?label=downloads&color=2ea043" alt="downloads" /></a> <a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/github/v/release/wangzan101/Mika?include_prereleases&label=version" alt="version" /></a> <a href="https://trendshift.io/repositories/326940#achievements"><img src="https://img.shields.io/badge/Trendshift-%231%20Kotlin%20daily%20%26%20weekly-555" alt="Trendshift" /></a>
 
-<sub>Open source and free · No server · No root</sub>
-
 <img src="docs/media/readme/hero.webp" width="100%" alt="Mika intro animation: it opens with the Mika logo and the line &quot;The AI assistant that lives in your phone&quot;; then say &quot;compare three milk tea shops nearby and make a table&quot;, keep scrolling your phone while Mika opens a delivery app on its background screen, compares the shops one by one and hands back a table; then three real screen recordings: comparing two phones on the web as a table, saving three cafés seen on Xiaohongshu to Dianping, and charting a bill; finally the eight kinds of things it can do" />
 
-English · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/readme/README.zh-Hant.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [Español](docs/readme/README.es.md) · [Türkçe](docs/readme/README.tr.md) · [Tiếng Việt](docs/readme/README.vi.md) · [Português](docs/readme/README.pt.md) · [Русский](docs/readme/README.ru.md) · [Bahasa Indonesia](docs/readme/README.id.md) · [العربية](docs/readme/README.ar.md) · [فارسی](docs/readme/README.fa.md)
+English · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/readme/README.zh-Hant.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [Español](docs/readme/README.es.md) · [Türkçe](docs/readme/README.tr.md) · [Tiếng Việt](docs/readme/README.vi.md) · [Português](docs/readme/README.pt.md) · [Русский](docs/readme/README.ru.md) · [Bahasa Indonesia](docs/readme/README.id.md) · [العربية](docs/readme/README.ar.md) · [فارسی](docs/readme/README.fa.md) · [ئۇيغۇرچە](docs/readme/README.ug.md) · [Uyghurche](docs/readme/README.ug-Latn.md)
 
 </div>
 
@@ -72,9 +73,9 @@ You can also say:
 - **Apps**: "Sum up what the group chatted about today"; set Mika as the default digital assistant and long-press the power button to call it with the current screen <sub>(works with any app, no root, no per-app integration; logins, verification codes and payments are handed to you)</sub>
 - **Web**: "See what people say about these earbuds and sum up the pros and cons", "Download this paper's PDF and translate it into Chinese" <sub>(a built-in desktop-class browser that stays signed in, downloads and uploads)</sub>
 - **Files**: "Transcribe this recording and turn it into meeting notes", "Combine the tables in these screenshots into one Excel sheet" <sub>(each conversation has a Linux sandbox that runs Python, Node and shell)</sub>
-- **Create**: send a photo, "change the background to a beach"; "make a 5-second video from this photo" <sub>(images with OpenAI or Gemini, videos with Volcengine Ark Seedance, all on your own key)</sub>
-- **Calls**: "Call the repairman and ask what time he can come fix the AC tomorrow"; after a call, draft a follow-up message <sub>(Standard mode: speech recognition → your chat model → speech synthesis, any models; or Realtime with OpenAI Realtime or Volcengine Ark Doubao)</sub>
-- **Phone data**: "Move tomorrow's meeting to 4 and text everyone invited", "What was that verification code just now?", "Turn on Do Not Disturb and turn it off at 7 tomorrow" <sub>(asks you before deleting or texting)</sub>
+- **Create**: send a photo, "change the background to a beach"; "make a 5-second video from this photo" <sub>(images with OpenAI or Gemini, videos with Volcengine Ark Seedance or OpenAI, all on your own key)</sub>
+- **Calls**: "Call the repairman and ask what time he can come fix the AC tomorrow"; after a call, draft a follow-up message <sub>(Standard mode: speech recognition → your chat model → speech synthesis, any models; or Realtime with OpenAI Realtime, Volcengine Ark Doubao, or Google Gemini Live)</sub>
+- **Phone data**: "Move tomorrow's meeting to 4 and text everyone invited", "What was that verification code just now?", "Turn on Do Not Disturb and turn it off at 7 tomorrow"
 - **Automation**: "Do my daily check-ins in these shopping apps, and every day at 8 from now on", "Tell me when this drops by more than $50"
 - **Mini apps**: "Make me a water-intake tracker", "How much water did I drink this week?" <sub>(little tools Mika builds in chat, each with its own data and screen; scheduled tasks and reminders can write into them)</sub>
 
@@ -87,11 +88,26 @@ You can also say:
 </tr>
 </table>
 
+<table>
+<tr>
+<th colspan="2" align="center">🤖 Any AI product can call Mika</th>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="docs/media/readme/remote-doubao.webp" width="360" alt="In Doubao, say &quot;use Mika MCP, open Settings and look up this phone's model&quot;; Mika opens Settings in the background and replies with the model, system, chip, memory and storage" /><br/><b>Doubao</b><br/><sub>"Open Settings and tell me this phone's model"</sub></td>
+<td align="center" valign="top" width="50%"><img src="docs/media/readme/remote-workbuddy.webp" width="360" alt="In WorkBuddy, say &quot;use Mika MCP to open Xiaohongshu and see what's there&quot;; Mika opens the app and lists the posts on the feed" /><br/><b>WorkBuddy</b><br/><sub>"Open Xiaohongshu and see what's there"</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="docs/media/readme/remote-today.webp" width="180" alt="In Today, say &quot;open the first three jobs and just say hi&quot;; Mika opens each job on the app, greets the recruiter and moves on, then reports all three as delivered" /><br/><b>Today</b><br/><sub>"Open the first three jobs and say hi"</sub></td>
+<td align="center" valign="top" width="50%"><img src="docs/media/readme/remote-manus.webp" width="180" alt="In Manus, ask to send a message to a test group; Mika opens WeChat, finds the group, sends the message and confirms it appeared" /><br/><b>Manus</b><br/><sub>"Send a message to the test group on WeChat"</sub></td>
+</tr>
+</table>
+
 | From | How |
 |---|---|
 | **Floating capsule** | In any app, tap the capsule and pick **Ask about this screen** to send it what you're looking at: "how should I reply?", "save these places"; you can also type or speak |
 | **Long-press power** | Once Mika is the default digital assistant, long-press to call it with the current screen attached |
 | **Phone calls** | Answers and places calls for you, then writes up a summary and follow-up messages |
+| **Other AI products** (Doubao, Manus, Today, WorkBuddy…) | Open **Use from other AIs** and connect it; that AI then talks to Mika just like you ([use Mika from a computer](docs/computer.en.md)) |
 
 ## Get started in three steps
 
@@ -121,7 +137,7 @@ Then try saying: "Set alarms for 9:40 and 10:00 tomorrow morning".
 - **Extensions**: MCP servers (Notion, GitHub and more, with guided setup) and plugins; a Feishu bot ([Feishu](docs/feishu.en.md)).
 - **See every step**: replay what it tapped and typed at each step; token usage by day and by provider.
 
-By default Mika runs in **Ask mode**: it checks with you only before spending money (placing orders, paying) and just does everything else. You can switch to **Autonomous mode** instead ([Ask and Autonomous](docs/modes.en.md)). For the details of each feature, see [features in detail](docs/features.en.md).
+By default Mika runs in **Autonomous mode** and just does everything; turn it off under Settings › Phone control and Mika checks with you first before paying, calling, or uninstalling and resetting apps ([what Mika asks first](docs/modes.en.md)). For the details of each feature, see [features in detail](docs/features.en.md).
 
 <details>
 <summary>Apps and websites with built-in usage knowledge (anything not listed still works)</summary>
@@ -144,16 +160,16 @@ The names are shown as they appear in the knowledge files.
 
 <!-- generated:providers:start -->
 <!-- Generated by ./gradlew updateReadme; do not edit by hand -->
-Presets for DeepSeek, 通义千问, 阿里云百炼 Token Plan, Kimi, 智谱, 智谱 Coding Plan, 硅基流动, 火山方舟, 火山方舟 Coding Plan, 火山方舟 Agent Plan, MiniMax, 阶跃星辰, 腾讯混元, 百度千帆, OpenRouter, OpenDesign Go, OpenCode Go, Anthropic, Gemini, OpenAI, xAI, Mistral, Groq, Cloudflare Workers AI, Ollama, LM Studio and more; for any other provider pick Custom (自定义), which takes any OpenAI-compatible, Anthropic, Gemini or OpenAI Responses endpoint.
+Presets for DeepSeek, 通义千问, 阿里云百炼 Token Plan, Kimi, 智谱, 智谱 Coding Plan, 硅基流动, 火山方舟, 火山方舟 Coding Plan, 火山方舟 Agent Plan, MiniMax, 阶跃星辰, 腾讯混元, 百度千帆, OpenRouter, OpenCode Go, Anthropic, Gemini, OpenAI, xAI, Mistral, Groq, Cloudflare Workers AI, Ollama, LM Studio and more; for any other provider pick Custom (自定义), which takes any OpenAI-compatible, Anthropic, Gemini or OpenAI Responses endpoint.
 <!-- generated:providers:end -->
 
-You can also skip the key and sign in with a ChatGPT (Plus / Pro), xAI / Grok or OpenRouter account. Steps for adding a model, and what to know about each sign-in, are in [models and sign-in](docs/models.en.md).
+You can also skip the key and sign in with a ChatGPT (Go / Plus / Pro / Business), xAI / Grok or OpenRouter account. Steps for adding a model, and what to know about each sign-in, are in [models and sign-in](docs/models.en.md).
 
 </details>
 
 ## Which phones
 
-Chat, web and files work from Android 10; operating apps needs Android 12, and **Android 14+ is recommended**. Not sure your phone is up to it? Run Settings › Advanced › Recovery & repair › **Compatibility self-check**: it takes about a minute, and you can [send us the results](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml) in one tap.
+Chat, web and files work from Android 10; operating apps needs Android 12, and **Android 14+ is recommended**. Not sure your phone is up to it? Run Settings › Phone control › **Compatibility self-check**: it takes about a minute, and you can [send us the results](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml) in one tap.
 
 <details>
 <summary>Detailed requirements</summary>
@@ -169,9 +185,9 @@ Chat, web and files work from Android 10; operating apps needs Android 12, and *
 
 ## Privacy & safety
 
-- **There is no Mika server**: what you say and what's on your screen go only to the model provider you set up; API keys and memories are stored encrypted on the phone, conversations and run records stay on the device, and update checks only contact GitHub and the update mirrors listed under About (on by default; you can edit them or turn them off).
-- Memory keeps only preferences and ways of doing things you've clearly told it, and you can view, edit or delete them; passwords, verification codes and card numbers are never kept.
-- Operating third-party apps and websites automatically may break their terms of service, so use your own judgment. For anything important, use Ask mode and check the results ([disclaimer](docs/disclaimer.en.md)). Apps like WeChat run their own risk controls and may show a security warning or restrict login when operated automatically: keep the pace moderate and be careful with important accounts.
+- **There is no Mika server**: what you say and what's on your screen go only to the model provider you set up; API keys are stored encrypted on the phone; memories, conversations and run records stay on the device (Android backup and phone transfer carry them to a new phone, without the keys), and update checks only contact GitHub and the update mirrors listed under About (on by default; you can edit them or turn them off).
+- Memory keeps only preferences and ways of doing things you've clearly told it, and you can view, edit or delete them; passwords, codes and card numbers are kept only when you ask it to remember them.
+- Operating third-party apps and websites automatically may break their terms of service, so use your own judgment. For anything important, check the results ([disclaimer](docs/disclaimer.en.md)). Apps like WeChat run their own risk controls and may show a security warning or restrict login when operated automatically: keep the pace moderate and be careful with important accounts.
 
 <details>
 <summary><b>FAQ</b></summary>
@@ -219,7 +235,7 @@ flowchart LR
 - **Report a problem**: [open an issue](https://github.com/wangzan101/Mika/issues/new/choose); About › Send feedback in the app can attach diagnostics
 - **Contribute**: the easiest start is adding usage knowledge for an app or website (plain text, no code needed); code contributions are welcome too, see the [contributing guide](.github/CONTRIBUTING.md)
 
-<p align="center">⭐ If Mika saves you time, give it a star — it helps more people find it.</p>
+<p align="center"><a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/star-card.en.dark.svg" /><img src="docs/media/readme/star-card.en.light.svg" width="640" alt="If Mika saves you time, give it a star — it helps more people find it." /></picture></a></p>
 
 ## Star History
 

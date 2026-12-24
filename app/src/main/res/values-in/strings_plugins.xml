@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plugins_title">Plugin</string>
+    <string name="plugins_trust">Pasang hanya plugin yang Anda percayai.</string>
+    <string name="plugins_install_sub">Pilih zip plugin</string>
+    <string name="plugins_installed">Terpasang</string>
     <string name="plugins_install">Pasang plugin</string>
     <string name="plugins_installing">Memasang…</string>
-    <string name="plugins_empty">Belum ada plugin</string>
-    <string name="plugins_empty_sub">Pasang zip plugin untuk menambahkan keterampilan yang bisa dibaca Mika. Plugin yang hanya berisi keterampilan hanyalah teks dan tidak bisa membaca data Anda. Plugin dengan alat skrip atau penulisan ulang prompt menjalankan skripnya sebagai Mika, jadi bisa membaca percakapan, memori, dan kunci model Anda, serta mengubah data dan pengaturan Mika. Pasang hanya plugin yang Anda percayai.</string>
     <string name="plugins_enabled">Aktif</string>
     <string name="plugins_skills">Keterampilan</string>
     <string name="plugins_no_skills">Tidak ada keterampilan</string>
@@ -27,6 +28,7 @@
         <item quantity="other">%1$d plugin</item>
     </plurals>
     <string name="env_vars_title">Variabel lingkungan</string>
+    <string name="env_vars_sub">Untuk skrip plugin</string>
     <string name="env_vars_add">Tambah variabel</string>
     <string name="env_vars_name">Nama</string>
     <string name="env_vars_value">Nilai</string>

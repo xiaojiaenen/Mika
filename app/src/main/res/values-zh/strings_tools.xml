@@ -34,7 +34,7 @@
     <string name="tool_job_status">查看后台命令</string>
     <string name="tool_job_output">读后台命令输出</string>
     <string name="tool_job_stop">停止后台命令</string>
-    <string name="tool_export_file">导出文件</string>
+    <string name="tool_hand_over_file">交文件</string>
     <string name="tool_open_page">打开网页</string>
     <string name="tool_switch_tab">切换网页标签</string>
     <string name="tool_switch_version">切换网页版本</string>
@@ -105,4 +105,21 @@
     <string name="tool_root_capture_list">看抓包状态</string>
     <string name="tool_breeno_memory_read">读小布记忆</string>
     <string name="tool_root_grant_self">开 Mika 的系统权限</string>
+    <string name="tool_open_link">打开链接</string>
+    <string name="tool_spawn_agent">派子任务查资料</string>
+    <string name="tool_schedule_task">管理定时任务</string>
+    <string name="tool_profile_edit">修改「关于你」</string>
+    <string name="tool_do_each">逐项处理</string>
+    <string name="tool_history_read">回看这个对话之前的内容</string>
+    <string name="tool_notices_read">读通知</string>
+    <string name="tool_view_user_screen">查看你发来的屏幕</string>
+    <string name="tool_view_past_screens">回看之前的屏幕</string>
+    <string name="tool_describe_screen">看图识别屏幕</string>
+    <string name="tool_find_visually">看图查找控件</string>
+    <string name="tool_web_script">运行网页脚本</string>
+    <string name="tool_web_interact">鼠标键盘操作</string>
+    <string name="tool_task_memory_search">查找以前的任务</string>
+    <string name="tool_task_memory_timeline">查看以前任务的步骤</string>
+    <string name="tool_task_memory_step">查看以前任务的一步</string>
+    <string name="tool_update_directory_description">更新目录说明</string>
 </resources>

@@ -1,43 +1,26 @@
 package com.wangzan101.mika.telegram
 
 import android.content.Context
-import android.content.Intent
-import android.util.Log
-import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
-import com.wangzan101.mika.channel.ChannelNetworkWatch
 import com.wangzan101.mika.channel.ChannelLinkRuntime
-import com.wangzan101.mika.channel.channelTaskGateway
-import com.wangzan101.mika.channel.startChannelService
 import com.wangzan101.mika.core.cap.telegram.TelegramAccount
 import com.wangzan101.mika.core.cap.telegram.TelegramApi
 import com.wangzan101.mika.core.cap.telegram.TelegramApiException
 import com.wangzan101.mika.core.cap.telegram.TelegramBotInfo
 import com.wangzan101.mika.core.cap.telegram.isRevokedToken
+import com.wangzan101.mika.core.run.ChannelPairing
 import com.wangzan101.mika.core.net.NetProxy
 import com.wangzan101.mika.core.run.ChannelPeer
-import com.wangzan101.mika.core.run.Delivery
-import com.wangzan101.mika.core.run.MemoryOwnerIdentity
 import com.wangzan101.mika.i18n.tr
-import com.wangzan101.mika.settings.FeatureFlags
+import com.wangzan101.mika.cap.sandbox.Attachments
 import com.wangzan101.mika.task.TaskService
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
-import java.security.SecureRandom
 import java.util.concurrent.TimeUnit
-import kotlin.math.min
 
 /**
  * Single-account, private-DM Telegram bot runtime. Foreground keep-alive runs in [TelegramService];
@@ -60,12 +43,10 @@ class TelegramRuntime(
         store,
         api,
         activeAsk = ::activeAsk,
-        imageFiles = androidTelegramImages(context, api) { FeatureFlags.get(context).attachmentMaxBytes() },
+        imageFiles = androidTelegramImages(context, api) { Attachments.MAX_BYTES },
         imageFailureText = { tr(R.string.telegram_image_receive_failed) },
         reportImageFailure = ::reportNotice,
     )
-
-    val allowUnlock: StateFlow<Boolean> = store.allowUnlock
 
     override val service = TelegramService::class.java
     override val remoteUnlock = true
@@ -83,18 +64,27 @@ class TelegramRuntime(
     override fun ownerDeliveryPeer() = store.account()?.let(store::messagePeer)
     override fun isRevoked(e: Exception) = e.isRevokedToken()
 
+    @Volatile private var verifiedConnection = false
+
+    override fun onMonitorStart() {
+        verifiedConnection = false
+    }
+
     override suspend fun runSession(connected: () -> Unit) {
-        if (channel.pollOnce() != null) connected()
+        val timeout = if (verifiedConnection) TelegramApi.DEFAULT_POLL_TIMEOUT_SEC else 0
+        if (channel.pollOnce(timeout) != null) {
+            verifiedConnection = true
+            connected()
+        }
     }
 
     override suspend fun onSessionFailure(e: Exception) {
+        verifiedConnection = false
         if (e is TelegramApiException && e.code == 409) {
             val token = store.account()?.botToken
             if (token != null) runCatching { api.deleteWebhook(token) }
         }
     }
-
-    fun setUnlockAllowed(allowed: Boolean) = store.setUnlockAllowed(allowed)
 
     suspend fun verifyBotToken(rawToken: String): TelegramBotInfo = withContext(Dispatchers.IO) {
         val token = TelegramApi.sanitizeToken(rawToken)
@@ -104,12 +94,7 @@ class TelegramRuntime(
         info
     }
 
-    fun generatePairCode(): String {
-        val bytes = ByteArray(9)
-        SecureRandom().nextBytes(bytes)
-        val alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-        return bytes.joinToString("") { b -> alphabet[(b.toInt() and 0xFF) % alphabet.length].toString() }
-    }
+    fun generatePairCode(): String = ChannelPairing.generate(ChannelPairing.TELEGRAM_CODE_LENGTH)
 
     suspend fun awaitPairing(
         rawToken: String,
@@ -127,7 +112,7 @@ class TelegramRuntime(
                 if (msg.chat.type != "private") continue
                 val sender = msg.from ?: continue
                 if (sender.isBot) continue
-                val payload = TelegramApi.extractStartPayload(msg.userText()) ?: continue
+                val payload = ChannelPairing.startPayload(msg.userText()) ?: continue
                 if (payload != pairCode) continue
 
                 val account = TelegramAccount(

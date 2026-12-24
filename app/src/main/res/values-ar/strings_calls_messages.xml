@@ -108,7 +108,6 @@
     <string name="calls_msg_standby_start_on_calls_page">ابدأ الاستعداد في الخلفية من صفحة المكالمات</string>
     <string name="calls_msg_standby_starting">الاستعداد في الخلفية قيد البدء</string>
     <string name="calls_msg_unobserved_call">Android في مكالمة، لكن Mika لم تتلقَّ استجابتها بعد</string>
-    <string name="calls_msg_verify_audio_first">تحقق أولًا من صوت المكالمة في الاتجاهين للوضع الحالي</string>
     <string name="calls_msg_auto_list_empty">قائمة الرد التلقائي فارغة</string>
     <string name="calls_msg_device_audio_not_ready">صوت المكالمة في الجهاز ليس جاهزًا بعد</string>
     <string name="calls_msg_configuring">يجري إعداد مكالمات الذكاء الاصطناعي</string>
@@ -187,14 +186,11 @@
     <string name="calls_msg_delete_in_catalog">احذف نماذج الوقت الفعلي من فهرس نماذج الصوت</string>
     <string name="calls_msg_voice_profile_deleted">تم حذف إعداد الصوت في الوقت الفعلي</string>
     <string name="calls_msg_voice_profile_unavailable_check">إعداد الصوت في الوقت الفعلي غير متاح؛ تحقق من بيانات الاعتماد</string>
-    <string name="calls_msg_voice_connected">تم الاتصال بخدمة الصوت في الوقت الفعلي؛ لا يزال صوت الهاتف في الاتجاهين بحاجة إلى مكالمة اختبار</string>
+    <string name="calls_msg_voice_connected">تم الاتصال بخدمة الصوت في الوقت الفعلي</string>
     <string name="calls_msg_voice_auth_invalid">بيانات الاعتماد أو أذونات الخدمة غير صالحة</string>
     <string name="calls_msg_voice_rate_limited">طلبات كثيرة جدًا إلى خدمة الصوت في الوقت الفعلي</string>
     <string name="calls_msg_voice_timeout">انتهت مهلة الاتصال بخدمة الصوت في الوقت الفعلي</string>
     <string name="calls_msg_voice_connect_failed">تعذّر الاتصال بخدمة الصوت في الوقت الفعلي</string>
-    <string name="calls_msg_pick_listen_model">اختر أولًا نموذج الاستماع للمكالمات</string>
-    <string name="calls_msg_audio_verified">تم تسجيل التحقق من الصوت في الاتجاهين لهذا الهاتف</string>
-    <string name="calls_msg_audio_verify_canceled">أُزيل التحقق من الصوت في الاتجاهين؛ تم إيقاف الرد التلقائي</string>
     <string name="calls_msg_profiles_unreadable">تعذّرت قراءة إعدادات الصوت في الوقت الفعلي</string>
     <string name="calls_msg_credentials_incomplete">بيانات اعتماد الصوت في الوقت الفعلي غير مكتملة</string>
     <string name="calls_msg_new_profile_for_provider">أنشئ إعدادًا جديدًا لمزوّد آخر</string>

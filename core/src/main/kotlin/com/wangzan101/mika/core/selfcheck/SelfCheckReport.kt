@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.selfcheck
 
+import com.wangzan101.mika.core.model.takeWhole
 import java.net.URLEncoder
 import java.util.Locale
 
@@ -54,7 +55,7 @@ object SelfCheckReport {
 
     private fun oneLine(s: String): String {
         val flat = s.replace(Regex("\\s+"), " ").trim()
-        return if (flat.length <= MAX_DETAIL) flat else flat.take(MAX_DETAIL - 1) + "…"
+        return if (flat.length <= MAX_DETAIL) flat else flat.takeWhole(MAX_DETAIL - 1) + "…"
     }
 
     private fun gb(bytes: Long): String =

@@ -114,8 +114,9 @@ object Checks {
     private val WS = Regex("\\s+")
 
     fun passes(c: Check, o: Observed): Boolean = when (c) {
-        is Check.AnswerContains -> c.all.all { it in o.answer }
-        is Check.AnswerRegex -> Regex(c.pattern).containsMatchIn(o.answer)
+        // 按读者看到的字核对:「是**同一条**」里的加粗符号不能把「是」和「同一」隔开
+        is Check.AnswerContains -> Grounding.plain(o.answer).let { a -> c.all.all { it in a } }
+        is Check.AnswerRegex -> Regex(c.pattern).containsMatchIn(Grounding.plain(o.answer))
         is Check.AnswerGrounded -> grounded(o.answer, o.evidence, c.minItems, o.goal, o.today)
         is Check.ScreenHas -> o.screenHas[screenKey(c)] == true
         is Check.MemoryUsed -> o.memoryUsed >= c.min

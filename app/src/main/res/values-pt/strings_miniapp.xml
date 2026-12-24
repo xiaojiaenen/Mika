@@ -2,7 +2,7 @@
 <resources>
     <string name="miniapp_flag_title">Miniapps</string>
     <string name="dev_miniapp_selftest">Autoteste de miniapps</string>
-    <string name="dev_miniapp_selftest_sub">Verifica o banco de dados do telefone e o teste da página</string>
+    <string name="dev_miniapp_selftest_sub">Banco de dados e teste de interface</string>
     <string name="dev_miniapp_selftest_running">Verificando…</string>
     <string name="dev_miniapp_selftest_passed">Tudo certo</string>
     <string name="dev_miniapp_selftest_failed">%1$d falharam: %2$s</string>
@@ -40,11 +40,7 @@
     <string name="miniapp_suggestion">O Mika sugere: %1$s</string>
     <string name="miniapp_suggestion_yes">Sim</string>
     <string name="miniapp_suggestion_no">Não, obrigado</string>
-    <string name="miniapp_paused">O Mika está pausado. Aqui você ainda pode ver e registrar; o que for entregue ao Mika ou à IA espera até você retomar.</string>
     <string name="miniapp_unavailable">Este miniapp não está mais disponível</string>
-    <string name="dev_miniapp_samples">Instalar miniapps de exemplo</string>
-    <string name="dev_miniapp_samples_sub">Adiciona o livro de gastos, o monitor de preços e os códigos de encomenda e abre o livro de gastos</string>
-    <string name="dev_miniapp_samples_failed">Não foi possível instalar: %1$s</string>
     <string name="miniapp_new">Novo</string>
     <string name="miniapp_list_empty">Ainda não há miniapps. Diga ao Mika do que você precisa e ele cria um para você.</string>
     <string name="miniapp_new_draft">"Crie um miniapp para mim: "</string>

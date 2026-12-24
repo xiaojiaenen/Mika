@@ -2,7 +2,7 @@
 <resources>
     <string name="miniapp_flag_title">التطبيقات المصغّرة</string>
     <string name="dev_miniapp_selftest">فحص ذاتي للتطبيقات المصغّرة</string>
-    <string name="dev_miniapp_selftest_sub">فحص قاعدة بيانات الهاتف والتشغيل التجريبي للصفحة</string>
+    <string name="dev_miniapp_selftest_sub">قاعدة البيانات وتجربة الواجهة</string>
     <string name="dev_miniapp_selftest_running">جارٍ الفحص…</string>
     <string name="dev_miniapp_selftest_passed">نجحت كل الفحوص</string>
     <string name="dev_miniapp_selftest_failed">فشل %1$d: %2$s</string>
@@ -40,11 +40,7 @@
     <string name="miniapp_suggestion">يقترح Mika: %1$s</string>
     <string name="miniapp_suggestion_yes">حسنًا</string>
     <string name="miniapp_suggestion_no">لا، شكرًا</string>
-    <string name="miniapp_paused">Mika متوقف مؤقتًا. يمكنك هنا العرض والتسجيل كالمعتاد؛ ما يُسند إلى Mika أو الذكاء الاصطناعي ينتظر حتى الاستئناف.</string>
     <string name="miniapp_unavailable">لم يعد هذا التطبيق المصغّر موجودًا</string>
-    <string name="dev_miniapp_samples">تثبيت تطبيقات مصغّرة نموذجية</string>
-    <string name="dev_miniapp_samples_sub">إضافة دفتر المصروفات ومراقب الأسعار ورموز الطرود ثم فتح دفتر المصروفات</string>
-    <string name="dev_miniapp_samples_failed">تعذّر التثبيت: %1$s</string>
     <string name="miniapp_new">جديد</string>
     <string name="miniapp_list_empty">لا توجد تطبيقات مصغّرة بعد. أخبر Mika بما تحتاجه وسيصنع لك واحدًا.</string>
     <string name="miniapp_new_draft">"اصنع لي تطبيقًا مصغّرًا: "</string>

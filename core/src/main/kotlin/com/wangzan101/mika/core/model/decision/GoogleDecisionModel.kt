@@ -2,6 +2,7 @@ package com.wangzan101.mika.core.model.decision
 
 import com.wangzan101.mika.core.model.HttpSupport
 import com.wangzan101.mika.core.model.ModelAccessErrors
+import com.wangzan101.mika.core.model.KeyLedger
 import com.wangzan101.mika.core.model.ModelError
 import com.wangzan101.mika.core.model.ModelHttp
 import com.wangzan101.mika.core.model.Usage
@@ -78,8 +79,8 @@ class GoogleDecisionModel(
     http: OkHttpClient = NetProxy.shared.client(),
     private val onUsage: (Usage?, Int) -> Unit = { _, _ -> },
     private val keySupplier: (() -> String?)? = null,
-    /** 密钥被上游拒绝(429/401/403)时带上 HTTP 状态码回调;接线处按状态决定冷却(429)还是标耗尽(401/403)。 */
-    private val onKeyRejected: ((key: String, retryAfterMs: Long?, status: Int) -> Unit)? = null,
+    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带上 HTTP 状态码,用成功了报一声(见 [KeyLedger])。 */
+    private val keyLedger: KeyLedger? = null,
 ) : DecisionModel {
     private val url = DecisionConfig.endpointUrl(endpoint)
         ?.takeUnless { DecisionConfig.isAiPlatformEndpoint(endpoint) || it.host.endsWith("aiplatform.googleapis.com") }
@@ -135,7 +136,7 @@ class GoogleDecisionModel(
             context.ensureActive()
             validateQuestions(questions, minCriteria)
             val payload = buildPayload(input, questions)
-            val root = withKeyRotationOnFailure(::resolveKey, onKeyRejected) { key ->
+            val root = withKeyRotationOnFailure(::resolveKey, keyLedger) { key ->
                 val request = Request.Builder().url(url)
                     .headerOrReject("x-goog-api-key", key.orEmpty())
                     .header("Accept", "application/json")

@@ -1,7 +1,9 @@
 package com.wangzan101.mika.miniapp.ui
 
+import com.wangzan101.mika.diag.MikaLog
 import android.text.format.Formatter
-import android.util.Log
+import com.wangzan101.mika.ui.components.ErrorNote
+import com.wangzan101.mika.ui.components.LoadingNote
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,7 +62,7 @@ internal fun MiniAppImportScreen(
             Result.failure(e)
         }
         // 界面只说原因的大类，英文细节留在日志里
-        value?.exceptionOrNull()?.let { Log.w(TAG, "package not readable", it) }
+        value?.exceptionOrNull()?.let { MikaLog.w(TAG, "package not readable", it) }
     }
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
@@ -68,8 +70,8 @@ internal fun MiniAppImportScreen(
     SubPage(stringResource(R.string.miniapp_import_title), onBack) {
         val result = state
         when {
-            result == null -> EmptyNote(stringResource(R.string.loading))
-            result.isFailure -> EmptyNote(unreadable(result.exceptionOrNull()), Modifier.testTag("miniapp-import-unreadable"))
+            result == null -> LoadingNote()
+            result.isFailure -> ErrorNote(unreadable(result.exceptionOrNull()), Modifier.testTag("miniapp-import-unreadable"))
             else -> {
                 val p = result.getOrThrow()
                 Details(p, origin)

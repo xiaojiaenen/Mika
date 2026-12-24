@@ -1,6 +1,8 @@
 package com.wangzan101.mika.miniapp.ui
 
 import android.text.format.Formatter
+import com.wangzan101.mika.ui.components.ErrorNote
+import com.wangzan101.mika.ui.components.LoadingNote
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -70,7 +72,7 @@ fun MiniAppsPage(onBack: () -> Unit, onNew: () -> Unit) {
         extraActions = listOf(
             // 文件管理器给 .mikaapp 的类型五花八门（zip、octet-stream、空），所以不按类型筛
             MiniAppsAction(stringResource(R.string.miniapp_import), MikaIcons.Download, "miniapps-import") { pick.launch("*/*") },
-            MiniAppsAction(stringResource(R.string.miniapp_directory), MikaIcons.Globe, "miniapps-directory") { market = true },
+            MiniAppsAction(stringResource(R.string.miniapp_directory), MikaIcons.Lines, "miniapps-directory") { market = true },
         ),
     )
 }
@@ -101,7 +103,7 @@ internal fun MiniAppMarketScreen(onBack: () -> Unit) {
             }
         }
         when {
-            current == null -> EmptyNote(stringResource(R.string.loading))
+            current == null -> LoadingNote()
             current.isEmpty() -> {
                 EmptyNote(stringResource(R.string.miniapp_market_no_repo))
                 RowActions { MikaButton(stringResource(R.string.miniapp_market_set_repo), { editing = true }, size = ButtonSize.Small) }
@@ -111,11 +113,8 @@ internal fun MiniAppMarketScreen(onBack: () -> Unit) {
                 GroupLabel(stringResource(R.string.miniapp_market_apps))
                 GroupCard {
                     when {
-                        index.error != null -> {
-                            EmptyNote(stringResource(R.string.miniapp_market_failed))
-                            RowActions { MikaButton(stringResource(R.string.retry), { refresh++ }, size = ButtonSize.Small) }
-                        }
-                        index.value == null -> EmptyNote(stringResource(R.string.loading))
+                        index.error != null -> ErrorNote(stringResource(R.string.miniapp_market_failed), onRetry = { refresh++ })
+                        index.value == null -> LoadingNote()
                         index.value.isEmpty() -> EmptyNote(stringResource(R.string.miniapp_market_empty))
                         else -> index.value.forEachIndexed { i, app ->
                             ListRow(
@@ -178,27 +177,6 @@ private fun <T> load(fetch: () -> T): Load<T> = produceState(Load<T>()) {
         Load(error = e)
     }
 }.value
-
-/** 设置里的「小应用目录仓库」一行：读写设置都在后台，点开改。 */
-@Composable
-fun MiniAppRepoRow() {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var repo by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { repo = withContext(Dispatchers.IO) { MiniAppMarket.repo(context) } }
-    var editing by rememberSaveable { mutableStateOf(false) }
-    ListRow(MikaIcons.Globe, stringResource(R.string.miniapp_market_repo), onClick = { editing = true }, modifier = Modifier.testTag("settings-miniapp-repo")) {
-        repo?.let { RowValue(it.ifEmpty { stringResource(R.string.miniapp_market_repo_none) }) }
-        RowChevron()
-    }
-    if (editing) {
-        MiniAppRepoDialog(repo.orEmpty(), onDismiss = { editing = false }) { value ->
-            editing = false
-            repo = value
-            scope.launch(Dispatchers.IO) { MiniAppMarket.setRepo(context, value) }
-        }
-    }
-}
 
 /** 填目录仓库：owner/repository，不合规时存不了；清空就是不用目录。 */
 @Composable

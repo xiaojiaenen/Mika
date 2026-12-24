@@ -1,10 +1,12 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.diag.MikaLog
 import com.wangzan101.mika.core.run.RunId
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.RunPhase
 import com.wangzan101.mika.core.run.RunStore
 import com.wangzan101.mika.core.run.StoredRun
+import com.wangzan101.mika.core.run.putTakingOver
 import com.wangzan101.mika.core.workspace.AtomicFiles
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -16,7 +18,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.File
-import android.util.Log
 
 /** App 私有目录里的运行账本；每次转阶段后原子替换，异常重启不会把半份 JSON 当成记录。 */
 class FileRunStateStore(
@@ -49,7 +50,7 @@ class FileRunStateStore(
                 )
             }
         }.onFailure {
-            Log.e("MikaRunStore", "run store could not be read; preserving damaged file", it)
+            MikaLog.e("MikaRunStore", "run store could not be read; preserving damaged file", it)
             AtomicFiles.quarantine(file, AtomicFiles.Quarantine.CopyCorrupt)
             records.clear()
         }
@@ -57,7 +58,8 @@ class FileRunStateStore(
 
     @Synchronized override fun save(record: StoredRun) {
         // 先写盘再改内存(和送达账本一样):写失败时内存仍和盘上一致
-        val next = LinkedHashMap(records).apply { put(record.id, record) }
+        // 新登记的定时运行在同一次写盘里替下同时段没开始过的记录(见 RunStore.save)
+        val next = LinkedHashMap(records).apply { putTakingOver(record) }
         // 未结束的记录不能丢；终态只留最近的，账本才不会随使用无限增长
         val retained = retainRecent(next, maxEnded, listOf(record.id)) { it.phase.isTerminal() }
         file.parentFile?.mkdirs()
@@ -71,6 +73,7 @@ class FileRunStateStore(
             r.channelPeer?.let { peer -> put("channelPeer", buildJsonObject {
                 put("channelId", peer.channelId); put("peerId", peer.peerId); put("threadId", peer.threadId)
                 peer.group?.let { put("group", it) }
+                peer.replyReference?.let { put("replyReference", it) }
             }) }
             put("channelMessageId", r.channelMessageId)
             put("userText", r.userText)
@@ -92,7 +95,7 @@ class FileRunStateStore(
         return runCatching {
             ChannelPeer(peer.getValue("channelId").jsonPrimitive.content,
                 peer.getValue("peerId").jsonPrimitive.content, peer.getValue("threadId").jsonPrimitive.content,
-                peer["group"]?.jsonPrimitive?.contentOrNull)
+                peer["group"]?.jsonPrimitive?.contentOrNull, peer["replyReference"]?.jsonPrimitive?.contentOrNull)
         }.getOrNull()
     }
 

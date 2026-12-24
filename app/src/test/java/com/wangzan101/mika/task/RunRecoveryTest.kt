@@ -19,7 +19,7 @@ import com.wangzan101.mika.core.run.StoredRun
 import com.wangzan101.mika.core.run.DeliveryRecord
 import com.wangzan101.mika.core.run.DeliveryState
 import com.wangzan101.mika.core.run.MemoryOutboxStore
-import com.wangzan101.mika.chat.SharedFile
+import com.wangzan101.mika.cap.sandbox.SharedFile
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -62,6 +62,17 @@ class RunRecoveryTest {
     }
 
     private fun run(id: String, phase: RunPhase = RunPhase.Running) = StoredRun(RunId(id), "thread-$id", "目标 $id", phase)
+
+    // 进程里第一次做运行善后时撤掉上个进程留下的「需要你」通知:没有没结束的运行也撤(不管走哪个入口),之后的调用不再撤
+    @Test fun firstRecoveryClearsStaleNoticesOnce() = runTest(UnconfinedTestDispatcher()) {
+        val rig = Rig(this)
+        var cleared = 0
+        val recovery = RunRecovery(rig.store, rig.outbox, { rig.channel }, NoTriggers, rig.conversations, this,
+            clearStaleNotices = { cleared++ })
+        recovery.recover()
+        recovery.recover(setOf(RunId("live")))
+        assertEquals(1, cleared)
+    }
 
     @Test fun pendingImageSurvivesAnAlreadyDeliveredTextResult() = runTest(UnconfinedTestDispatcher()) {
         val rig = Rig(this, "wechat")
@@ -158,24 +169,6 @@ class RunRecoveryTest {
         assertEquals(RunPhase.Ended, rig.store.get(RunId("a"))?.phase)
     }
 
-    @Test fun recoveredScheduledResultUsesTheScheduledLocalChannel() = runTest(UnconfinedTestDispatcher()) {
-        val rig = Rig(this)
-        val scheduled = RecordingChannel()
-        val recovery = RunRecovery(rig.store, rig.outbox, { rig.channel }, NoTriggers, rig.conversations, this,
-            scheduledLocalChannel = scheduled)
-        rig.store.save(run("scheduled", RunPhase.Finishing).copy(
-            reply = "scheduled result", deliveryId = "result:scheduled", triggerWindowKey = "plan:1",
-        ))
-        rig.store.save(run("manual", RunPhase.Finishing).copy(
-            reply = "manual result", deliveryId = "result:manual",
-        ))
-
-        recovery.recover()
-
-        assertEquals(listOf("result:scheduled"), scheduled.sent.map { it.id })
-        assertEquals(listOf("result:manual"), rig.channel.sent.map { it.id })
-    }
-
     @Test fun interruptedChannelRunRecoversToItsOriginalPeer() = runTest(UnconfinedTestDispatcher()) {
         val rig = Rig(this, "wechat")
         val peer = ChannelPeer("wechat", "owner", "thread-a")
@@ -214,6 +207,32 @@ class RunRecoveryTest {
 
         assertEquals(listOf("interrupted:a"), rig.channel.sent.map { it.id })
         assertEquals(RunPhase.Interrupted, rig.store.get(RunId("a"))?.phase)
+    }
+
+    // 定时任务还在排队、一次都没开始执行时进程被回收:它什么都没做过,不算中断,也不写「中断」「结果待确认」的提示
+    @Test fun queuedScheduledRunIsNotInterruptedOrReported() = runTest(UnconfinedTestDispatcher()) {
+        val rig = Rig(this)
+        rig.store.save(run("q", RunPhase.Queued).copy(triggerWindowKey = "plan:1"))
+
+        val interrupted = rig.recovery.recover()
+
+        assertTrue(interrupted.isEmpty())
+        assertEquals(RunPhase.Queued, rig.store.get(RunId("q"))?.phase)
+        assertTrue(rig.channel.sent.isEmpty())
+        assertTrue(rig.conversations.turns("thread-q").isEmpty())
+    }
+
+    // 对照:真正执行过的定时运行照旧按中断交代;没有定时窗口的排队运行没有可重新派发的时段,也照旧
+    @Test fun startedScheduledRunAndQueuedChatRunStillReportInterruption() = runTest(UnconfinedTestDispatcher()) {
+        val rig = Rig(this)
+        rig.store.save(run("started", RunPhase.Running).copy(triggerWindowKey = "plan:2"))
+        rig.store.save(run("chat", RunPhase.Queued))
+
+        val interrupted = rig.recovery.recover()
+
+        assertEquals(setOf(RunId("started"), RunId("chat")), interrupted.map { it.id }.toSet())
+        assertEquals(RunPhase.Interrupted, rig.store.get(RunId("started"))?.phase)
+        assertEquals(RunPhase.Interrupted, rig.store.get(RunId("chat"))?.phase)
     }
 
     // 早就告知过的中断运行不再提示

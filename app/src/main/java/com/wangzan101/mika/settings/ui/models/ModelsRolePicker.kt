@@ -85,7 +85,7 @@ fun RolePickerContent(ui: ModelSetupUi, role: ModelRole, actions: RolePickerActi
                 }
             }
             GroupCard(Modifier.padding(top = 8.dp)) {
-                ListRow(MikaIcons.Plus, ModelsCopy.GROUPS, first = true, titleColor = c.accent, tone = TileTone.Accent, onClick = actions.manageGroups)
+                ListRow(MikaIcons.Plus, ModelsCopy.GROUPS, first = true, titleColor = c.ink, tone = TileTone.Accent, onClick = actions.manageGroups)
             }
         }
         val fixed = fixedChoices(role)
@@ -116,7 +116,7 @@ fun RolePickerContent(ui: ModelSetupUi, role: ModelRole, actions: RolePickerActi
         )
         if (providers.isEmpty()) FooterNote(ModelsCopy.ROLE_EMPTY)
         GroupCard(Modifier.padding(top = 8.dp), note = ModelsCopy.PICKER_NOTE) {
-            ListRow(MikaIcons.Plus, ModelsCopy.ADD_PROVIDER, first = true, titleColor = c.accent, tone = TileTone.Accent, onClick = actions.addProvider)
+            ListRow(MikaIcons.Plus, ModelsCopy.ADD_PROVIDER, first = true, titleColor = c.ink, tone = TileTone.Accent, onClick = actions.addProvider)
         }
     }
 }

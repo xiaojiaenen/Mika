@@ -19,6 +19,19 @@ class TelecomMuteLeaseTest {
         assertEquals(TelecomMuteLease.Release.VERIFY_UNMUTED, lease.beginRelease(sameCall = true))
     }
 
+    @Test fun keepMicOpenNeverMutesAndLeavesTheMicAloneOnRelease() {
+        val lease = requireNotNull(TelecomMuteLease.fromBaseline(null, null, keepMicOpen = true))
+        assertFalse(lease.needsMuteRequest)
+        assertTrue(lease.isConfirmed(false, false))
+        assertEquals(TelecomMuteLease.Release.PRESERVE, lease.beginRelease(sameCall = true))
+        assertFalse(lease.isConfirmed(false, false))
+        // 主人中途自己静音又取消:照旧算主人收回控制
+        val owner = requireNotNull(TelecomMuteLease.fromBaseline(false, false, keepMicOpen = true))
+        assertFalse(owner.observeTelecomMute(true))
+        assertTrue(owner.observeTelecomMute(false))
+        assertFalse(owner.isConfirmed(false, false))
+    }
+
     @Test fun initiallyMutedAndUserOverrideAreNeverChangedOnRelease() {
         val alreadyMuted = requireNotNull(TelecomMuteLease.fromBaseline(true, true))
         assertFalse(alreadyMuted.needsMuteRequest)

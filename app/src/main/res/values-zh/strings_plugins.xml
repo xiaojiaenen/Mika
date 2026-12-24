@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plugins_title">插件</string>
+    <string name="plugins_trust">只装你信得过的插件。</string>
+    <string name="plugins_install_sub">选一个插件 zip</string>
+    <string name="plugins_installed">已安装</string>
     <string name="plugins_install">安装插件</string>
     <string name="plugins_installing">正在安装…</string>
-    <string name="plugins_empty">还没有插件</string>
-    <string name="plugins_empty_sub">安装插件 zip 可以给 Mika 增加它能读的技能。只带技能的插件只是文字，读不到你的数据；带脚本工具或会改写提示词的插件，脚本以 Mika 的身份运行，能读到对话、记忆和模型密钥，也能改动 Mika 的数据和设置。只装你信得过的插件。</string>
     <string name="plugins_enabled">已启用</string>
     <string name="plugins_skills">技能</string>
     <string name="plugins_no_skills">没有技能</string>
@@ -24,9 +25,10 @@
         <item quantity="other">%1$d 个技能</item>
     </plurals>
     <plurals name="plugins_count">
-        <item quantity="other">%1$d 个插件</item>
+        <item quantity="other">%1$d 个</item>
     </plurals>
     <string name="env_vars_title">环境变量</string>
+    <string name="env_vars_sub">给插件脚本用</string>
     <string name="env_vars_add">添加变量</string>
     <string name="env_vars_name">名字</string>
     <string name="env_vars_value">值</string>

@@ -54,7 +54,7 @@ class VoiceCredentialBackupTest {
         val exported = BackupEngine(tmp.newFolder("source-files"), sourcePrefs, { alias ->
             assertEquals("mika-voice-model-accounts", alias)
             oldCipher
-        }).export(bytes)
+        }).export { bytes }
         val destinationPrefs = tmp.newFolder("destination-prefs")
         BackupEngine(tmp.newFolder("destination-files"), destinationPrefs, { alias ->
             assertEquals("mika-voice-model-accounts", alias)
@@ -106,7 +106,7 @@ class VoiceCredentialBackupTest {
         val exported = BackupEngine(tmp.newFolder("source-files-after-delete"), sourcePrefs, { alias ->
             assertEquals("mika-voice-model-accounts", alias)
             oldCipher
-        }).export(bytes)
+        }).export { bytes }
         assertEquals(setOf("voice_owned_retained-secret"), exported.decryptedPrefs[fileName]?.keys)
 
         val destinationPrefs = tmp.newFolder("destination-prefs-after-delete")

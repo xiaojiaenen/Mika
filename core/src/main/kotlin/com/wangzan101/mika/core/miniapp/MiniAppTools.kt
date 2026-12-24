@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.miniapp
 
 import com.wangzan101.mika.core.model.TokenEstimate
+import com.wangzan101.mika.core.model.takeWhole
 import com.wangzan101.mika.core.prompt.Feedback
 import com.wangzan101.mika.core.prompt.Prompts
 import com.wangzan101.mika.core.screen.observation.Untrusted
@@ -92,7 +93,7 @@ internal object MiniAppOpen : AgentTool {
      * 别人写的标 imported，名字和 forMika 挪到下面套上不可信标记（设计稿 §4）。
      */
     private fun line(app: IndexApp): String {
-        val forMika = app.forMika.takeIf { it.isNotBlank() }?.let { if (it.length > FOR_MIKA_CHARS) it.take(FOR_MIKA_CHARS) + "…" else it }
+        val forMika = app.forMika.takeIf { it.isNotBlank() }?.let { if (it.length > FOR_MIKA_CHARS) it.takeWhole(FOR_MIKA_CHARS) + "…" else it }
         val tables = app.tables.entries.joinToString(", ") { (t, n) -> "$t $n" }.takeIf { it.isNotEmpty() }
         if (!app.foreign) return listOfNotNull(app.id, app.name, forMika, tables).joinToString(" · ")
         return listOfNotNull(app.id, tables, "imported").joinToString(" · ") + "\n" +

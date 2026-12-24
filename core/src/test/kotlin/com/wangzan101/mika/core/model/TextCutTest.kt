@@ -35,4 +35,11 @@ class TextCutTest {
         assertEquals(s.length, s.wholeEnd(3, 100))
         assertEquals(s.length, s.wholeEnd(s.length, 1))
     }
+
+    @Test fun takeLastWholeStepsForwardOutOfAnEmoji() {
+        assertEquals(" tail", "ab$emoji tail".takeLastWhole(6))
+        assertEquals("$emoji tail", "ab$emoji tail".takeLastWhole(7))
+        assertEquals("", "ab".takeLastWhole(0))
+        assertEquals("ab", "ab".takeLastWhole(5))
+    }
 }

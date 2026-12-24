@@ -1,8 +1,8 @@
 package com.wangzan101.mika.settings.ui
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,12 +17,12 @@ import com.wangzan101.mika.telegram.ui.TelegramEntryStatus
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
+import com.wangzan101.mika.ui.components.StatusPill
 import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RowChevron
+import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.wechat.ui.WechatEntryStatus
 
 /**
@@ -52,7 +52,7 @@ internal fun MessagingChannelsScreen(
         PageIntro(stringResource(R.string.messaging_channels_intro))
 
         GroupLabel(stringResource(R.string.messaging_channels_section))
-        GroupCard(note = stringResource(R.string.messaging_channels_footer)) {
+        GroupCard {
             ListRow(
                 MikaIcons.Chats,
                 stringResource(R.string.wechat_title),
@@ -79,11 +79,7 @@ internal fun MessagingChannelsScreen(
                     subtitle = stringResource(R.string.discord_entry_subtitle),
                     onClick = onOpenDiscord,
                 ) {
-                    Text(
-                        DiscordEntryStatus(discord),
-                        style = MikaType.Caption,
-                        color = MikaTheme.colors.ink3,
-                    )
+                    StatusPill(DiscordEntryStatus(discord))
                     RowChevron()
                 }
             }
@@ -94,11 +90,7 @@ internal fun MessagingChannelsScreen(
                     subtitle = stringResource(R.string.slack_entry_subtitle),
                     onClick = onOpenSlack,
                 ) {
-                    Text(
-                        SlackEntryStatus(slack),
-                        style = MikaType.Caption,
-                        color = MikaTheme.colors.ink3,
-                    )
+                    StatusPill(SlackEntryStatus(slack))
                     RowChevron()
                 }
             }
@@ -108,7 +100,7 @@ internal fun MessagingChannelsScreen(
 
 /** Concise live status summary shown on the Settings Home "Messaging channels" row. */
 @Composable
-internal fun MessagingChannelsSummary(
+internal fun RowScope.MessagingChannelsSummary(
     wechatState: ChannelConnectionState,
     telegramState: ChannelConnectionState,
     discord: DiscordRuntime?,
@@ -122,19 +114,11 @@ internal fun MessagingChannelsSummary(
         discordConnected = discordState is ChannelConnectionState.Connected,
         slackConnected = slackState is ChannelConnectionState.Connected,
     )
-    if (connectedCount > 0) {
-        Text(
-            stringResource(R.string.messaging_channels_connected_count, connectedCount),
-            style = MikaType.Caption,
-            color = MikaTheme.colors.accent,
-        )
-    } else {
-        Text(
-            stringResource(R.string.messaging_channels_none_connected),
-            style = MikaType.Caption,
-            color = MikaTheme.colors.ink3,
-        )
-    }
+    // 和设置首页其他行一样用 RowValue:字号、颜色、放不下时省略都跟着行尾的统一规则走
+    RowValue(
+        if (connectedCount > 0) stringResource(R.string.messaging_channels_connected_count, connectedCount)
+        else stringResource(R.string.messaging_channels_none_connected),
+    )
 }
 
 internal fun countConnectedChannels(

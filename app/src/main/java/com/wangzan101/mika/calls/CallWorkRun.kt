@@ -13,7 +13,8 @@ import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.R
 import com.wangzan101.mika.voice.cascade.CallUse
 import com.wangzan101.mika.voice.cascade.CascadeCallProvider
-import com.wangzan101.mika.voice.model.VoiceErrorCategory
+import com.wangzan101.mika.calls.persona.PersonaCalls
+import com.wangzan101.mika.calls.persona.PersonaPrompt
 import com.wangzan101.mika.voice.model.VoiceModelError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
@@ -96,8 +97,16 @@ internal suspend fun CallRuntime.runWork(w: Work) {
         // 标准通话:所属任务的状态每轮作为尾随附注给电话前台,系统提示保持字节不变
         val languageTag = callLanguageTag()
         val ownerBackground = w.ownerTask?.let { PhoneDesk.background(it, languageTag = languageTag) }
+        // 通话人设(AI 电话 › 通话人设):只用于中文电话,读不出或选了「不用人设」时不用。外拨带任务的标准通话预备台词、选句,只接对 Mika 说的话
+        val persona = if (CallPolicy.isChineseLanguage(languageTag)) withContext(Dispatchers.IO) { personas.snapshot() }?.takeIf { it.enabled } else null
+        val planner = if (standard && persona != null && w.direction == CallDirection.OUTGOING) {
+            w.task?.let { withContext(Dispatchers.IO) { PersonaCalls.planner(app, persona, it) } }
+        } else null
+        w.planner = planner
+        planner?.start()
         val provider = if (standard) CascadeCallProvider(cascade, CallUse.Phone, background = ownerBackground,
-            meter = w.ownerConversationId?.let(app.conversations::meter)) else if (migrated) {
+            meter = w.ownerConversationId?.let(app.conversations::meter), planner = planner,
+            ignoreMarks = if (persona != null) PersonaPrompt.IGNORE_MARKS else emptyList()) else if (migrated) {
             try {
                 realtimeController.callProvider()
             } catch (e: VoiceModelError) {
@@ -112,7 +121,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
         }
         val credentials = if (standard) VolcRealtimeCredentials() else if (migrated) {
             try {
-                realtimeController.credentials()
+                realtimeController.callCredentials()
             } catch (e: VoiceModelError) {
                 throw CallProblem(CallMsg.VOICE_CREDENTIALS_UNAVAILABLE())
             }
@@ -131,13 +140,20 @@ internal suspend fun CallRuntime.runWork(w: Work) {
         }
         validateTarget(w)
         // 现有电话提示在前,电话前台说明在后;实时通话把开场时所属任务的状态写进提示,之后变了再推
-        val systemPrompt = PhoneDesk.systemPrompt(
+        val basePrompt = PhoneDesk.systemPrompt(
             CallPolicy.prompt(w.config.systemPrompt, w.direction, ownerRules, task = w.task, languageTag = languageTag) + CallRuntime.phoneDtmfPrompt(languageTag),
             task = w.task.takeIf { w.direction == CallDirection.OUTGOING },
             openingOwnerTask = if (standard) null else PhoneDesk.renderOwnerTask(w.ownerTask?.value, languageTag = languageTag),
             canCue = PhoneDesk.canCue(standard, profile.protocol),
             languageTag = languageTag,
         )
+        // 人设接在电话提示后面;实时语音的提示有长度限制,放不下就照常不带人设
+        val personaPrompt = persona?.let { basePrompt + PersonaPrompt.systemBlock(it, standard, outgoing = w.direction == CallDirection.OUTGOING) }
+        val systemPrompt = when {
+            personaPrompt == null || standard -> personaPrompt ?: basePrompt
+            runCatching { provider.validate(profile, personaPrompt, enablePhoneDtmf = true) }.isSuccess -> personaPrompt
+            else -> basePrompt
+        }
         try {
             provider.validate(profile, systemPrompt, enablePhoneDtmf = true)
         } catch (_: IllegalArgumentException) {
@@ -256,21 +272,10 @@ internal suspend fun CallRuntime.runWork(w: Work) {
         }
     } catch (e: VolcRealtimeException) {
         debugMediaException(w, e)
-        w.stopReason.record(when (e.kind) {
-            VolcRealtimeException.Kind.AUTH -> CallMsg.VOICE_AUTH_REJECTED()
-            VolcRealtimeException.Kind.RATE_LIMITED -> CallMsg.VOICE_QUOTA_REACHED()
-            VolcRealtimeException.Kind.TIMEOUT, VolcRealtimeException.Kind.NETWORK -> CallMsg.VOICE_CONNECTION_UNAVAILABLE()
-            VolcRealtimeException.Kind.BACKPRESSURE -> CallMsg.VOICE_BACKPRESSURE()
-            else -> CallMsg.VOICE_SERVICE_STOPPED()
-        })
+        w.stopReason.record(voiceStopReason(e.kind))
     } catch (e: VoiceModelError) {
         debugMediaException(w, e)
-        w.stopReason.record(when (e.category) {
-            VoiceErrorCategory.AUTH_FAILED -> CallMsg.VOICE_AUTH_REJECTED()
-            VoiceErrorCategory.RATE_LIMITED -> CallMsg.VOICE_QUOTA_REACHED()
-            VoiceErrorCategory.TIMEOUT, VoiceErrorCategory.NETWORK -> CallMsg.VOICE_CONNECTION_UNAVAILABLE()
-            else -> CallMsg.VOICE_SERVICE_STOPPED()
-        })
+        w.stopReason.record(voiceStopReason(e.category))
     } catch (e: Exception) {
         debugMediaException(w, e)
         if (w.mediaStage == MediaStage.SHELL_OPEN || w.mediaStage == MediaStage.PCM_BRIDGE) w.audioFailed = true
@@ -279,6 +284,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
         withContext(NonCancellable) {
             w.mediaStage = MediaStage.RELEASE
             runCatching { w.session?.close() }.onFailure { debugMediaException(w, it) }
+            w.planner?.close()
             val restored = try { restoreAudio(w) } finally { releaseCallWakeLock(w) }
             if (w.stopReason.value == FAREWELL_ENDING) {
                 val target = w.track
@@ -301,6 +307,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
                         records.append(record)
                         if (answeredByAi) notifications.completed(w.id, record.number, w.direction,
                             summaryPending = summaryRequested)
+                        if (w.aiActive) askAudioCheckOnce(w.id)
                         if (summaryRequested) summarizeCall(w.id, record.transcript)
                     }
                 }

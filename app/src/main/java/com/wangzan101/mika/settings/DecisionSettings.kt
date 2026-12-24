@@ -13,9 +13,11 @@ import com.wangzan101.mika.core.model.usage.UsagePurpose
 import com.wangzan101.mika.core.model.usage.UsageSink
 import com.wangzan101.mika.core.model.usage.UsageSource
 import com.wangzan101.mika.core.workspace.AtomicFiles
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -71,6 +73,8 @@ class DecisionSettings(
         try {
             AtomicFiles.write(file, cipher.encrypt(bytes), durable = false, temp = tmp)
             mutable.value = next
+            // 和服务商重新保存 Key 一样:换掉的 Key 不再挂着状态,新添的从可用开始
+            KeyPoolManager.shared.register(EXPLICIT_KEY_POOL, KeyPoolManager.shared.parseKeys(key))
         } finally { bytes.fill(0); tmp.delete() }
     }
 
@@ -100,13 +104,13 @@ class DecisionSettings(
         require(valid(normalized, resolvedKey)) { "Invalid decision model configuration" }
         val endpoint = normalized.endpoint.trim()
         val model = normalized.model.trim()
-        // 自己填的 Key 也可能是逗号/分号连起来的几把:只发其中一把,几把时按池轮换;没自己填就借 Gemini 服务商的密钥池
+        // 自己填的 Key 也可能是逗号/分号连起来的几把:只发其中一把,按池轮换,两种协议一样;
+        // 这个池和服务商的池同一套记账(被拒标出来、用成功恢复、可在设置页重新启用)。Google 没自己填就借 Gemini 服务商的密钥池
         val explicitKeys = KeyPoolManager.shared.parseKeys(apiKey)
         val key = explicitKeys.firstOrNull() ?: resolvedKey
         val pool = when {
-            protocol != DecisionProtocol.Google -> null
-            explicitKeys.isEmpty() -> geminiKeyRotation()
-            explicitKeys.size > 1 -> explicitKeyRotation(explicitKeys)
+            explicitKeys.isNotEmpty() -> explicitKeyRotation(explicitKeys)
+            protocol == DecisionProtocol.Google -> geminiKeyRotation()
             else -> null
         }
         return when (protocol) {
@@ -114,26 +118,40 @@ class DecisionSettings(
                 val source = UsageSource("google-decision", "Google", model, UsagePurpose.Other)
                 GoogleDecisionModel(endpoint, key, model,
                     onUsage = { tokens, attempts -> usage.record(source, tokens, attempts) },
-                    keySupplier = pool?.nextKey, onKeyRejected = pool?.onKeyRejected)
+                    keySupplier = pool?.nextKey, keyLedger = pool?.keyLedger)
             }
             DecisionProtocol.SystemOne -> {
                 val source = UsageSource("jev-decision", "Jev", model, UsagePurpose.Other)
                 SystemOneDecisionModel(endpoint, key, model,
-                    onUsage = { tokens, attempts -> usage.record(source, tokens, attempts) })
+                    onUsage = { tokens, attempts -> usage.record(source, tokens, attempts) },
+                    keySupplier = pool?.nextKey, keyLedger = pool?.keyLedger)
             }
         }
     }
 
-    /** 自己填的几把 Key 单独成一个池:现取一把,被拒记账(429 冷却、401/403 耗尽)换下一把。 */
+    /**
+     * 自己填的 Key 单独成一个池,和服务商的池同一套记账:现取一把,被拒(429 冷却、401/403 耗尽)换下一把,用成功了恢复可用;
+     * 池里没有可用的就落回第一把如实报错。
+     */
     private fun explicitKeyRotation(keys: List<String>): ProviderKeyRotation {
         KeyPoolManager.shared.register(EXPLICIT_KEY_POOL, keys)
         return ProviderKeyRotation(
             nextKey = { KeyPoolManager.shared.getActiveKey(EXPLICIT_KEY_POOL) ?: keys.first() },
-            onKeyRejected = { key, retryAfterMs, status ->
-                KeyPoolManager.shared.markRejected(EXPLICIT_KEY_POOL, key, status, retryAfterMs)
-            },
+            keyLedger = KeyPoolManager.shared.ledger(EXPLICIT_KEY_POOL),
         )
     }
+
+    /** 存着的自己填的 Key(几把时逐把列出);借用 Gemini 服务商密钥时为空。 */
+    fun explicitKeys(): List<String> = KeyPoolManager.shared.parseKeys(apiKey())
+
+    /**
+     * 自己填的 Key 里被上游拒绝过(401/403)、这次运行里不再参与轮换的那几把,和服务商详情同一个来源([KeyPoolManager.rejected]);
+     * 借用 Gemini 服务商密钥时被拒的标在那家服务商详情里。
+     */
+    val rejectedKeys: Flow<Set<String>> = KeyPoolManager.shared.rejected.map { it[EXPLICIT_KEY_POOL].orEmpty() }
+
+    /** 让自己填的 Key 里被拒绝过的重新参与轮换,和服务商详情的「重新启用」一样。 */
+    fun reactivateKeys() = KeyPoolManager.shared.reactivate(EXPLICIT_KEY_POOL)
 
     private fun read(): Pair<DecisionConfig, String>? {
         if (!file.isFile) return null

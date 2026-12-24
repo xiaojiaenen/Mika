@@ -37,8 +37,8 @@ class OpenAiImagesModel(
     /** 每个请求都带的头（客户端标识、服务商会话号等，见 [ClientHeaders]）；Key 的头由这里自己加。 */
     private val headers: Map<String, String> = emptyMap(),
     private val keySupplier: (() -> String?)? = null,
-    /** 密钥被上游拒绝(429/401/403)时带上 HTTP 状态码回调;接线处按状态决定冷却(429)还是标耗尽(401/403)。 */
-    private val onKeyRejected: ((key: String, retryAfterMs: Long?, status: Int) -> Unit)? = null,
+    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带上 HTTP 状态码,用成功了报一声(见 [KeyLedger])。 */
+    private val keyLedger: KeyLedger? = null,
 ) : ImageModel {
     override val name: String get() = model
     private val root = baseUrl.trimEnd('/')
@@ -48,7 +48,7 @@ class OpenAiImagesModel(
 
     override suspend fun generate(request: ImageRequest): ImageResponse {
         checkRequest(request)
-        return withKeyRotationOnFailure(::resolveKey, onKeyRejected) { key ->
+        return withKeyRotationOnFailure(::resolveKey, keyLedger) { key ->
             val req = if (request.references.isEmpty()) generationRequest(request, key) else editRequest(request, key)
             val response = HttpSupport.execute(http, req)
             if (response.status !in 200..299) {
@@ -82,10 +82,8 @@ class OpenAiImagesModel(
             openAiSize(request.aspect)?.let { put("size", it) }
         }
         return Request.Builder().url("$root/images/generations")
-            .withHeaders(headers)
-            .apply { if (!key.isNullOrEmpty()) headerOrReject("Authorization", "Bearer $key") }
             .postInference(InferenceProtocol.Chat, payload)
-            .build()
+            .build().withHeaders(headers, key)
     }
 
     private fun editRequest(request: ImageRequest, key: String?): Request {
@@ -100,10 +98,8 @@ class OpenAiImagesModel(
             body.addFormDataPart(field, "reference-${i + 1}.${extensionOf(ref.mime)}", ref.bytes.toRequestBody(type))
         }
         return Request.Builder().url("$root/images/edits")
-            .withHeaders(headers)
-            .apply { if (!key.isNullOrEmpty()) headerOrReject("Authorization", "Bearer $key") }
             .post(body.build())
-            .build()
+            .build().withHeaders(headers, key)
     }
 
     /** OpenAI 的尺寸枚举；标准三档。比例不在表里的模型能力里本来就不会有。 */
@@ -134,38 +130,7 @@ class OpenAiImagesModel(
         return ImageResponse(images, usageOf(rootJson["usage"] as? JsonObject))
     }
 
-    /** 有的服务商返回链接：按 http(s)、大小、文件头校验后读进内存。 */
-    private suspend fun downloadImage(url: String, revisedPrompt: String?): GeneratedImage {
-        val parsed = url.toHttpUrlOrNull() ?: throw ImageError.BadImage("image url is not http(s)")
-        if (parsed.scheme != "http" && parsed.scheme != "https") throw ImageError.BadImage("image url is not http(s)")
-        val req = Request.Builder().url(parsed).get().build()
-        return try {
-            withContext(Dispatchers.IO) {
-                http.newCall(req).execute().use { resp ->
-                    if (!resp.isSuccessful) throw ModelError.Server(resp.code)
-                    val body = resp.body ?: throw ImageError.BadImage("empty image response")
-                    val declared = body.contentLength()
-                    if (declared > MAX_IMAGE_BYTES) throw ImageError.TooLarge(declared)
-                    val out = ByteArrayOutputStream()
-                    body.byteStream().use { input ->
-                        val buf = ByteArray(64 * 1024)
-                        var total = 0L
-                        while (true) {
-                            currentCoroutineContext().ensureActive()
-                            val n = input.read(buf)
-                            if (n < 0) break
-                            total += n
-                            if (total > MAX_IMAGE_BYTES) throw ImageError.TooLarge(total)
-                            out.write(buf, 0, n)
-                        }
-                    }
-                    decodeImage(out.toByteArray(), revisedPrompt)
-                }
-            }
-        } catch (e: IOException) {
-            throw HttpSupport.networkError(http, req, e)
-        }
-    }
+    private suspend fun downloadImage(url: String, revisedPrompt: String?): GeneratedImage = downloadImageUrl(http, url, revisedPrompt)
 
     /** 服务商报的用量口径不完全一样：OpenAI 是 input/output_tokens，兼容服务有时用 prompt/completion_tokens。 */
     private fun usageOf(el: JsonObject?): Usage? {

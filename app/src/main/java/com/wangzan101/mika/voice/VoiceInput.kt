@@ -188,7 +188,7 @@ class VoiceInput(
                     val pool = providers.keyRotation(provider.id)
                     withKeyRotationOnFailure(
                         pool?.nextKey ?: { providers.providerKeys(provider.id).firstOrNull() },
-                        pool?.onKeyRejected,
+                        pool?.keyLedger,
                     ) { key ->
                         transcriber(provider).transcribe(provider, key, spec.model, spec.method, wav, iso)
                     }

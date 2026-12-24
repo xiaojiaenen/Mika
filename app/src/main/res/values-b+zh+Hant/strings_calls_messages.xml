@@ -108,7 +108,6 @@
     <string name="calls_msg_standby_start_on_calls_page">請在電話頁面啟動背景待命</string>
     <string name="calls_msg_standby_starting">背景待命正在啟動</string>
     <string name="calls_msg_unobserved_call">Android 正在通話，但 Mika 尚未收到該通話的回呼</string>
-    <string name="calls_msg_verify_audio_first">請先確認目前模式的雙向通話音訊</string>
     <string name="calls_msg_auto_list_empty">自動接聽名單為空</string>
     <string name="calls_msg_device_audio_not_ready">裝置通話音訊尚未準備好</string>
     <string name="calls_msg_configuring">AI 電話正在設定</string>
@@ -187,14 +186,11 @@
     <string name="calls_msg_delete_in_catalog">請在語音模型目錄中刪除即時模型</string>
     <string name="calls_msg_voice_profile_deleted">即時語音設定已刪除</string>
     <string name="calls_msg_voice_profile_unavailable_check">即時語音設定無法使用，請檢查憑證</string>
-    <string name="calls_msg_voice_connected">已連線至即時語音服務；手機雙向音訊仍需透過測試通話驗證</string>
+    <string name="calls_msg_voice_connected">已連線至即時語音服務</string>
     <string name="calls_msg_voice_auth_invalid">憑證或服務權限無效</string>
     <string name="calls_msg_voice_rate_limited">即時語音服務請求過於頻繁</string>
     <string name="calls_msg_voice_timeout">即時語音服務連線逾時</string>
     <string name="calls_msg_voice_connect_failed">無法連線至即時語音服務</string>
-    <string name="calls_msg_pick_listen_model">請先選擇通話的聽寫模型</string>
-    <string name="calls_msg_audio_verified">已記錄本機雙向音訊驗證</string>
-    <string name="calls_msg_audio_verify_canceled">已取消雙向音訊驗證，自動接聽已關閉</string>
     <string name="calls_msg_profiles_unreadable">無法讀取即時語音設定</string>
     <string name="calls_msg_credentials_incomplete">即時語音憑證不完整</string>
     <string name="calls_msg_new_profile_for_provider">請為其他服務供應商新建設定</string>

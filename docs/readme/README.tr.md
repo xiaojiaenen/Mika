@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 6d96cde7318e -->
+<!-- translated-from: README.md @ 4826ee1853c8 -->
 <div align="center">
 
 <img src="../media/logo.png" alt="Mika" width="88" />
@@ -9,15 +9,16 @@
 
 Uygulamaları kullanır, web'de gezinir, kod çalıştırır, görsel ve video üretir, aramaları yanıtlar ve arama yapar, telefonundaki verileri okur ve yazar. İşi gizli bir arka plan ekranında yapar, böylece sen telefonunu her zamanki gibi kullanmaya devam edersin.
 
-<a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/badge/Download%20APK-Android%2010%2B-2ea043?style=for-the-badge&logo=android&logoColor=white" alt="APK'yı indir" /></a> <a href="#üç-adımda-başla"><img src="https://img.shields.io/badge/Hemen%20başla-↓-555?style=for-the-badge" alt="Hemen başla" /></a> <a href="../README.en.md"><img src="https://img.shields.io/badge/Belgeler-Rehber-555?style=for-the-badge" alt="Belgeler" /></a>
+<a href="https://github.com/wangzan101/Mika/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/download.tr.dark.svg" /><img src="../media/readme/download.tr.light.svg" height="102" alt="APK'yı indir" /></picture></a>&nbsp;<a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/star.tr.dark.svg" /><img src="../media/readme/star.tr.light.svg" height="102" alt="Star" /></picture></a>
+
+<sub>Android 10+ · Açık kaynak ve ücretsiz · Sunucu yok · Root yok</sub><br/>
+<sub><a href="#üç-adımda-başla">Hemen başla ↓</a> · <a href="../README.en.md">Belgeler</a></sub>
 
 <a href="https://github.com/wangzan101/Mika"><img src="https://img.shields.io/github/stars/wangzan101/Mika?style=flat&logo=github&label=Star&color=FFD700" alt="Star" /></a> <a href="https://github.com/wangzan101/Mika/releases"><img src="https://img.shields.io/github/downloads/wangzan101/Mika/total?label=downloads&color=2ea043" alt="indirmeler" /></a> <a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/github/v/release/wangzan101/Mika?include_prereleases&label=version" alt="sürüm" /></a> <a href="https://trendshift.io/repositories/326940#achievements"><img src="https://img.shields.io/badge/Trendshift-%231%20Kotlin%20daily%20%26%20weekly-555" alt="Trendshift: günün ve haftanın 1 numaralı Kotlin reposu" /></a>
 
-<sub>Açık kaynak ve ücretsiz · Sunucu yok · Root yok</sub>
-
 <img src="../media/readme/hero.webp" width="100%" alt="Mika tanıtım animasyonu: Mika logosu ve &quot;telefonunda yaşayan yapay zekâ asistanı&quot; sözüyle açılır; ardından &quot;yakındaki üç bubble tea dükkânını karşılaştır ve tablo yap&quot; de, sen telefonunda gezinmeye devam ederken Mika arka plan ekranında bir yemek siparişi uygulaması açar, dükkânları tek tek karşılaştırır ve bir tablo teslim eder; ardından üç gerçek ekran kaydı: web'de iki telefonu tablo hâlinde karşılaştırmak, Xiaohongshu'da görülen üç kafeyi Dianping'e kaydetmek ve bir faturanın grafiğini çizmek; son olarak yapabildiği sekiz tür iş" />
 
-[English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · Türkçe · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · Türkçe · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [ئۇيغۇرچە](README.ug.md) · [Uyghurche](README.ug-Latn.md)
 
 </div>
 
@@ -73,9 +74,9 @@ Söylemen yeterli. Aşağıdakilerin hepsi bir test telefonundan gerçek ekran k
 - **Uygulamalar**: "Grupta bugün neler konuşulduğunu özetle"; Mika'yı varsayılan dijital asistan yap ve o anki ekranla çağırmak için güç düğmesine uzun bas <sub>(her uygulamayla çalışır, root ve uygulama başına entegrasyon gerekmez; girişler, doğrulama kodları ve ödemeler sana bırakılır)</sub>
 - **Web**: "İnsanların bu kulaklıklar hakkında ne dediğine bak, artılarını ve eksilerini özetle", "Bu makalenin PDF'ini indir ve Türkçeye çevir" <sub>(yerleşik, masaüstü sınıfı bir tarayıcı: oturumunu açık tutar, indirir ve yükler)</sub>
 - **Dosyalar**: "Bu kaydı yazıya dök ve toplantı notuna çevir", "Bu ekran görüntülerindeki tabloları tek bir Excel tablosunda birleştir" <sub>(her sohbetin Python, Node ve shell çalıştıran bir Linux sandbox'ı var)</sub>
-- **Üret**: bir fotoğraf gönder, "arka planı bir plajla değiştir"; "bu fotoğraftan 5 saniyelik bir video yap" <sub>(görseller OpenAI veya Gemini ile, videolar Volcengine Ark Seedance ile, hepsi kendi anahtarınla)</sub>
-- **Aramalar**: "Tamirciyi ara ve yarın klimayı tamire saat kaçta gelebileceğini sor"; bir aramadan sonra takip mesajı taslağı hazırla <sub>(Standart modda konuşma tanıma → sohbet modeliniz → konuşma sentezi, istediğiniz modellerle; ya da OpenAI Realtime veya Volcengine Ark Doubao ile Gerçek zamanlı mod)</sub>
-- **Telefon verileri**: "Yarınki toplantıyı 4'e al ve davet edilen herkese mesaj at", "Az önceki doğrulama kodu neydi?", "Rahatsız Etmeyin'i aç ve yarın 7'de kapat" <sub>(silmeden ya da mesaj atmadan önce sana sorar)</sub>
+- **Üret**: bir fotoğraf gönder, "arka planı bir plajla değiştir"; "bu fotoğraftan 5 saniyelik bir video yap" <sub>(görseller OpenAI veya Gemini ile, videolar Volcengine Ark Seedance veya OpenAI ile, hepsi kendi anahtarınla)</sub>
+- **Aramalar**: "Tamirciyi ara ve yarın klimayı tamire saat kaçta gelebileceğini sor"; bir aramadan sonra takip mesajı taslağı hazırla <sub>(Standart modda konuşma tanıma → sohbet modeliniz → konuşma sentezi, istediğiniz modellerle; ya da OpenAI Realtime, Volcengine Ark Doubao veya Google Gemini Live ile Gerçek zamanlı mod)</sub>
+- **Telefon verileri**: "Yarınki toplantıyı 4'e al ve davet edilen herkese mesaj at", "Az önceki doğrulama kodu neydi?", "Rahatsız Etmeyin'i aç ve yarın 7'de kapat"
 - **Otomasyon**: "Bu alışveriş uygulamalarında günlük girişlerimi yap, bundan sonra da her gün 8'de", "Bunun fiyatı 50 dolardan fazla düşünce bana haber ver"
 - **Mini uygulamalar**: "Bana su içme takipçisi yap", "Bu hafta ne kadar su içtim?" <sub>(Mika'nın sohbette yaptığı küçük araçlar; her birinin kendi verisi ve ekranı var, zamanlanmış görevler ve hatırlatıcılar da bunlara kayıt ekleyebilir)</sub>
 
@@ -85,6 +86,20 @@ Söylemen yeterli. Aşağıdakilerin hepsi bir test telefonundan gerçek ekran k
 <tr>
 <td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="WeChat'te Mika'ya &quot;GitHub'da wangzan101/Mika'nın kaç yıldızı olduğuna bak ve bana ekran görüntüsü gönder&quot; yazmak; Mika arka planda bakar ve metni ve ekran görüntüsünü WeChat'e geri gönderir" /><br/><b>Dışarıda mısın? WeChat'ten tek satır gönder</b><br/><sub>Sonuçlar WeChat'e geri gelir; Feishu da olur</sub></td>
 <td align="center" width="74%"><img src="../media/readme/remote-computer.webp" width="700" alt="Solda bilgisayardaki Claude bir görevi tek cümleyle devrediyor; sağda telefondaki Mika arka plan ekranında bir SUV satış grafiği açıyor ve sonuç bilgisayara geri dönüyor" /><br/><b>Bilgisayarındaki AI ajanları ona görev verebilir</b><br/><sub>Claude Code veya Codex'te tek cümle, iş telefonda yapılır (<a href="../computer.en.md">Mika'yı bilgisayardan kullanmak</a>)</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<th colspan="2" align="center">🤖 Any AI product can call Mika</th>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-doubao.webp" width="360" alt="In Doubao, say &quot;use Mika MCP, open Settings and look up this phone's model&quot;; Mika opens Settings in the background and replies with the model, system, chip, memory and storage" /><br/><b>Doubao</b><br/><sub>"Open Settings and tell me this phone's model"</sub></td>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-workbuddy.webp" width="360" alt="In WorkBuddy, say &quot;use Mika MCP to open Xiaohongshu and see what's there&quot;; Mika opens the app and lists the posts on the feed" /><br/><b>WorkBuddy</b><br/><sub>"Open Xiaohongshu and see what's there"</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-today.webp" width="180" alt="In Today, say &quot;open the first three jobs and just say hi&quot;; Mika opens each job on the app, greets the recruiter and moves on, then reports all three as delivered" /><br/><b>Today</b><br/><sub>"Open the first three jobs and say hi"</sub></td>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-manus.webp" width="180" alt="In Manus, ask to send a message to a test group; Mika opens WeChat, finds the group, sends the message and confirms it appeared" /><br/><b>Manus</b><br/><sub>"Send a message to the test group on WeChat"</sub></td>
 </tr>
 </table>
 
@@ -122,7 +137,7 @@ Sonra şunu söylemeyi dene: "Yarın sabah 9:40 ve 10:00 için alarm kur".
 - **Genişletmeler**: MCP sunucuları (Notion, GitHub ve daha fazlası, rehberli kurulumla) ve eklentiler; bir Feishu botu ([Feishu](../feishu.en.md)).
 - **Her adımı gör**: her adımda neye dokunduğunu ve ne yazdığını yeniden oynat; güne ve sağlayıcıya göre token kullanımı.
 
-Mika varsayılan olarak **Sorma modunda (Ask mode)** çalışır: yalnızca para harcamadan önce (sipariş verme, ödeme) sana sorar, diğer her şeyi doğrudan yapar. İstersen **Otonom moda (Autonomous mode)** geçebilirsin ([Sorma ve Otonom modlar](../modes.en.md)). Her özelliğin ayrıntıları için [ayrıntılı özelliklere](../features.en.md) bak.
+Mika varsayılan olarak **otonom modda** çalışır ve her şeyi doğrudan yapar; Ayarlar › Telefon kontrolü'nden kapatırsan ödeme, arama, uygulama kaldırma veya sıfırlamadan önce sana sorar ([Mika'nın önce sorduğu şeyler](../modes.en.md)). Her özelliğin ayrıntıları için [ayrıntılı özelliklere](../features.en.md) bak.
 
 <details>
 <summary>Yerleşik kullanım bilgisi olan uygulamalar ve web siteleri (listede olmayanlar da çalışır)</summary>
@@ -136,13 +151,13 @@ Tam liste, İngilizce README'deki [And more](../../README.md#and-more) bölümü
 
 Yerleşik sağlayıcı ön ayarlarının ve "Custom" (Özel) ile bağlanabilen API türlerinin tam listesi İngilizce README'deki [And more](../../README.md#and-more) bölümünde ve kodla birlikte otomatik olarak güncelleniyor.
 
-Anahtar kullanmadan bir ChatGPT (Plus / Pro), xAI / Grok veya OpenRouter hesabıyla da giriş yapabilirsin. Model ekleme adımları ve her girişle ilgili bilinmesi gerekenler [modeller ve giriş](../models.en.md) sayfasında.
+Anahtar kullanmadan bir ChatGPT (Go / Plus / Pro / Business), xAI / Grok veya OpenRouter hesabıyla da giriş yapabilirsin. Model ekleme adımları ve her girişle ilgili bilinmesi gerekenler [modeller ve giriş](../models.en.md) sayfasında.
 
 </details>
 
 ## Hangi telefonlar
 
-Sohbet, web ve dosyalar Android 10'dan itibaren çalışır; uygulamaları kullanmak için Android 12 gerekir ve **Android 14+ önerilir**. Telefonunun yeterli olup olmadığından emin değil misin? Settings › Advanced › Recovery & repair › **Compatibility self-check** (Ayarlar › Kurtarma ve onarım › Uyumluluk öz kontrolü) çalıştır: yaklaşık bir dakika sürer ve sonuçları tek dokunuşla [bize gönderebilirsin](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml).
+Sohbet, web ve dosyalar Android 10'dan itibaren çalışır; uygulamaları kullanmak için Android 12 gerekir ve **Android 14+ önerilir**. Telefonunun yeterli olup olmadığından emin değil misin? Settings › Advanced › **Compatibility self-check** (Ayarlar › Telefon kontrolü › Uyumluluk öz kontrolü) çalıştır: yaklaşık bir dakika sürer ve sonuçları tek dokunuşla [bize gönderebilirsin](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml).
 
 <details>
 <summary>Ayrıntılı gereksinimler</summary>
@@ -158,9 +173,9 @@ Sohbet, web ve dosyalar Android 10'dan itibaren çalışır; uygulamaları kulla
 
 ## Gizlilik ve güvenlik
 
-- **Mika sunucusu yok**: söylediklerin ve ekranındakiler yalnızca kurduğun model sağlayıcısına gider; API anahtarları ve anılar telefonda şifreli saklanır, sohbetler ve çalışma kayıtları cihazda kalır, güncelleme kontrolleri yalnızca GitHub'a ve Hakkında'da listelenen güncelleme aynalarına bağlanır (varsayılan olarak açık; düzenleyebilir ya da kapatabilirsin).
-- Hafıza yalnızca açıkça söylediğin tercihleri ve iş yapma biçimlerini tutar; bunları görebilir, düzenleyebilir ya da silebilirsin. Şifreler, doğrulama kodları ve kart numaraları asla saklanmaz.
-- Üçüncü taraf uygulamaları ve web sitelerini otomatik olarak kullanmak onların kullanım koşullarına aykırı olabilir, bu yüzden kendi muhakemeni kullan. Önemli işler için Sorma modunu kullan ve sonuçları kontrol et ([sorumluluk reddi](../disclaimer.en.md)). WeChat gibi uygulamaların kendi risk denetimleri vardır; otomatik kullanıldıklarında güvenlik uyarısı gösterebilir veya girişi kısıtlayabilirler: hızı makul tut ve önemli hesaplarda dikkatli ol.
+- **Mika sunucusu yok**: söylediklerin ve ekranındakiler yalnızca kurduğun model sağlayıcısına gider; API anahtarları telefonda şifreli saklanır; anılar, sohbetler ve çalışma kayıtları cihazda kalır (telefon değiştirirken Android yedeği ve cihaz aktarımı bunları anahtarlar hariç taşır), güncelleme kontrolleri yalnızca GitHub'a ve Hakkında'da listelenen güncelleme aynalarına bağlanır (varsayılan olarak açık; düzenleyebilir ya da kapatabilirsin).
+- Hafıza yalnızca açıkça söylediğin tercihleri ve iş yapma biçimlerini tutar; bunları görebilir, düzenleyebilir ya da silebilirsin. Şifreler, kodlar ve kart numaraları yalnızca hatırlamasını istediğinde saklanır.
+- Üçüncü taraf uygulamaları ve web sitelerini otomatik olarak kullanmak onların kullanım koşullarına aykırı olabilir, bu yüzden kendi muhakemeni kullan. Önemli işler için sonuçları kontrol et ([sorumluluk reddi](../disclaimer.en.md)). WeChat gibi uygulamaların kendi risk denetimleri vardır; otomatik kullanıldıklarında güvenlik uyarısı gösterebilir veya girişi kısıtlayabilirler: hızı makul tut ve önemli hesaplarda dikkatli ol.
 
 <details>
 <summary><b>SSS</b></summary>
@@ -208,7 +223,7 @@ flowchart LR
 - **Sorun bildir**: [bir issue aç](https://github.com/wangzan101/Mika/issues/new/choose); uygulamadaki About › Send feedback (Hakkında › Geri bildirim gönder) tanılama bilgisi ekleyebilir
 - **Katkıda bulun**: başlamanın en kolay yolu bir uygulama ya da web sitesi için kullanım bilgisi eklemek (düz metin, kod gerekmez); kod katkıları da memnuniyetle karşılanır, bkz. [katkı rehberi](../../.github/CONTRIBUTING.md)
 
-<p align="center">⭐ Mika sana zaman kazandırıyorsa ona bir yıldız ver; daha fazla insanın onu bulmasına yardımcı olur.</p>
+<p align="center"><a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/star-card.tr.dark.svg" /><img src="../media/readme/star-card.tr.light.svg" width="640" alt="Mika sana zaman kazandırıyorsa ona bir yıldız ver; daha fazla insanın onu bulmasına yardımcı olur." /></picture></a></p>
 
 ## Yıldız geçmişi
 

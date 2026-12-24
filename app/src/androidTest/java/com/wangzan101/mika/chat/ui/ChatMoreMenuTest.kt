@@ -16,7 +16,7 @@ class ChatMoreMenuTest {
     @Test fun exportEntryOpensExportWhenTheConversationHasMessages() {
         var exports = 0
         compose.setContent {
-            MikaTheme { ChatMoreMenu(null, {}, {}, {}, {}, onExport = { exports++ }, bare = true) }
+            MikaTheme { ChatMoreMenu(null, {}, {}, {}, onExport = { exports++ }, bare = true) }
         }
         compose.onNodeWithTag("chat-more").performClick()
         compose.onNodeWithTag("chat-menu-export").performClick()
@@ -26,7 +26,7 @@ class ChatMoreMenuTest {
 
     @Test fun noExportEntryForAnEmptyConversation() {
         compose.setContent {
-            MikaTheme { ChatMoreMenu(null, {}, {}, {}, {}, onExport = null, bare = true) }
+            MikaTheme { ChatMoreMenu(null, {}, {}, {}, onExport = null, bare = true) }
         }
         compose.onNodeWithTag("chat-more").performClick()
         compose.onNodeWithTag("chat-menu-call-settings").assertExists()

@@ -1,6 +1,5 @@
 package com.wangzan101.mika.core.miniapp
 
-import kotlinx.serialization.json.JsonPrimitive
 import java.time.ZoneId
 
 /** 清单补丁里的 move：[table] 表的列 [from] 改名为 [to]。迁移按这个改列名，不靠猜。 */
@@ -168,12 +167,11 @@ object SchemaDiff {
 
     /**
      * 新加的列给旧行补的值：常量缺省值照 [Values.defaultOf] 换算（不合法就抛，迁移整体回滚）；
-     * time 的 "now"、date 的 "today" 指写入那一刻，旧行不知道，留空不编造。
+     * 随写入时刻变的缺省值（time 的 "now"、"today"，date 的 "today"，见 [Values.defaultDependsOnNow]）指写入那一刻（或那天），
+     * 旧行不知道，留空不编造。
      */
     private fun backfill(d: ColumnDecl, zone: ZoneId): Any? {
-        val dflt = d.default ?: return null
-        val text = (dflt as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()
-        if ((d.type == ColType.time && text == "now") || (d.type == ColType.date && text == "today")) return null
+        if (d.default == null || Values.defaultDependsOnNow(d, zone)) return null
         // 走到这里的缺省值和「现在」无关，nowMs 用不上
         return Values.defaultOf(d, nowMs = 0L, zone = zone)
     }

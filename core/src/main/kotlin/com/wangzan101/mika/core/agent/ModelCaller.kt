@@ -48,9 +48,15 @@ internal class ModelCaller(
     private val trace: RunTrace? = null,
     /** 主模型的备援(项目 3):主模型这一步失败且 [Failover] 说换,就按序接手;默认没有,行为和原来一样。 */
     private val fallbacks: List<ChatModel> = emptyList(),
-    /** 与主模型链平行的服务商 ID，用来判断每日预算是否适用于备援。 */
-    private val chainProviderIds: List<String?> = emptyList(),
 ) {
+    /**
+     * 这次请求放不放开并行工具调用,按这次发出去的工具定:里面有作用在屏幕上的工具(手机、网页)就保持每轮一个调用——
+     * 主循环对屏幕动作每轮只执行第一个,其余回 parallel_tool_call_skipped,放开了模型会一次写好几个动作、白写还以为做了;
+     * 没有屏幕工具、又有可并行的只读工具时才放开,让模型一轮里并发查资料、读文件。
+     */
+    internal fun parallelToolCalls(specs: List<ToolSpec>): Boolean =
+        specs.none { tools.surfaceOf(it.name) != null } && specs.any { tools.parallelSafe(it.name) }
+
     /** 每个模型一份压缩状态:各自的上下文、各自发出的那份历史,轻量模型那次压缩不连累主模型的请求前缀。 */
     private val compressors = java.util.IdentityHashMap<ChatModel, ContextCompressor>()
     private fun compressorFor(m: ChatModel) =
@@ -68,6 +74,8 @@ internal class ModelCaller(
     /** 本任务里主模型最初的错误、和每个链上模型先犯的错误(整条链失败时的说法用,MK-1 第 2 批);[reset] 清空。 */
     private var headError: ModelError? = null
     private val trialLog = ArrayList<Pair<Int, ModelError>>()
+    /** 本任务里因限流冷却先跳过、还没回头问的链上下标([ModelRetry.skipCooling]);[reset] 清空。 */
+    private val skippedCooling = ArrayList<Int>()
 
     /** 最近一次主模型调用实际用的模型:切到备援后就是备援;[routed] 按它记账。 */
     var lastMainUsed: ChatModel = model
@@ -98,6 +106,7 @@ internal class ModelCaller(
         chainIndex = 0
         headError = null
         trialLog.clear()
+        skippedCooling.clear()
         lastMainUsed = model
         compressors.values.forEach { it.forget() }
         producers.clear()
@@ -149,30 +158,28 @@ internal class ModelCaller(
             complete(history, specs, picked.asPool(), RetryPolicy.NONE, step, onText)
         } catch (e: CancellationException) {
             throw e
-        } catch (e: ModelError.TaskBudgetExceeded) {
-            // 整个运行共用一份预算；轻量失败后不能再改问主模型。
-            throw e
         } catch (e: Exception) {
             // Key、额度、模型名、请求本身不对,重试也没用:本任务余下的步都用主模型
-            if (e is ModelError.Auth || e is ModelError.IllegalHeader || e is ModelError.QuotaExceeded || e is ModelError.DailyBudgetExceeded || e is ModelError.ModelNotFound ||
+            if (e is ModelError.Auth || e is ModelError.IllegalHeader || e is ModelError.QuotaExceeded || e is ModelError.ModelNotFound ||
                 e is ModelError.ModelNotAvailable || e is ModelError.ToolsUnsupported ||
                 e is ModelError.ChatGptLimitReached || e is ModelError.ChatGptNotEligible || e is ModelError.SignInExpired || e is ModelError.AccountPlanNotAllowed ||
                 e is ModelError.GroupUnavailable || e is ModelError.GroupExhausted ||
                 (e is ModelError.Server && e.status in 400..499)) r.disable()
             null
         }
-        val first = light?.first?.parts?.firstActionCall()
-        if (light != null && first != null && !needsMain(first)) return light
+        val actions = light?.first?.parts?.actionCalls().orEmpty()
+        val blocked = actions.firstOrNull(::needsMain)
+        if (light != null && actions.isNotEmpty() && blocked == null) return light
         r.noteTrouble()
         val reply = light?.first
         val used = light?.second
         val text = reply?.parts?.filterIsInstance<Part.Text>()?.joinToString("") { it.text }?.trim().orEmpty()
         emit(RunEvent.ModelReply(
-            now(), step, RunEvent.clip(Redactor.text(text)), first?.name, first?.let { Redactor.args(tools.verb(it.name), it.argsJson, secretField = true) },
+            now(), step, RunEvent.clip(Redactor.text(text)), blocked?.name, blocked?.let { Redactor.args(tools.verb(it.name), it.argsJson, secretField = true) },
             reply?.usage?.inputTokens, reply?.usage?.outputTokens, reply?.usage?.cachedInputTokens, now() - asked,
             used?.name ?: picked.name, ROLE_LIGHT_REJECTED, group = r.groupOf(picked),
         ))
-        emit(RunEvent.State(now(), "light_to_main", first?.name ?: if (light == null) "light_error" else "no_tool"))
+        emit(RunEvent.State(now(), "light_to_main", blocked?.name ?: if (light == null) "light_error" else "no_tool"))
         onText?.invoke("")
         restarted(now())
         return askRouted(history, specs, step, onText = onText)
@@ -192,6 +199,7 @@ internal class ModelCaller(
      * 问 [using](默认主模型):发出的是给它看的那份历史([viewFor])压缩后的副本。
      * 问主模型时走主模型链:[complete] 放弃(重试耗尽或不可重试)且 [Failover] 说换,就换链上下一个再问;
      * 链用完、或 [Failover] 说不换,原样抛出,失败说法和没有备援时一样。问别的模型照旧单发。
+     * 链上的模型还在限流冷却时先跳过、问后面的,规则和前台 [RetryingChatModel] 共用 [ModelRetry.skipCooling]。
      */
     suspend fun ask(history: List<Message>, specs: List<ToolSpec>, step: Int, using: ChatModel = model, onText: ((String) -> Unit)? = null): ModelReply =
         askRouted(history, specs, step, using, onText).first
@@ -206,6 +214,15 @@ internal class ModelCaller(
         // 后面的步直接由备援起问,主模型的错不在手边,靠这份记录才拼得回整条链的说法。
         while (true) {
             val current = chain[chainIndex]
+            // 和前台同一条规则([ModelRetry.skipCooling]):它还在限流冷却、要等的超过换模型的门槛,
+            // 后面还没问过的里有不用等这么久的,先问后面的;后面的都没答出来再回头问它
+            val untried = (chainIndex + 1 until chain.size).filter { i -> trialLog.none { it.first == i } }
+            if (ModelRetry.skipCooling(current.name, untried.map { chain[it].name })) {
+                skippedCooling += chainIndex
+                emit(RunEvent.State(now(), "model_switch", "${current.name} -> ${chain[untried.first()].name} cooling"))
+                chainIndex = untried.first()
+                continue
+            }
             try {
                 val result = complete(
                     viewFor(history, current), specs, current.asPool(), retry, step, onText,
@@ -216,7 +233,11 @@ internal class ModelCaller(
             } catch (e: ModelError) {
                 if (trialLog.none { it.first == chainIndex }) trialLog += chainIndex to e
                 if (chainIndex == 0 && headError == null) headError = e
-                val next = Failover.nextIndex(e, chainIndex, chainProviderIds, chain.size) ?: throw terminalError(e)
+                val next = Failover.nextIndex(e, chainIndex, chain.size)
+                    // 链走到头:回头问因冷却跳过的,这个错误允许换到它才换
+                    ?: skippedCooling.firstOrNull { Failover.nextIndex(e, it - 1, it + 1) == it }
+                        ?.also { skippedCooling.remove(it) }
+                    ?: throw terminalError(e)
                 onText?.invoke("")
                 emit(RunEvent.State(now(), "model_switch", "${current.name} -> ${chain[next].name} ${RetryPolicy.label(e)}"))
                 chainIndex = next
@@ -224,13 +245,8 @@ internal class ModelCaller(
         }
     }
 
-    /** 链上不再换了,决定交出哪个错误:预算错误原样;只试过一个模型原样;试过整条链包成 [ModelError.ChainFailed]。 */
+    /** 链上不再换了,决定交出哪个错误:只试过一个模型原样;试过整条链包成 [ModelError.ChainFailed]。 */
     private fun terminalError(e: ModelError): ModelError {
-        // 当前错误就是预算错误时以它为准;否则链上较早的预算错误优先于包装(审 T-1112-74a8f2 D1):预算错误不包 ChainFailed,原样交出
-        if (e is ModelError.TaskBudgetExceeded || e is ModelError.DailyBudgetExceeded) return e
-        trialLog.map { it.second }.firstOrNull {
-            it is ModelError.TaskBudgetExceeded || it is ModelError.DailyBudgetExceeded
-        }?.let { return it }
         return if (trialLog.size < 2) e
         else ModelError.ChainFailed(headError ?: e, trialLog.map { (index, err) -> chain[index].name to err })
     }
@@ -342,8 +358,8 @@ internal class ModelCaller(
                 val sentAt = now()
                 lastRetryWaitMs = clock.firstAttemptAt?.let { sentAt - it } ?: 0L
                 if (clock.firstAttemptAt == null) clock.firstAttemptAt = sentAt
-                // 主循环每轮只执行第一个工具调用(其余回 parallel_tool_call_skipped):请适配器在支持的协议上关掉并行调用
-                suspend fun invokeModel(): ModelReply = withContext(SingleToolCall()) {
+                val mode = if (parallelToolCalls(specs)) kotlin.coroutines.EmptyCoroutineContext else SingleToolCall()
+                suspend fun invokeModel(): ModelReply = withContext(mode) {
                     val prompt = promptTransform?.invoke(systemPrompt) ?: systemPrompt
                     if (onText == null) using.complete(prompt, sent.messages, specs)
                     else if (using is StreamingChatModel) using.completeStreaming(prompt, sent.messages, specs, onText)

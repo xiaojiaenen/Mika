@@ -28,6 +28,22 @@ class ChannelTextTest {
         assertEquals(emptyList<String>(), ChannelText.split("  ", maxLen = 2000))
     }
 
+    /** 在换行处切开时,下一条开头那一行的缩进(代码、堆栈)留着;中间的空行照旧去掉。 */
+    @Test fun splitAtLineBreakKeepsNextLineIndent() {
+        assertEquals(listOf("x".repeat(40), "    y = 1"), ChannelText.split("x".repeat(40) + "\n    y = 1", maxLen = 45))
+        assertEquals(listOf("x".repeat(40), "  y = 1"), ChannelText.split("x".repeat(40) + "\n\n  \n  y = 1", maxLen = 45))
+        // 在空格处切开时(没有换行),下一条开头的空格照旧去掉
+        assertEquals(listOf("a".repeat(40), "b".repeat(10)), ChannelText.split("a".repeat(40) + "   " + "b".repeat(10), maxLen = 45))
+    }
+
+    /** 只有纯文本渠道保留缩进;Markdown 渠道切口不补围栏,行首缩进可能被当成格式,照旧去掉。 */
+    @Test fun prepareKeepsIndentOnlyForPlainText() {
+        val text = "x".repeat(40) + "\n    y = 1"
+        assertEquals(listOf("x".repeat(40), "    y = 1"), ChannelText.prepare(text, ChannelMarkup.Plain, 45))
+        assertEquals(listOf("x".repeat(40), "y = 1"), ChannelText.prepare(text, ChannelMarkup.Markdown, 45))
+        assertEquals(listOf("x".repeat(40), "y = 1"), ChannelText.prepare(text, ChannelMarkup.SlackMrkdwn, 45))
+    }
+
     @Test fun markdownIsConvertedPerChannel() {
         val md = "## 标题\n**粗体** 和 *斜体*,~~删掉~~,见 [文档](https://x.dev/a?b=1&c=2)\n- 第一项\n> 引用\n`a*b*c`\n```kotlin\nval x = 1 < 2\n```"
 

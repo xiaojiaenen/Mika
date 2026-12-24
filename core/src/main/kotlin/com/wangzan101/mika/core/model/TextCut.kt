@@ -11,3 +11,10 @@ fun String.wholeEnd(from: Int, max: Int): Int {
     val end = from + max.coerceIn(0, (length - from).coerceAtLeast(0))
     return if (end - 1 > from && end < length && this[end - 1].isHighSurrogate() && this[end].isLowSurrogate()) end - 1 else end
 }
+
+/** 取末尾至多 [max] 个 UTF-16 单元,起点落在一对代理中间时进一格(与 [takeWhole] 对称)。 */
+fun String.takeLastWhole(max: Int): String {
+    val start = length - max.coerceIn(0, length)
+    val whole = if (start in 1 until length && this[start].isLowSurrogate() && this[start - 1].isHighSurrogate()) start + 1 else start
+    return substring(whole)
+}

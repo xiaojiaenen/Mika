@@ -1,13 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="channel_group_section_title">Servidores y grupos</string>
-    <string name="channel_group_section_note">Desactivado por defecto. Si lo activas, Mika solo responde en un grupo o canal de servidor cuando alguien lo menciona, y responde ahí mismo.</string>
     <string name="channel_group_allow_title">Permitir menciones en servidores y grupos</string>
-    <string name="channel_group_allow_sub">Deja que Mika responda en grupos o canales cuando lo etiqueten</string>
     <string name="channel_group_anyone_title">Permitir a cualquiera al mencionar</string>
-    <string name="channel_group_anyone_sub">Desactivado: en los grupos solo tú puedes llamar a Mika. Activado: cualquiera del grupo puede chatear con Mika mencionándolo, pero Mika no usará tu teléfono ni tus datos personales para esa persona.</string>
+    <string name="channel_group_anyone_sub">Los demás solo pueden chatear; no pueden usar tu teléfono ni tu información personal.</string>
     <string name="channel_group_phone_others_title">Permitir tareas del teléfono a otros</string>
-    <string name="channel_group_phone_others_sub">Desactivado: los demás solo pueden chatear y buscar cosas en internet. Activado: también pueden hacer que Mika use tu teléfono, igual que tú.</string>
     <string name="channel_group_phone_warn_title">¿Permitir que otros controlen tu teléfono?</string>
     <string name="channel_group_phone_warn_body">Cualquiera del grupo que mencione a Mika podrá abrir apps y hacer tareas en tu teléfono y ver los resultados, y Mika podrá usar tus datos guardados para esa persona. Actívalo solo en grupos pequeños de confianza. Los mensajes de grupo nunca desbloquean tu pantalla.</string>
     <string name="channel_group_phone_warn_confirm">Permitir</string>

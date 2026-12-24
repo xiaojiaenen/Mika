@@ -1,18 +1,35 @@
 package com.wangzan101.mika.backup
 
+import com.wangzan101.mika.cap.sandbox.SharedFile
+import com.wangzan101.mika.chat.ConversationStore
+import com.wangzan101.mika.chat.KeptFiles
 import com.wangzan101.mika.chat.ProjectEnvStore
+import com.wangzan101.mika.core.agent.Turn
+import com.wangzan101.mika.core.export.ExportPackage
 import com.wangzan101.mika.core.learn.memory.TaskMemory
 import com.wangzan101.mika.core.learn.memory.TaskMemoryStep
 import com.wangzan101.mika.memory.TaskMemoryFile
 import com.wangzan101.mika.settings.AesGcmKeyCipher
 import com.wangzan101.mika.settings.KeyCipher
+import com.wangzan101.mika.settings.ImageModelSettings
 import com.wangzan101.mika.settings.McpServerStore
+import com.wangzan101.mika.settings.ProviderConfig
+import com.wangzan101.mika.settings.ProviderHttpHeader
+import com.wangzan101.mika.settings.ProviderStore
+import com.wangzan101.mika.settings.connect
+import com.wangzan101.mika.settings.providerHeaders
+import com.wangzan101.mika.settings.setProviderHeaders
+import com.wangzan101.mika.settings.VideoSettings
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
@@ -69,16 +86,9 @@ class BackupEngineTest {
         filesDir.write("proactive/contacts.bin", exportCipher.encrypt("contacts-plain".toByteArray()))
         filesDir.write("proactive/digest.bin", exportCipher.encrypt("digest-plain".toByteArray()))
         filesDir.write("proactive/journal.bin", exportCipher.encrypt("journal-plain".toByteArray()))
-        filesDir.write("workflows-v1.bin", exportCipher.encrypt("""{"templates":[],"runs":[]}""".toByteArray()))
-        filesDir.write("saved-checklists-v1.bin", exportCipher.encrypt("""[]""".toByteArray()))
-        filesDir.write("sms-login-consent.txt", exportCipher.encrypt("""{"version":2,"enabled":false}""".toByteArray()))
         prefsDir.write(
             "web_search.xml",
             """<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name="enabled" value="true" /><string name="api_key_encrypted_you">${b64(exportCipher.encrypt("you-key".toByteArray()))}</string><string name="api_key_encrypted">${b64(exportCipher.encrypt("legacy-search-key".toByteArray()))}</string><string name="endpoint_you">https://you.example</string></map>""",
-        )
-        prefsDir.write(
-            "web_fetch.xml",
-            """<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name="enabled" value="true" /><string name="api_key_encrypted_tinyfish">${b64(exportCipher.encrypt("tf-key".toByteArray()))}</string></map>""",
         )
         prefsDir.write(
             "feature_flags.xml",
@@ -100,8 +110,123 @@ class BackupEngineTest {
 
     private fun exportBytes(filesDir: File, prefsDir: File): ByteArray {
         val out = ByteArrayOutputStream()
-        engine(filesDir, prefsDir, exportCipher).export(out)
+        engine(filesDir, prefsDir, exportCipher).export { out }
         return out.toByteArray()
+    }
+
+    @Test fun providerHeadersAreReencryptedForTheDestinationInstall() {
+        val source = tmp.newFolder()
+        val store = ProviderStore(File(source, "settings"), exportCipher)
+        val p = store.connect("Gateway", ProviderConfig.Kind.OpenAiCompat, "https://example.test/v1", "key", emptyList())
+        val headers = listOf(ProviderHttpHeader("X-Gateway", "private-value"), ProviderHttpHeader("X-Key", "{{apiKey}}", false))
+        store.setProviderHeaders(p.id, headers)
+        val archive = exportBytes(source, tmp.newFolder())
+        val target = tmp.newFolder()
+        val manifest = engine(target, tmp.newFolder(), importCipher).import(ByteArrayInputStream(archive), replace = true)
+        assertTrue(manifest.entries.any { it.path == "files/${BackupEngine.PROVIDER_HEADERS_PATH}" && it.encrypted })
+        val settings = File(target, "settings")
+        assertFalse(File(target, BackupEngine.PROVIDER_HEADERS_PATH).readText().contains("private-value"))
+        assertEquals(headers, ProviderStore(settings, importCipher).providerHeaders(p.id))
+        assertTrue(ProviderStore(settings, exportCipher).providerHeaders(p.id).isEmpty())
+    }
+
+    @Test fun branchingA70MiBDocumentKeepsOneBackupPayloadAndRestoresBothChats() {
+        val source = tmp.newFolder()
+        val prefs = tmp.newFolder()
+        val authority = "mika.attachfiles"
+        val path = "original/3fb01ee9-222e-4e8d-a145-5eb6e6fce2eb/report.pdf"
+        val card = SharedFile("report.pdf", 70L shl 20, uri = "content://$authority/kept/$path")
+        fun keptFiles(dir: File) = KeptFiles.History(File(dir, "conversation-files"), authority)
+        val kept = keptFiles(source)
+        val original = requireNotNull(kept.file(card.uri)).apply { parentFile!!.mkdirs() }
+        RandomAccessFile(original, "rw").use {
+            it.setLength(card.size)
+            it.seek(card.size / 2)
+            it.writeUTF("document contents")
+        }
+        val conversations = ConversationStore(File(source, "conversations"), kept)
+        conversations.append("original", Turn("Make a report", "Done", "succeeded"), listOf(card))
+        val export = engine(source, prefs, exportCipher)
+        val before = export.export { ByteArrayOutputStream() }
+        assertEquals(1, before.entries.count { it.path.startsWith("files/conversation-files/") })
+
+        assertTrue(conversations.branch("original", "branch", 0))
+        val zip = ByteArrayOutputStream()
+        val after = export.export { zip }
+        assertEquals(before.entries.filter { it.path.startsWith("files/conversation-files/") },
+            after.entries.filter { it.path.startsWith("files/conversation-files/") })
+        val restored = tmp.newFolder()
+        engine(restored, tmp.newFolder(), importCipher).import(ByteArrayInputStream(zip.toByteArray()), replace = false)
+        val restoredFiles = keptFiles(restored)
+        val restoredChats = ConversationStore(File(restored, "conversations"), restoredFiles)
+        val restoredFile = requireNotNull(restoredFiles.file(card.uri))
+        val digest = ExportPackage.sha256(original)
+        assertEquals(digest, ExportPackage.sha256(restoredFile))
+        for (chat in listOf("original", "branch")) assertEquals(listOf(card), restoredChats.records(chat).single().second)
+
+        conversations.delete("original")
+        restoredChats.delete("branch")
+        assertEquals(digest, ExportPackage.sha256(original))
+        assertEquals(digest, ExportPackage.sha256(restoredFile))
+        conversations.delete("branch")
+        restoredChats.delete("original")
+        assertFalse(original.exists())
+        assertFalse(restoredFile.exists())
+    }
+
+    @Test fun keptConversationFilesRoundTripWithTheirOriginalNames() {
+        val report = "Report\n明细\n".toByteArray()
+        val chat = """{"messages":[]}"""
+        val prefs = """<map><string name="theme_mode">DARK</string></map>"""
+        val keptDir = "conversation-files/abc/d0a8f860-f779-4af5-93a0-98c5e3437108"
+        for (name in listOf("report.v2.txt", "report..txt")) {
+            val srcFiles = tmp.newFolder()
+            val srcPrefs = tmp.newFolder()
+            srcFiles.write("$keptDir/$name", report)
+            srcFiles.write("conversations/abc.json", chat)
+            srcPrefs.write("plain.xml", prefs)
+            val zip = exportBytes(srcFiles, srcPrefs)
+            val archive = readZip(zip)
+            assertArrayEquals(report, archive.getValue("files/$keptDir/$name"))
+
+            val dstFiles = tmp.newFolder()
+            val dstPrefs = tmp.newFolder()
+            engine(dstFiles, dstPrefs, importCipher).import(ByteArrayInputStream(zip), replace = false)
+
+            assertEquals(listOf(name), File(dstFiles, keptDir).list()?.toList())
+            assertArrayEquals(report, File(dstFiles, "$keptDir/$name").readBytes())
+            assertEquals(chat, File(dstFiles, "conversations/abc.json").readText())
+            assertArrayEquals(archive.getValue("shared_prefs/plain.xml"), File(dstPrefs, "plain.xml").readBytes())
+        }
+    }
+
+    @Test fun unsafeEntryNamesAreRejectedBeforeReplacingFiles() {
+        val srcFiles = tmp.newFolder()
+        srcFiles.write("notes/report.txt", "incoming")
+        val archive = readZip(exportBytes(srcFiles, tmp.newFolder()))
+        val manifest = Json.decodeFromString(BackupManifest.serializer(), archive.getValue("manifest.json").decodeToString())
+        val entry = manifest.entries.single()
+
+        val dstFiles = tmp.newFolder()
+        val dst = engine(dstFiles, tmp.newFolder(), importCipher)
+        val local = dstFiles.write("local.txt", "keep")
+        val unsafePaths = listOf(
+            "files/../local.txt", "files/notes/../local.txt", "files/notes/..",
+            "shared_prefs/../local.xml", "files/notes\\report.txt", "/files/report.txt", "files/notes/", " ",
+        )
+        for (path in unsafePaths) {
+            val changed = manifest.copy(entries = listOf(entry.copy(path = path)))
+            val zip = writeZip(mapOf(
+                "manifest.json" to Json.encodeToString(BackupManifest.serializer(), changed).toByteArray(),
+                path to archive.getValue(entry.path),
+            ))
+
+            val error = assertThrows(BackupException::class.java) {
+                dst.import(ByteArrayInputStream(zip), replace = true)
+            }
+            assertEquals("Backup has an unsafe entry name: $path", error.message)
+            assertEquals("keep", local.readText())
+        }
     }
 
     @Test fun roundTripRestoresProvidersChatsSkillsAndMemory() {
@@ -125,9 +250,6 @@ class BackupEngineTest {
         assertTrue(manifest.entries.any { it.path == "files/memory/memory.bin" && it.encrypted && it.alias == "mika-memory" })
         assertTrue(manifest.entries.any { it.path == "files/task_memory/task_memory.bin" && it.encrypted && it.alias == "mika-memory" })
         assertTrue(manifest.entries.any { it.path == "files/proactive/topics.bin" && it.alias == "mika-proactive-topics" })
-        assertTrue(manifest.entries.any { it.path == "files/workflows-v1.bin" && it.encrypted && it.alias == "mika-workflows" })
-        assertTrue(manifest.entries.any { it.path == "files/saved-checklists-v1.bin" && it.encrypted && it.alias == "mika-saved-checklists" })
-        assertTrue(manifest.entries.any { it.path == "files/sms-login-consent.txt" && it.encrypted && it.alias == "mika-sms-login-profiles" })
         assertTrue(manifest.skippedProviderKeys.isEmpty())
         assertTrue(manifest.skippedPrefs.isEmpty())
         // 任务记忆在盘上是 task_memory/task_memory.bin:导出时要按 mika-memory 解密,不能把原机密文打进 ZIP。
@@ -151,9 +273,6 @@ class BackupEngineTest {
         assertEquals("task-plain", String(importCipher.decrypt(File(dstFiles, "task_memory/task_memory.bin").readBytes())))
         assertEquals("topics-plain", String(importCipher.decrypt(File(dstFiles, "proactive/topics.bin").readBytes())))
         assertEquals("contacts-plain", String(importCipher.decrypt(File(dstFiles, "proactive/contacts.bin").readBytes())))
-        assertEquals("""{"templates":[],"runs":[]}""", String(importCipher.decrypt(File(dstFiles, "workflows-v1.bin").readBytes())))
-        assertEquals("""[]""", String(importCipher.decrypt(File(dstFiles, "saved-checklists-v1.bin").readBytes())))
-        assertEquals("""{"version":2,"enabled":false}""", String(importCipher.decrypt(File(dstFiles, "sms-login-consent.txt").readBytes())))
 
         // Prefs: encrypted values were decrypted on export and re-encrypted on import;
         // plain values survive untouched.
@@ -165,10 +284,6 @@ class BackupEngineTest {
         assertEquals("legacy-search-key", String(importCipher.decrypt(Base64.getDecoder().decode(legacyWebKey))))
         assertTrue(webSearch.contains("endpoint_you\">https://you.example</string>"))
         assertTrue(webSearch.contains("name=\"enabled\" value=\"true\""))
-
-        val webFetch = File(dstPrefs, "web_fetch.xml").readText()
-        val fetchKey = webFetch.substringAfter("api_key_encrypted_tinyfish\">").substringBefore("</string>")
-        assertEquals("tf-key", String(importCipher.decrypt(Base64.getDecoder().decode(fetchKey))))
 
         val flags = File(dstPrefs, "feature_flags.xml").readText()
         val doubao = flags.substringAfter("speech_doubao_credentials_encrypted\">").substringBefore("</string>")
@@ -206,7 +321,7 @@ class BackupEngineTest {
         assertTrue(File(srcFiles, "task_memory/task_memory.bin").isFile)
 
         val out = ByteArrayOutputStream()
-        val manifest = engine(srcFiles, srcPrefs, exportCipher).export(out)
+        val manifest = engine(srcFiles, srcPrefs, exportCipher).export { out }
         assertTrue(
             "任务记忆必须是带 mika-memory 别名的加密条目",
             manifest.entries.any {
@@ -231,6 +346,49 @@ class BackupEngineTest {
 
         // 生产的读取端用新密钥读得回原任务记忆。
         assertEquals(items, TaskMemoryFile(dstFiles, importCipher) { 0L }.load())
+    }
+
+    /**
+     * 出图、视频服务的 Key 存成「服务 id → 密文」的 JSON(值是 JSON 映射,每个值一段密文)。
+     * 导出时逐项解成明文,导入时用新装的密钥逐项重加密;旧密钥解不开恢复后的值。
+     */
+    @Test fun mediaServiceKeyMapsSurviveBackupWithNewKey() {
+        val srcFiles = tmp.newFolder("media-src")
+        val srcPrefs = tmp.newFolder("media-src-prefs")
+        fun keyMap(vararg pairs: Pair<String, String>) = pairs.joinToString(",", "{", "}") { (id, key) ->
+            "\"$id\":\"${b64(exportCipher.encrypt(key.toByteArray()))}\""
+        }
+        srcPrefs.write(
+            "feature_flags.xml",
+            """<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map>""" +
+                """<string name="${ImageModelSettings.KEYS_KEY}">${keyMap("img-a" to "image-key-a", "img-b" to "image-key-b")}</string>""" +
+                """<string name="${VideoSettings.KEYS_KEY}">${keyMap("vid-a" to "video-key-a")}</string>""" +
+                """<string name="image_settings">{"choice":null}</string></map>""",
+        )
+
+        val out = ByteArrayOutputStream()
+        val manifest = engine(srcFiles, srcPrefs, exportCipher).export { out }
+        assertEquals(
+            mapOf(ImageModelSettings.KEYS_KEY to "mika-provider-keys", VideoSettings.KEYS_KEY to "mika-provider-keys"),
+            manifest.decryptedPrefs["feature_flags.xml"],
+        )
+        val zipped = String(readZip(out.toByteArray()).getValue("shared_prefs/feature_flags.xml"))
+        assertTrue(zipped.contains("image-key-a") && zipped.contains("image-key-b") && zipped.contains("video-key-a"))
+
+        val dstPrefs = tmp.newFolder("media-dst-prefs")
+        engine(tmp.newFolder("media-dst"), dstPrefs, importCipher).import(ByteArrayInputStream(out.toByteArray()), replace = false)
+        val restored = File(dstPrefs, "feature_flags.xml").readText()
+        fun restoredMap(key: String): Map<String, String> {
+            val raw = restored.substringAfter("name=\"$key\">").substringBefore("</string>").replace("&quot;", "\"")
+            return Json.parseToJsonElement(raw).jsonObject.mapValues { it.value.jsonPrimitive.content }
+        }
+        val images = restoredMap(ImageModelSettings.KEYS_KEY)
+        val videos = restoredMap(VideoSettings.KEYS_KEY)
+        fun plain(cipher: KeyCipher, value: String) = String(cipher.decrypt(Base64.getDecoder().decode(value)))
+        assertEquals(mapOf("img-a" to "image-key-a", "img-b" to "image-key-b"), images.mapValues { plain(importCipher, it.value) })
+        assertEquals(mapOf("vid-a" to "video-key-a"), videos.mapValues { plain(importCipher, it.value) })
+        assertTrue("旧密钥不能读恢复后的值", runCatching { plain(exportCipher, images.getValue("img-a")) }.isFailure)
+        assertTrue(restored.contains("image_settings"))
     }
 
     @Test fun projectEnvironmentSurvivesBackupWithNewKey() {
@@ -286,27 +444,21 @@ class BackupEngineTest {
         RandomAccessFile(huge, "rw").use { it.setLength(BackupEngine.MAX_BACKUP_BYTES + 1) }
 
         val out = ByteArrayOutputStream()
+        var opened = false
         try {
-            engine(srcFiles, srcPrefs, exportCipher).export(out)
+            engine(srcFiles, srcPrefs, exportCipher).export {
+                opened = true
+                out
+            }
             fail("an oversized export must be refused")
-        } catch (e: BackupException) {
+        } catch (e: BackupTooLargeException) {
+            // 界面靠这个类型说明「超过大小上限」,不再当成普通的保存失败
+            assertEquals(BackupEngine.MAX_BACKUP_BYTES, e.limitBytes)
             assertTrue(e.message!!.contains("too large"))
         }
+        // 超限在打开目标文件之前就失败:用户选中的文件(可能原来就有一份)不会被清掉
+        assertFalse("the destination must stay unopened when the backup is too large", opened)
         assertEquals(0, out.size())
-    }
-
-    @Test fun inspectDoesNotWriteAnything() {
-        val srcFiles = tmp.newFolder("src-files")
-        val srcPrefs = tmp.newFolder("src-prefs")
-        buildSource(srcFiles, srcPrefs)
-        val zip = exportBytes(srcFiles, srcPrefs)
-
-        val dstFiles = tmp.newFolder("dst-files")
-        val dstPrefs = tmp.newFolder("dst-prefs")
-        val manifest = engine(dstFiles, dstPrefs, importCipher).inspect(ByteArrayInputStream(zip))
-        assertEquals(1, manifest.formatVersion)
-        assertFalse(dstFiles.exists() && dstFiles.listFiles()?.isNotEmpty() == true)
-        assertTrue(dstPrefs.listFiles().isNullOrEmpty())
     }
 
     @Test fun corruptZipFailsAndChangesNothing() {
@@ -386,22 +538,17 @@ class BackupEngineTest {
         val srcPrefs = tmp.newFolder("newer-src-prefs")
         buildSource(srcFiles, srcPrefs)
         val out = ByteArrayOutputStream()
-        BackupEngine(srcFiles, srcPrefs, { exportCipher }, appVersionCode = 60).export(out)
+        BackupEngine(srcFiles, srcPrefs, { exportCipher }, appVersionCode = 60).export { out }
         val zip = out.toByteArray()
 
         val dstFiles = tmp.newFolder("newer-dst-files")
         val dstPrefs = tmp.newFolder("newer-dst-prefs")
         val older = BackupEngine(dstFiles, dstPrefs, { importCipher }, appVersionCode = 59)
         try {
-            older.inspect(ByteArrayInputStream(zip))
-            fail("inspect must refuse a backup from a newer app")
-        } catch (e: BackupFromNewerAppException) {
-            assertEquals(60L, e.backupVersionCode)
-        }
-        try {
             older.import(ByteArrayInputStream(zip), replace = true)
             fail("import must refuse a backup from a newer app")
-        } catch (_: BackupFromNewerAppException) {
+        } catch (e: BackupFromNewerAppException) {
+            assertEquals(60L, e.backupVersionCode)
         }
         assertTrue(dstFiles.listFiles().isNullOrEmpty())
 
@@ -418,18 +565,168 @@ class BackupEngineTest {
         val dstFiles = tmp.newFolder("dst-files")
         val dstPrefs = tmp.newFolder("dst-prefs")
         dstFiles.write("conversations/old.json", "{}")
-        try {
-            engine(dstFiles, dstPrefs, importCipher).import(ByteArrayInputStream(zip), replace = false)
-            fail("import over existing data must be refused without replace")
-        } catch (_: BackupException) {
-            // expected
+        val dst = engine(dstFiles, dstPrefs, importCipher)
+        val chatsConfirmation = assertThrows(BackupReplaceRequiredException::class.java) {
+            dst.import(ByteArrayInputStream(zip), replace = false)
         }
+        assertEquals(BackupImportMode.REPLACE_ALL, chatsConfirmation.mode)
         assertEquals("{}", File(dstFiles, "conversations/old.json").readText())
+        File(dstFiles, "conversations/old.json").delete()
+        val providers = dstFiles.write("settings/providers.json", """{"providers":[{"id":"local"}]}""")
+        for (mode in listOf(BackupImportMode.UNCONFIRMED, BackupImportMode.OVERWRITE_MATCHING)) {
+            val providersConfirmation = assertThrows(BackupReplaceRequiredException::class.java) {
+                dst.import(ByteArrayInputStream(zip), mode)
+            }
+            assertEquals(BackupImportMode.REPLACE_ALL, providersConfirmation.mode)
+        }
+        assertTrue(providers.readText().contains("local"))
+        dstFiles.write("conversations/old.json", "{}")
 
-        val manifest = engine(dstFiles, dstPrefs, importCipher).import(ByteArrayInputStream(zip), replace = true)
+        val manifest = dst.import(ByteArrayInputStream(zip), replace = true)
         assertEquals(1, manifest.formatVersion)
         assertEquals("""{"messages":[]}""", File(dstFiles, "conversations/abc.json").readText())
         assertFalse(File(dstFiles, "conversations/old.json").exists())
+    }
+
+    @Test fun prefsOnlyImportOverwritesMatchingFilesAndPreservesLocalOnlyData() {
+        val srcFiles = tmp.newFolder("pref-src-files")
+        val srcPrefs = tmp.newFolder("pref-src-prefs")
+        srcPrefs.write("feature_flags.xml", """<map><boolean name="keep_screen_on" value="true" /></map>""")
+        val zip = exportBytes(srcFiles, srcPrefs)
+        val archive = readZip(zip)
+        assertEquals(setOf("manifest.json", "shared_prefs/feature_flags.xml"), archive.keys)
+        val dstFiles = tmp.newFolder("pref-dst-files")
+        val dstPrefs = tmp.newFolder("pref-dst-prefs")
+        val localOnlyPrefXml = """<map><string name="name">Local</string></map>"""
+        val localOnlySettingJson = """{"groups":[{"id":"local","strategy":"failover"}]}"""
+        val localOnlyPref = dstPrefs.write("local_only.xml", localOnlyPrefXml)
+        val localOnlySetting = dstFiles.write("settings/model-groups.json", localOnlySettingJson)
+        val dst = engine(dstFiles, dstPrefs, importCipher)
+
+        for (localXml in listOf(
+            """<map><boolean name="keep_screen_on" value="false" /></map>""",
+            """<map><boolean name="quiet_mode" value="true" /></map>""",
+        )) {
+            val pref = dstPrefs.write("feature_flags.xml", localXml)
+            val confirmation = assertThrows(BackupReplaceRequiredException::class.java) {
+                dst.import(ByteArrayInputStream(zip), replace = false)
+            }
+            assertEquals(BackupImportMode.OVERWRITE_MATCHING, confirmation.mode)
+            assertEquals(localXml, pref.readText())
+            assertEquals(localOnlyPrefXml, localOnlyPref.readText())
+            assertEquals(localOnlySettingJson, localOnlySetting.readText())
+
+            dst.import(ByteArrayInputStream(zip), confirmation.mode)
+            assertEquals(archive.getValue("shared_prefs/feature_flags.xml").toString(Charsets.UTF_8), pref.readText())
+            assertEquals(localOnlyPrefXml, localOnlyPref.readText())
+            assertEquals(localOnlySettingJson, localOnlySetting.readText())
+        }
+    }
+
+    @Test fun validBackupCanReplaceCorruptLocalPrefsAfterConfirmation() {
+        val srcFiles = tmp.newFolder("recovery-src-files")
+        val srcPrefs = tmp.newFolder("recovery-src-prefs")
+        srcPrefs.write("feature_flags.xml", """<map><boolean name="keep_screen_on" value="true" /></map>""")
+        val zip = exportBytes(srcFiles, srcPrefs)
+        val dstFiles = tmp.newFolder("recovery-dst-files")
+        val dstPrefs = tmp.newFolder("recovery-dst-prefs")
+        val brokenXml = "<map><boolean"
+        val pref = dstPrefs.write("feature_flags.xml", brokenXml)
+        val dst = engine(dstFiles, dstPrefs, importCipher)
+
+        val confirmation = assertThrows(BackupReplaceRequiredException::class.java) {
+            dst.import(ByteArrayInputStream(zip), replace = false)
+        }
+        assertEquals(BackupImportMode.OVERWRITE_MATCHING, confirmation.mode)
+        assertEquals(brokenXml, pref.readText())
+        assertEquals(setOf("feature_flags.xml"), dstPrefs.list().orEmpty().toSet())
+        assertTrue(dstFiles.listFiles().isNullOrEmpty())
+
+        val manifest = dst.import(ByteArrayInputStream(zip), confirmation.mode)
+        assertEquals(48L, manifest.appVersionCode)
+        assertEquals(readZip(zip).getValue("shared_prefs/feature_flags.xml").toString(Charsets.UTF_8), pref.readText())
+    }
+
+    @Test fun malformedBackupPrefsAreRejectedEvenWithCorruptLocalPrefs() {
+        val srcFiles = tmp.newFolder("invalid-prefs-src-files")
+        val srcPrefs = tmp.newFolder("invalid-prefs-src-prefs")
+        srcPrefs.write("feature_flags.xml", """<map><boolean name="keep_screen_on" value="true" /></map>""")
+        val entries = readZip(exportBytes(srcFiles, srcPrefs)).toMutableMap()
+        entries["shared_prefs/feature_flags.xml"] = "<map><string>".toByteArray()
+        val zip = writeZip(entries)
+        val dstFiles = tmp.newFolder("invalid-prefs-dst-files")
+        val dstPrefs = tmp.newFolder("invalid-prefs-dst-prefs")
+        val brokenXml = "<map><boolean"
+        val pref = dstPrefs.write("feature_flags.xml", brokenXml)
+        val dst = engine(dstFiles, dstPrefs, importCipher)
+
+        for (mode in BackupImportMode.entries) {
+            val error = assertThrows(BackupException::class.java) {
+                dst.import(ByteArrayInputStream(zip), mode)
+            }
+            assertFalse(error is BackupReplaceRequiredException)
+            assertTrue(error.message.orEmpty().contains("not valid XML"))
+            assertEquals(brokenXml, pref.readText())
+        }
+    }
+
+    @Test fun prefsOnlyImportAddsValuesWithoutReplacingLocalPreferences() {
+        val srcFiles = tmp.newFolder("pref-add-src-files")
+        val srcPrefs = tmp.newFolder("pref-add-src-prefs")
+        srcPrefs.write(
+            "feature_flags.xml",
+            """<map><boolean name="keep_screen_on" value="true" /><set name="choices"><string>A</string><string>B</string></set></map>""",
+        )
+        srcPrefs.write("incoming_only.xml", """<map><int name="count" value="5" /></map>""")
+        val zip = exportBytes(srcFiles, srcPrefs)
+        val dstFiles = tmp.newFolder("pref-add-dst-files")
+        val dstPrefs = tmp.newFolder("pref-add-dst-prefs")
+        dstPrefs.write("feature_flags.xml", "<map>\n    <set name=\"choices\"><string>B</string><string>A</string></set>\n</map>")
+        dstPrefs.write("incoming_only.xml", "<map/>")
+        val localOnly = dstPrefs.write("local_only.xml", """<map><string name="name">Local</string></map>""")
+
+        engine(dstFiles, dstPrefs, importCipher).import(ByteArrayInputStream(zip), replace = false)
+
+        assertTrue(File(dstPrefs, "feature_flags.xml").readText().contains("keep_screen_on"))
+        assertTrue(File(dstPrefs, "incoming_only.xml").readText().contains("count"))
+        assertEquals("""<map><string name="name">Local</string></map>""", localOnly.readText())
+    }
+
+    @Test fun filesWithSameNameButDifferentContentNeedConfirmation() {
+        val srcFiles = tmp.newFolder("files-diff-src-files")
+        val srcPrefs = tmp.newFolder("files-diff-src-prefs")
+        srcFiles.write("settings/model-groups.json", """{"groups":[{"id":"backup"}]}""")
+        val zip = exportBytes(srcFiles, srcPrefs)
+        val dstFiles = tmp.newFolder("files-diff-dst-files")
+        val dstPrefs = tmp.newFolder("files-diff-dst-prefs")
+        val local = dstFiles.write("settings/model-groups.json", """{"groups":[{"id":"local"}]}""")
+        val dst = engine(dstFiles, dstPrefs, importCipher)
+
+        val confirmation = assertThrows(BackupReplaceRequiredException::class.java) {
+            dst.import(ByteArrayInputStream(zip), replace = false)
+        }
+        assertEquals(BackupImportMode.OVERWRITE_MATCHING, confirmation.mode)
+        assertTrue(local.readText().contains("local"))
+
+        dst.import(ByteArrayInputStream(zip), confirmation.mode)
+        assertTrue(local.readText().contains("backup"))
+    }
+
+    @Test fun filesWithSameContentImportWithoutConfirmation() {
+        val srcFiles = tmp.newFolder("files-same-src-files")
+        val srcPrefs = tmp.newFolder("files-same-src-prefs")
+        srcFiles.write("settings/model-groups.json", """{"groups":[]}""")
+        srcFiles.write("memory/memory.bin", exportCipher.encrypt("memory-plain".toByteArray()))
+        val zip = exportBytes(srcFiles, srcPrefs)
+        val dstFiles = tmp.newFolder("files-same-dst-files")
+        val dstPrefs = tmp.newFolder("files-same-dst-prefs")
+        dstFiles.write("settings/model-groups.json", """{"groups":[]}""")
+        // 同样的明文，用这台机器的密钥加密：密文不同，内容相同
+        dstFiles.write("memory/memory.bin", importCipher.encrypt("memory-plain".toByteArray()))
+
+        engine(dstFiles, dstPrefs, importCipher).import(ByteArrayInputStream(zip), replace = false)
+
+        assertEquals("memory-plain", String(importCipher.decrypt(File(dstFiles, "memory/memory.bin").readBytes())))
     }
 
     @Test fun voiceModelsNotBackedUp() {
@@ -439,7 +736,7 @@ class BackupEngineTest {
         srcFiles.write("voice-models/sensevoice-small-int8/1/model.int8.onnx", ByteArray(16))
         srcFiles.write("voice-models/.staging/x-1/model.int8.onnx.part", ByteArray(4))
         val out = ByteArrayOutputStream()
-        val exported = engine(srcFiles, srcPrefs, exportCipher).export(out)
+        val exported = engine(srcFiles, srcPrefs, exportCipher).export { out }
         val zip = out.toByteArray()
         assertTrue(readZip(zip).keys.none { it.contains("voice-models") })
         assertTrue(exported.excluded.any { it.startsWith("voice-models/") })
@@ -459,12 +756,11 @@ class BackupEngineTest {
         buildSource(srcFiles, srcPrefs)
         srcFiles.write("runs/r1/screens/0001.jpg", ByteArray(16))
         srcFiles.write("runs/r1/run.json", "{}")
-        srcFiles.write("personal/replays/a/0001.jpg", ByteArray(16))
         srcFiles.write("notes/screens/keep.txt", "keep")
         val out = ByteArrayOutputStream()
-        val exported = engine(srcFiles, srcPrefs, exportCipher).export(out)
+        val exported = engine(srcFiles, srcPrefs, exportCipher).export { out }
         val keys = readZip(out.toByteArray()).keys
-        assertTrue(keys.none { it.contains("runs/r1/screens") || it.contains("personal/replays") })
+        assertTrue(keys.none { it.contains("runs/r1/screens") })
         assertTrue("files/runs/r1/run.json" in keys)
         assertTrue("files/notes/screens/keep.txt" in keys)
         assertTrue(exported.excluded.any { it.startsWith("runs/*/screens/") })
@@ -483,7 +779,7 @@ class BackupEngineTest {
         buildSource(srcFiles, srcPrefs)
         srcFiles.write("call-recordings/c1.rec", ByteArray(16))
         val out = ByteArrayOutputStream()
-        val exported = engine(srcFiles, srcPrefs, exportCipher).export(out)
+        val exported = engine(srcFiles, srcPrefs, exportCipher).export { out }
         val zip = out.toByteArray()
         assertTrue(readZip(zip).keys.none { it.contains("call-recordings") })
         assertTrue(exported.excluded.any { it.startsWith("call-recordings/") })
@@ -543,7 +839,7 @@ class BackupEngineTest {
         srcFiles.write("settings/provider-keys.json", keysJson)
 
         val out = ByteArrayOutputStream()
-        val manifest = engine(srcFiles, srcPrefs, exportCipher).export(out)
+        val manifest = engine(srcFiles, srcPrefs, exportCipher).export { out }
         assertEquals(listOf("p1"), manifest.skippedProviderKeys)
         assertTrue(manifest.entries.any { it.path == "files/settings/provider-keys.json" })
     }
@@ -562,7 +858,7 @@ class BackupEngineTest {
         val exportManifest = BackupEngine(
             srcFiles, srcPrefs, { exportCipher },
             readAppLanguage = { "ja" },
-        ).export(out)
+        ).export { out }
         assertEquals("ja", exportManifest.appLanguageTag)
 
         val dstFiles = tmp.newFolder("dst-files")
@@ -613,7 +909,7 @@ class BackupEngineTest {
         val out = ByteArrayOutputStream()
         BackupEngine(srcFiles, srcPrefs, { exportCipher }, beforeExport = {
             srcFiles.write("miniapps/a-1234/data/app.db", "after checkpoint")
-        }).export(out)
+        }).export { out }
         assertEquals("after checkpoint", String(readZip(out.toByteArray()).getValue("files/miniapps/a-1234/data/app.db")))
     }
 
@@ -628,7 +924,7 @@ class BackupEngineTest {
             srcFiles, srcPrefs, { exportCipher },
             beforeExport = { error("checkpoint failed") },
             onHookError = { logged += it },
-        ).export(out)
+        ).export { out }
         val zip = readZip(out.toByteArray())
         assertEquals("as on disk", String(zip.getValue("files/miniapps/a-1234/data/app.db")))
         assertEquals(listOf("checkpoint failed"), logged.map { it.message })
@@ -654,7 +950,54 @@ class BackupEngineTest {
         assertEquals(listOf("release:OLD", "restored:NEW"), calls)
     }
 
-    /** 导入失败(暂存时就坏了):旧文件没动,不通知重开,也不放开连接。 */
+    /** 导入成功才通知重开,并且先让进程里缓存的偏好重读:之后任何一次写入都不该再把导入前的设置写回去。 */
+    @Test fun importReloadsCachedPrefsAfterReplacingFiles() {
+        val srcFiles = tmp.newFolder("reload-src-files")
+        val srcPrefs = tmp.newFolder("reload-src-prefs")
+        srcPrefs.write("feature_flags.xml", """<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name="theme_mode">DARK</string></map>""")
+        val zip = exportBytes(srcFiles, srcPrefs)
+
+        val dstFiles = tmp.newFolder("reload-dst-files")
+        val dstPrefs = tmp.newFolder("reload-dst-prefs")
+        val calls = mutableListOf<String>()
+        BackupEngine(
+            dstFiles, dstPrefs, { importCipher },
+            beforeReplace = { calls += "release" },
+            reloadPrefs = { calls += "reload:${File(dstPrefs, "feature_flags.xml").readText().contains("DARK")}" },
+            afterImport = { calls += "restored" },
+        ).import(ByteArrayInputStream(zip), replace = true)
+        assertEquals(listOf("release", "reload:true", "restored"), calls)
+    }
+
+    /**
+     * 重读的范围是导入前后盘上偏好文件的并集：「全部替换」删掉的（备份里没有）也要重读成空的，
+     * 不然退出时进程里的旧值又被写回、文件被重新建出来；只在备份里有的新文件同样要重读。
+     */
+    @Test fun importReloadsPrefsBeforeAndAfterIncludingOnesReplaceDeleted() {
+        val srcFiles = tmp.newFolder("union-src-files")
+        val srcPrefs = tmp.newFolder("union-src-prefs")
+        srcPrefs.write("feature_flags.xml", """<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name="theme_mode">DARK</string></map>""")
+        srcPrefs.write("backup_only.xml", """<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map />""")
+        val zip = exportBytes(srcFiles, srcPrefs)
+
+        val dstFiles = tmp.newFolder("union-dst-files")
+        val dstPrefs = tmp.newFolder("union-dst-prefs")
+        dstPrefs.write("feature_flags.xml", """<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name="theme_mode">LIGHT</string></map>""")
+        dstPrefs.write("device_only.xml", """<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name="x" value="true" /></map>""")
+        var reloaded: Set<String>? = null
+        var deviceOnlyOnDisk = true
+        BackupEngine(
+            dstFiles, dstPrefs, { importCipher },
+            reloadPrefs = { names ->
+                reloaded = names
+                deviceOnlyOnDisk = File(dstPrefs, "device_only.xml").exists()
+            },
+        ).import(ByteArrayInputStream(zip), replace = true)
+        assertEquals(setOf("feature_flags", "backup_only", "device_only"), reloaded)
+        assertFalse("replace all removes prefs the backup does not have before they are reloaded", deviceOnlyOnDisk)
+    }
+
+    /** 导入失败(暂存时就坏了):旧文件没动,不重读,也不通知重开。 */
     @Test fun failedImportDoesNotRunRestoreHooks() {
         val srcFiles = tmp.newFolder("bad-src-files")
         val srcPrefs = tmp.newFolder("bad-src-prefs")
@@ -755,7 +1098,7 @@ class BackupEngineTest {
         srcFiles.write("miniapps/index.json", "{}")
         val reported = mutableListOf<BackupManifest>()
         BackupEngine(srcFiles, srcPrefs, { exportCipher }, onRestored = { reported += it })
-            .export(ByteArrayOutputStream())
+            .export { ByteArrayOutputStream() }
         assertEquals(emptyList<BackupManifest>(), reported)
     }
 

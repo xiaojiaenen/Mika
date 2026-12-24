@@ -282,7 +282,7 @@ class SkillDrafter(private val model: ChatModel) {
          * 名字合法、有描述、五个小节齐全、不超过 [MAX_CHARS] 字、反引号里的工具名都在 [toolNames] 里、敏感过滤不命中;
          * 提到跑技能脚本的工具([scriptTool])时,文中的脚本路径至少有一个、且都得是 [runnableScripts](清单里标为可运行的)里的。
          */
-        fun validate(md: String, toolNames: Set<String>, scriptTool: String?, runnableScripts: Set<String> = emptySet()): String? {
+        fun validate(md: String, toolNames: Set<String>, scriptTool: String?, runnableScripts: Set<String> = emptySet(), userAsked: Boolean = false): String? {
             val (meta, body) = FrontMatter.parse(md)
             val name = meta["name"] as? String
             if (name == null || !PersonalSkills.NAME.matches(name)) return "invalid_name"
@@ -296,7 +296,8 @@ class SkillDrafter(private val model: ChatModel) {
                 fun runnable(path: String) = runnableScripts.any { it == path || it.endsWith("/$path") }
                 if (scripts.isEmpty() || !scripts.all(::runnable)) return "unrunnable_script"
             }
-            if (SensitiveFilter.hit(md) != null) return "sensitive"
+            // 用户自己写、自己改、亲口让存的([userAsked])不查:用户的要求就是依据;自学、导入的草稿照查
+            if (!userAsked && SensitiveFilter.hit(md) != null) return "sensitive"
             return null
         }
         val SECTIONS = listOf("入口", "步骤", "容易出错的地方", "怎样算办成", "什么时候停下交给用户")

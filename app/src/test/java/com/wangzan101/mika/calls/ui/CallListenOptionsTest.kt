@@ -7,6 +7,7 @@ import com.wangzan101.mika.voice.model.SttSelectionController
 import com.wangzan101.mika.voice.model.VoiceAccount
 import com.wangzan101.mika.voice.model.VoiceCatalogSnapshot
 import com.wangzan101.mika.voice.model.VoiceModel
+import com.wangzan101.mika.voice.model.VoiceModelRef
 import com.wangzan101.mika.voice.model.VoiceSelections
 import com.wangzan101.mika.voice.model.VoiceService
 import com.wangzan101.mika.voice.ondevice.OnDeviceCatalog
@@ -16,10 +17,13 @@ import com.wangzan101.mika.voice.model.VoiceCapability
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Test
 
-/** 通话的听写只用云端:手机自带识别和本机语音包都不出现在通话的选择列表里,也不算通话能用的听写。 */
+/** 通话的听写:手机自带识别和逐字生成的慢语音包不出现在通话的选择列表里;一次出整句的语音包可以用。 */
 class CallListenOptionsTest {
+    @After fun restore() { OnDeviceCatalog.familyOf = { null } }
+
     private val pack = VoiceModel(OnDeviceCatalog.SERVICE_ID, "sense", "SenseVoice Small", stt = SttBinding(SttProtocol.OnDevice, endpoint = "sense"))
     private val cloud = VoiceModel("stt-doubao", "doubao", "Doubao", stt = SttBinding(SttProtocol.DoubaoStreaming))
     private val snapshot = VoiceCatalogSnapshot(
@@ -34,9 +38,26 @@ class CallListenOptionsTest {
         assertEquals(listOf("doubao"), callListenOptions(snapshot, emptyList()).map { it.ref.modelId })
     }
 
+    @Test fun callPickerKeepsOnlyItsOwnGuessedSelectionWhenOverridingSpeechInput() {
+        val shared = VoiceModelRef(cloud.serviceId, "shared", VoiceCapability.STT)
+        val own = shared.copy(modelId = "own")
+        val catalog = snapshot.copy(
+            models = listOf(cloud.copy(id = shared.modelId, guessed = true), cloud.copy(id = own.modelId, guessed = true)),
+            selections = VoiceSelections(stt = SttSelection.Model(shared), callStt = own),
+        )
+        assertEquals(own, callListenOptions(catalog, emptyList()).single().ref)
+        assertEquals(shared, voiceOptions(VoiceCapability.STT, catalog, emptyList()).single().ref)
+    }
+
     @Test fun voicePackSelectionIsNotACallListenModel() {
         assertTrue(VoiceSelections(stt = SttSelection.Model(OnDeviceCatalog.ref("sense"))).listenUnusableForCalls())
         assertFalse(VoiceSelections(stt = SttSelection.Model(cloud.let { com.wangzan101.mika.voice.model.VoiceModelRef(it.serviceId, it.id, VoiceCapability.STT) })).listenUnusableForCalls())
+    }
+
+    @Test fun wholeSentenceVoicePackIsACallListenModel() {
+        OnDeviceCatalog.familyOf = { if (it == "sense") "sense_voice" else null }
+        assertEquals(setOf("doubao", "sense"), callListenOptions(snapshot, emptyList()).map { it.ref.modelId }.toSet())
+        assertFalse(VoiceSelections(stt = SttSelection.Model(OnDeviceCatalog.ref("sense"))).listenUnusableForCalls())
     }
 
     @Test fun voicePacksAreLabelledOnDeviceOffline() {

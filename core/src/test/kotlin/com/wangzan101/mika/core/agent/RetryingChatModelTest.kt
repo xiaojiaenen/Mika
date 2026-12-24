@@ -191,4 +191,65 @@ class RetryingChatModelTest {
         assertEquals(3, flaky.calls)
         assertEquals(1, broke.calls)
     }
+
+    /** 主模型还在限流冷却、后面有备援:下一次调用不等主模型的冷却,直接问备援;只剩最后一个模型时照旧等。 */
+    @Test
+    fun coolingModelIsSkippedWhileBackupRemains() = runTest {
+        RateLimitGovernor.reset { testScheduler.currentTime }
+        try {
+            val primary = FakeChatModel("primary", onComplete = { throw ModelError.RateLimited(30_000) })
+            val backup = FakeChatModel("backup", onComplete = { textReply("from-backup") })
+            val model = RetryingChatModel(listOf(primary, backup), RetryPolicy(jitter = { 0.0 }))
+            model.complete("sys", emptyList(), emptyList())
+            val start = testScheduler.currentTime
+            val reply = model.complete("sys", emptyList(), emptyList())
+            assertEquals("from-backup", (reply.parts.first() as Part.Text).text)
+            assertEquals("waited ${testScheduler.currentTime - start} ms", start, testScheduler.currentTime)
+            assertEquals(1, primary.calls)
+
+            // 只有这一个模型:等冷却过去再发
+            var n = 0
+            val alone = FakeChatModel("primary", onComplete = { if (++n == 1) throw ModelError.RateLimited(null) else textReply("ok") })
+            val waitFrom = testScheduler.currentTime
+            RetryingChatModel(listOf(alone), RetryPolicy(jitter = { 0.0 })).complete("sys", emptyList(), emptyList())
+            assertTrue(testScheduler.currentTime - waitFrom >= 30_000)
+        } finally {
+            RateLimitGovernor.reset()
+        }
+    }
+
+    /** 后面的模型冷却得更久:不跳过主模型,照旧等主模型的冷却,不改去等更久的那个。 */
+    @Test
+    fun coolingModelIsKeptWhenLaterModelsCoolLonger() = runTest {
+        RateLimitGovernor.reset { testScheduler.currentTime }
+        try {
+            RateLimitGovernor.reportRateLimited("primary", 20_000)
+            RateLimitGovernor.reportRateLimited("backup", 30_000)
+            val primary = FakeChatModel("primary", onComplete = { textReply("from-primary") })
+            val backup = FakeChatModel("backup", onComplete = { textReply("from-backup") })
+            val reply = RetryingChatModel(listOf(primary, backup), RetryPolicy(jitter = { 0.0 })).complete("sys", emptyList(), emptyList())
+            assertEquals("from-primary", (reply.parts.first() as Part.Text).text)
+            assertEquals(20_000L, testScheduler.currentTime)
+            assertEquals(0, backup.calls)
+        } finally {
+            RateLimitGovernor.reset()
+        }
+    }
+
+    /** 跳过了冷却中的主模型,后面的都没答出来:回头等主模型的冷却再问它。 */
+    @Test
+    fun skippedModelIsAskedAfterLaterModelsFail() = runTest {
+        RateLimitGovernor.reset { testScheduler.currentTime }
+        try {
+            RateLimitGovernor.reportRateLimited("primary", 30_000)
+            val primary = FakeChatModel("primary", onComplete = { textReply("from-primary") })
+            val backup = FakeChatModel("backup", onComplete = { throw ModelError.QuotaExceeded() })
+            val reply = RetryingChatModel(listOf(primary, backup), RetryPolicy(jitter = { 0.0 })).complete("sys", emptyList(), emptyList())
+            assertEquals("from-primary", (reply.parts.first() as Part.Text).text)
+            assertEquals(1, backup.calls)
+            assertEquals(30_000L, testScheduler.currentTime)
+        } finally {
+            RateLimitGovernor.reset()
+        }
+    }
 }

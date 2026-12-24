@@ -27,6 +27,18 @@ class ValuesTest {
 
     private fun failure(r: Result<Any?>): String = r.exceptionOrNull()?.message ?: error("expected failure, got ${r.getOrNull()}")
 
+    /** 缺省值随写入时刻变的，就是 time、date 换算时认作「现在」「今天」的那些写法；常量和别的列类型不算。 */
+    @Test fun defaultDependsOnNowFollowsTheTimeAndDateKeywords() {
+        fun depends(type: ColType, d: String) = Values.defaultDependsOnNow(col(type, default = JsonPrimitive(d)), zone)
+        assertTrue(depends(ColType.time, "now"))
+        assertTrue(depends(ColType.time, "today"))
+        assertTrue(depends(ColType.date, "today"))
+        assertEquals(false, depends(ColType.time, "2026-11-30T12:00"))
+        assertEquals(false, depends(ColType.date, "2026-11-30"))
+        assertEquals(false, depends(ColType.text, "now"))
+        assertEquals(false, Values.defaultDependsOnNow(col(ColType.time), zone))
+    }
+
     @Test fun moneyRoundsToFen() {
         assertEquals(3556L, to(ColType.money, JsonPrimitive(35.555)).getOrThrow())
         assertEquals(3500L, to(ColType.money, JsonPrimitive(35)).getOrThrow())

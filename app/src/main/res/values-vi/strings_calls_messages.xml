@@ -108,7 +108,6 @@
     <string name="calls_msg_standby_start_on_calls_page">Hãy bật chế độ chờ trên trang Cuộc gọi</string>
     <string name="calls_msg_standby_starting">Chế độ chờ đang khởi động</string>
     <string name="calls_msg_unobserved_call">Android đang trong cuộc gọi, nhưng Mika chưa nhận được callback của cuộc gọi đó</string>
-    <string name="calls_msg_verify_audio_first">Hãy xác minh âm thanh cuộc gọi hai chiều cho chế độ hiện tại trước</string>
     <string name="calls_msg_auto_list_empty">Danh sách trả lời tự động đang trống</string>
     <string name="calls_msg_device_audio_not_ready">Âm thanh cuộc gọi của thiết bị chưa sẵn sàng</string>
     <string name="calls_msg_configuring">Đang thiết lập cuộc gọi AI</string>
@@ -187,14 +186,11 @@
     <string name="calls_msg_delete_in_catalog">Hãy xóa mô hình thời gian thực trong danh mục mô hình giọng nói</string>
     <string name="calls_msg_voice_profile_deleted">Đã xóa cấu hình giọng nói thời gian thực</string>
     <string name="calls_msg_voice_profile_unavailable_check">Cấu hình giọng nói thời gian thực không khả dụng; hãy kiểm tra thông tin xác thực</string>
-    <string name="calls_msg_voice_connected">Đã kết nối dịch vụ giọng nói thời gian thực; âm thanh hai chiều trên điện thoại vẫn cần một cuộc gọi thử</string>
+    <string name="calls_msg_voice_connected">Đã kết nối dịch vụ giọng nói thời gian thực</string>
     <string name="calls_msg_voice_auth_invalid">Thông tin xác thực hoặc quyền của dịch vụ không hợp lệ</string>
     <string name="calls_msg_voice_rate_limited">Gửi quá nhiều yêu cầu tới dịch vụ giọng nói thời gian thực</string>
     <string name="calls_msg_voice_timeout">Kết nối dịch vụ giọng nói thời gian thực đã hết thời gian chờ</string>
     <string name="calls_msg_voice_connect_failed">Không thể kết nối dịch vụ giọng nói thời gian thực</string>
-    <string name="calls_msg_pick_listen_model">Hãy chọn mô hình nghe cho cuộc gọi trước</string>
-    <string name="calls_msg_audio_verified">Đã ghi nhận việc xác minh âm thanh hai chiều cho điện thoại này</string>
-    <string name="calls_msg_audio_verify_canceled">Đã gỡ xác minh âm thanh hai chiều; đã tắt trả lời tự động</string>
     <string name="calls_msg_profiles_unreadable">Không đọc được các cấu hình giọng nói thời gian thực</string>
     <string name="calls_msg_credentials_incomplete">Thông tin xác thực giọng nói thời gian thực chưa đầy đủ</string>
     <string name="calls_msg_new_profile_for_provider">Hãy tạo cấu hình mới cho nhà cung cấp khác</string>

@@ -1,8 +1,10 @@
 package com.wangzan101.mika.browser
 
+import com.wangzan101.mika.diag.MikaLog
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import android.content.Context
+import android.content.Intent
 import android.content.MutableContextWrapper
 import android.graphics.Bitmap
 import android.net.Uri
@@ -74,6 +76,9 @@ data class BrowserTab(val id: String, val title: String, val url: String, val ho
 /** 全屏视频:网页给的视图和它要求的回调。 */
 class FullscreenVideo(val view: View, val callback: WebChromeClient.CustomViewCallback)
 
+/** 网页想打开一个 App,等用户点头:[appName] 为 null 时不止一个 App 能接;[store] 为要装的 App 没装、去应用商店。回答时调 [UserBrowser.answerAppLink]。 */
+class AppLinkAsk(val id: Long, val appName: String?, val store: Boolean, internal val intent: Intent)
+
 /** 页内查找:是否开着、搜的词、共几处、现在是第几处(都从 1 数)。 */
 data class FindState(val active: Boolean = false, val query: String = "", val matches: Int = 0, val index: Int = 0)
 
@@ -123,8 +128,8 @@ class UserBrowser private constructor(private val app: Context) {
             if (field !== value) denyPendingPermissions()
             field = value
         }
-    /** 页面弹出的窗口开着时([tab] 是弹窗),打开它的那一页;没有弹窗为 null。 */
-    private var opener: WebTab? = null
+    /** 页面弹出的窗口(它也是 [openTabs] 里的一个标签) → 打开它的那一页。弹窗关掉时回到那一页。 */
+    private val openers = IdentityHashMap<WebTab, WebTab>()
     private val hosts = PageHosts<ViewGroup, Context>()
     /** 每个标签各自的「给 Mika 登录」网站;平常浏览为 null。 */
     private val loginFor = HashMap<WebTab, String?>()
@@ -156,6 +161,11 @@ class UserBrowser private constructor(private val app: Context) {
     private val _dialog = MutableStateFlow<PageDialog?>(null)
     /** 页面弹出、等用户回话的框。 */
     val dialog: StateFlow<PageDialog?> = _dialog.asStateFlow()
+
+    private val _appLink = MutableStateFlow<AppLinkAsk?>(null)
+    /** 网页想打开的 App,等用户回答;见 [AppLinks]。 */
+    val appLink: StateFlow<AppLinkAsk?> = _appLink.asStateFlow()
+    private var appLinkIds = 0L
 
     private val _notice = MutableStateFlow<String?>(null)
     /** 给用户的一句提示(拦下了什么、页面崩了);显示后调 [noticeShown]。 */
@@ -218,8 +228,33 @@ class UserBrowser private constructor(private val app: Context) {
         return open(url)
     }
 
-    /** 平常浏览打开网址;打不开时返回原因。 */
-    fun open(url: String): String? = load(url, null)
+    /** 平常浏览打开网址;打不开时返回原因。跳 App 的链接(地址栏里输的 weixin:// 这类)和页面上点的一样处理。 */
+    fun open(url: String): String? {
+        WebUrlPolicy.external(url)?.let { appLink(it); return null }
+        return load(url, null)
+    }
+
+    /** 跳 App 的链接:有 App 接就问用户,没有就开网站给的备用网址,都没有就告诉用户(见 [AppLinks])。 */
+    private fun appLink(link: ExternalLink) {
+        when (val p = AppLinks.plan(app, link)) {
+            is AppLinks.Plan.Ask -> _appLink.value = AppLinkAsk(++appLinkIds, p.appName, p.store, p.intent)
+            is AppLinks.Plan.Fallback -> load(p.url, null)
+            AppLinks.Plan.None -> _notice.value = tr(R.string.browser_app_link_none)
+        }
+    }
+
+    /** 回答 [appLink]:[open] 为 true 时交给系统打开。 */
+    fun answerAppLink(id: Long, open: Boolean) {
+        val ask = _appLink.value?.takeIf { it.id == id } ?: return
+        _appLink.value = null
+        if (!open) return
+        try {
+            wrapper.startActivity(Intent(ask.intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) {
+            MikaLog.w(TAG, "app link failed", e)
+            _notice.value = tr(R.string.browser_app_link_none)
+        }
+    }
 
     /** 在新标签打开一页;[select] 为 false 时留在后台,不切过去。[login] 同 [load]。打不开时返回原因。 */
     fun openInNewTab(url: String, select: Boolean, login: String? = null): String? {
@@ -323,7 +358,7 @@ class UserBrowser private constructor(private val app: Context) {
     }
 
     /**
-     * 系统返回键:网页能后退就后退,不能时开着弹窗就关掉弹窗,这两种返回 true(返回键用掉了)。
+     * 系统返回键:网页能后退就后退;不能时这一页是页面弹出的窗口、打开它的那一页还在,就关掉它回到那一页。这两种返回 true(返回键用掉了)。
      * 都不是时返回 false,调用方离开浏览器页,标签留着;[closeTab] 为真(这一页是从 App 里别处的链接打开的)或此刻是起始页上的空标签时,
      * 离开前先关掉当前标签。
      */
@@ -333,8 +368,9 @@ class UserBrowser private constructor(private val app: Context) {
             v.goBack()
             return true
         }
-        if (opener != null) {
-            closePopup()
+        val t = tab!!
+        if (openers[t]?.let { it in openTabs } == true) {
+            this.closeTab(t.id)
             return true
         }
         if (closeTab || _page.value == null) closeActiveTab()
@@ -343,7 +379,7 @@ class UserBrowser private constructor(private val app: Context) {
 
     /**
      * 最后一处浏览器页离开了(不是转屏):标签都留着,回来接着看,视图先摘下;等界面回话的请求(选文件、权限)作废,
-     * 页内查找、全屏收起。借给任务的那一页交给任务接着用(和用户关掉它一样,任务要挂到自己的网页显示上才能接着操作),
+     * 页内查找、全屏收起,留着的标签里在播的视频、音频暂停。借给任务的那一页交给任务接着用(和用户关掉它一样,任务要挂到自己的网页显示上才能接着操作),
      * 任务收下了就从这里拿走;收不下照旧留在这里。
      */
     private fun leave() {
@@ -352,6 +388,8 @@ class UserBrowser private constructor(private val app: Context) {
         clearFullscreen()
         loans.current?.tab?.let { lent -> if (loans.closing(lent)) takeAway(lent) }
         loans.withdraw()
+        // 标签留着,网页里的声音不留:离开浏览器页后界面上没有地方关它(#1251 之前是连标签一起销毁、声音跟着停)
+        (listOfNotNull(tab) + openTabs).distinct().forEach { it.pauseMedia() }
         showActive()
         publishTabs()
     }
@@ -362,20 +400,22 @@ class UserBrowser private constructor(private val app: Context) {
         probes.remove(t)?.let(main::removeCallbacks)
         release(t)
         handedOff(t)
-        if (t === tab && opener != null) {
-            tab = opener
-            opener = null
-            return
-        }
         val index = openTabs.indexOf(t)
         if (index < 0) return
+        val next = unlink(t, index)
+        if (t === tab) tab = next
+    }
+
+    /** 从标签列表里拿掉 [t](在 [index]),忘掉它和弹窗的关系;返回它是看着的那一页时该换到的标签:打开它的那一页,没有就旁边一个。 */
+    private fun unlink(t: WebTab, index: Int): WebTab? {
         openTabs.removeAt(index)
-        if (t === tab) tab = openTabs.getOrNull(index) ?: openTabs.lastOrNull()
+        val back = openers.remove(t)?.takeIf { it in openTabs }
+        openers.entries.removeAll { it.value === t }
+        return back ?: openTabs.getOrNull(index) ?: openTabs.lastOrNull()
     }
 
     /** 开一个空标签并显示起始页。 */
     fun newTab() {
-        if (opener != null) closePopup()
         stopFind()
         clearFullscreen()
         newTopTab()
@@ -386,8 +426,6 @@ class UserBrowser private constructor(private val app: Context) {
     /** 换到标签 [id];找不到不动。 */
     fun selectTab(id: String) {
         val target = openTabs.firstOrNull { it.id == id } ?: return
-        if (target === tab && opener == null) return
-        if (opener != null) closePopup()
         if (target === tab) return
         stopFind()
         exitFullscreen()
@@ -401,11 +439,9 @@ class UserBrowser private constructor(private val app: Context) {
     /** 关掉标签 [id];关的是看着的,就换到旁边一个,没有就回起始页。 */
     fun closeTab(id: String) {
         val t = openTabs.firstOrNull { it.id == id } ?: return
-        // 关的是弹窗的父页:先把弹窗收起来,否则弹窗关掉时会回到一个已经没了的页面
-        if (t === opener) closePopup()
         if (t === tab) denyPendingPermissions()
-        val index = openTabs.indexOf(t)
-        openTabs.removeAt(index)
+        // 关的是弹窗:回到打开它的那一页;关的是打开过弹窗的页面:弹窗留着,成了普通标签
+        val next = unlink(t, openTabs.indexOf(t))
         loginFor.remove(t)
         probes.remove(t)?.let(main::removeCallbacks)
         release(t)
@@ -415,7 +451,7 @@ class UserBrowser private constructor(private val app: Context) {
         if (t === tab) {
             stopFind()
             clearFullscreen()
-            tab = openTabs.getOrNull(index) ?: openTabs.lastOrNull()
+            tab = next
             if (tab == null) {
                 _page.value = null
                 _dialog.value = null
@@ -427,12 +463,8 @@ class UserBrowser private constructor(private val app: Context) {
         publishTabs()
     }
 
-    /** 关掉看着的标签(有弹窗时先关弹窗)。 */
+    /** 关掉看着的标签(是弹窗就回到打开它的那一页)。 */
     fun closeActiveTab() {
-        if (opener != null) {
-            closePopup()
-            return
-        }
         tab?.let { closeTab(it.id) } ?: run {
             _page.value = null
             publishTabs()
@@ -761,7 +793,9 @@ class UserBrowser private constructor(private val app: Context) {
         }
 
         override fun onExternalLink(tab: WebTab, link: ExternalLink) {
-            if (tab === this@UserBrowser.tab) _notice.value = tr(R.string.browser_blocked_app_link)
+            if (tab !== this@UserBrowser.tab) return
+            // 借给 Mika 的那一页照 Agent 的规矩:不跳(Mika 从 lastExternalLink 知道)
+            if (loans.current?.tab === tab) _notice.value = tr(R.string.browser_blocked_app_link) else appLink(link)
         }
 
         /** 页面自己触发的下载:http(s) 交给系统下载(或带 Cookie 由应用下载);blob: 让页面读出;data: 直接解。 */
@@ -781,7 +815,7 @@ class UserBrowser private constructor(private val app: Context) {
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            Log.w(TAG, "download failed", e)
+                            MikaLog.w(TAG, "download failed", e)
                             PageDownloads.LocalSave(null)
                         }
                         noticeFor(tab, saved)
@@ -801,7 +835,7 @@ class UserBrowser private constructor(private val app: Context) {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Log.w(TAG, "download failed", e)
+                    MikaLog.w(TAG, "download failed", e)
                     PageDownloads.LocalSave(null)
                 }
                 noticeFor(tab, saved)
@@ -811,26 +845,29 @@ class UserBrowser private constructor(private val app: Context) {
         override fun onCrashed(tab: WebTab) {
             // 在回调之外销毁
             main.post {
-                if (opener != null && tab === this@UserBrowser.tab) closePopup() else closeTab(tab.id)
+                closeTab(tab.id)
                 _notice.value = tr(R.string.browser_crashed)
             }
         }
 
         /**
-         * 页面要开新窗口(target=_blank、window.open):只认用户点出来的,只开一层。新窗口盖在当前页上显示,
-         * 当前页留着([opener]):「用第三方账号登录」这类弹窗登录完要把结果交回打开它的页面,页面没了就停在白屏。
-         * 弹窗关掉自己,或在弹窗里退无可退时,回到打开它的那一页。
+         * 页面要开新窗口(target=_blank、window.open):只认用户点出来的。新窗口是标签列表里紧挨着当前页的一个新标签,切过去;
+         * 弹窗里还能再开弹窗。打开它的那一页留着([openers]):「用第三方账号登录」这类弹窗登录完要把结果交回打开它的页面,
+         * 页面没了就停在白屏。弹窗关掉自己,或在弹窗里退无可退时,回到打开它的那一页。
          */
         override fun onCreateWindow(tab: WebTab, isUserGesture: Boolean, resultMsg: Message): Boolean {
-            if (!isUserGesture || tab !== this@UserBrowser.tab || opener != null) return false
-            if (tab !in openTabs) return false
+            if (!isUserGesture || tab !== this@UserBrowser.tab) return false
+            val at = openTabs.indexOf(tab)
+            if (at < 0) return false
             val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
             stopFind()
+            exitFullscreen()
             val popup = createTab()
             transport.webView = popup.view
             resultMsg.sendToTarget()
             (tab.view.parent as? ViewGroup)?.removeView(tab.view)
-            opener = tab
+            openTabs.add(at + 1, popup)
+            openers[popup] = tab
             loginFor[popup] = null
             this@UserBrowser.tab = popup
             place()
@@ -841,7 +878,8 @@ class UserBrowser private constructor(private val app: Context) {
         }
 
         override fun onCloseWindow(tab: WebTab) {
-            if (tab === this@UserBrowser.tab) closePopup()
+            // 在回调之外关
+            main.post { closeTab(tab.id) }
         }
     }
 
@@ -893,26 +931,6 @@ class UserBrowser private constructor(private val app: Context) {
     private fun release(t: WebTab) {
         cancelLocalDownloads(t)
         scripts.remove(t)
-    }
-
-    /** 关掉弹出的窗口,回到打开它的那一页;没有弹窗时返回 false。 */
-    private fun closePopup(): Boolean {
-        val o = opener ?: return false
-        denyPendingPermissions()
-        opener = null
-        stopFind()
-        clearFullscreen()
-        tab?.let { popup ->
-            loginFor.remove(popup)
-            probes.remove(popup)?.let(main::removeCallbacks)
-            release(popup)
-            loans.swapped(popup, o)
-            popup.destroy()
-        }
-        tab = o
-        showActive()
-        publishTabs()
-        return true
     }
 
     /**

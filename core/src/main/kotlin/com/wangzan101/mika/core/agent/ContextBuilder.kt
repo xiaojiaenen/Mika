@@ -24,8 +24,6 @@ internal const val KNOWLEDGE_TRUNCATED_HINT = "…(truncated; use knowledge_read
 internal fun clipBody(body: String, limit: Int, hint: String): String =
     if (TokenEstimate.of(body) <= limit) body else TokenEstimate.clip(body, limit, "\n$hint")
 
-internal fun clipKnowledge(body: String): String = clipBody(body, KNOWLEDGE_BODY_LIMIT, KNOWLEDGE_TRUNCATED_HINT)
-
 /** 上下文的层。预算裁剪的优先级:[Task](L5)> [Knowledge](L2)> [Skills](L4);[Runtime] 很短,不进预算。 */
 enum class ContextLayer { Task, Knowledge, Skills, Runtime }
 
@@ -320,7 +318,9 @@ class ContextBuilder(
         /** 统一外壳。正文里的结束标签转义掉,外壳不会被正文提前合上。 */
         fun envelope(kind: ContextKind, source: String, body: String): String =
             "$OPEN${kind.wire}\" source=\"${attr(source)}\" trust=\"${kind.trust.label}\">\n" +
-                body.replace(CLOSE, "<\\/context>") + "\n$CLOSE"
+                escapeBody(body) + "\n$CLOSE"
+
+        internal fun escapeBody(body: String): String = body.replace(CLOSE, "<\\/context>")
 
         /** 这条消息是哪种上下文;用户原话、工具结果等不是上下文,返回 null。 */
         fun kindOf(m: Message): ContextKind? {

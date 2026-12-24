@@ -1,7 +1,9 @@
 package com.wangzan101.mika.channel
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChannelGroupMentionsTest {
@@ -31,5 +33,18 @@ class ChannelGroupMentionsTest {
         assertNull(ChannelGroupMentions.extractTelegramGroupText("hello @mika_bot2", "mika_bot", isReplyToBot = false))
         // 回复机器人的消息不要 @
         assertEquals("hi there", ChannelGroupMentions.extractTelegramGroupText("hi there", "mika_bot", isReplyToBot = true))
+    }
+
+    @Test
+    fun `a mention with nothing after it is bare, anything carried makes it a request`() {
+        // 各渠道去掉 @ 之后的文字都走这一条:只 @ 一下才忽略,带了字、附件或引用都照常收
+        val bare = ChannelGroupMentions.extractUserIdMention("<@123>  ", "123")!!
+        assertTrue(ChannelGroupMentions.isBareMention(bare, hasAttachments = false, quotesMessage = false))
+        assertTrue(ChannelGroupMentions.isBareMention(
+            ChannelGroupMentions.extractTelegramGroupText("@mika_bot", "mika_bot", isReplyToBot = false)!!,
+            hasAttachments = false, quotesMessage = false))
+        assertFalse(ChannelGroupMentions.isBareMention("check battery", hasAttachments = false, quotesMessage = false))
+        assertFalse(ChannelGroupMentions.isBareMention(bare, hasAttachments = true, quotesMessage = false))
+        assertFalse(ChannelGroupMentions.isBareMention(bare, hasAttachments = false, quotesMessage = true))
     }
 }

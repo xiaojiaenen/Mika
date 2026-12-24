@@ -10,7 +10,6 @@ Mistral	https://api.mistral.ai/v1
 Ollama	http://127.0.0.1:11434/v1
 OpenAI	https://api.openai.com/v1
 OpenCode Go	https://opencode.ai/zen/go/v1
-OpenDesign Go	https://amr-link.open-design.ai/v1
 OpenRouter	https://openrouter.ai/api/v1
 xAI	https://api.x.ai/v1
 智谱	https://open.bigmodel.cn/api/paas/v4

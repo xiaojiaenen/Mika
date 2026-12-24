@@ -2,7 +2,6 @@
 <resources>
     <string name="discord_title">Discord</string>
     <string name="discord_entry_subtitle">通过自己的机器人私聊指挥 Mika</string>
-    <string name="discord_intro">用你自己的 Discord 机器人和 Mika 私聊发任务与图片。消息不会经过任何共享服务器。</string>
     <string name="discord_entry_unbound">未连接</string>
     <string name="discord_entry_paused">已暂停</string>
     <string name="discord_entry_connected">已连接</string>
@@ -38,9 +37,6 @@
     <string name="discord_bot_label">机器人</string>
     <string name="discord_owner_label">已绑定主人</string>
     <string name="discord_receive_title">接收 Discord 消息</string>
-    <string name="discord_receive_subtitle">在后台保持 Discord 连接以接收你的私聊消息</string>
-    <string name="discord_unlock_title">远程亮屏与解锁</string>
-    <string name="discord_unlock_subtitle">默认关闭。开启后，当你在 Discord 私聊发消息且手机锁屏时，允许 Mika 用已保存的密码解锁屏幕。</string>
     <string name="discord_actions_section">操作</string>
     <string name="discord_send_test">发送测试消息</string>
     <string name="discord_sending_test">正在发送…</string>
@@ -60,11 +56,12 @@
     <string name="discord_notif_turn_off">关闭</string>
     <string name="discord_open_short">打开</string>
     <string name="discord_step1_item1_title">1. 创建 Discord 应用与机器人</string>
-    <string name="discord_step1_item1_sub">点击打开并登录，点 New Application 起个名字，进入 Bot 页面，点击 Reset Token 并复制令牌。</string>
+    <string name="discord_step1_item1_sub">打开后：New Application → Bot → Reset Token，复制令牌。</string>
     <string name="discord_step1_item3_title">2. 粘贴机器人令牌</string>
-    <string name="discord_step1_item3_sub">把令牌粘贴到下方并点击验证（私聊不需要勾选任何服务器权限）。</string>
+    <string name="discord_step1_item3_sub">不用勾任何服务器权限。</string>
     <string name="discord_pair_step1_title">1. 先把机器人加到私人服务器</string>
-    <string name="discord_pair_step1_sub">Discord 必须共处同一服务器或先授权应用才允许私聊。点击「添加机器人」，选一个私人服务器并点 Authorize。</string>
+    <string name="discord_pair_step1_sub">点「添加机器人」，选一个你自己的服务器，点 Authorize。</string>
+    <string name="discord_pair_why">Discord 只允许和你同在一个服务器（或先授权过）的机器人私聊，所以要先把它加进一个你的服务器。</string>
     <string name="discord_add_bot_short">添加机器人</string>
     <string name="discord_pair_step2_title">2. 复制配对指令</string>
     <string name="discord_pair_step3_title">3. 打开私聊并发送</string>
@@ -79,7 +76,7 @@
     <string name="discord_group_step1_title">1. 把机器人加进服务器</string>
     <string name="discord_group_step1_sub">如果还没加，用配对时的那个「添加机器人」链接，选这个服务器。</string>
     <string name="discord_group_step2_title">2. 让它能看、能发这个频道</string>
-    <string name="discord_group_step2_sub">机器人要能看到这个频道、能在里面发消息（频道设置 → 权限）。大多数服务器默认就可以。</string>
+    <string name="discord_group_step2_sub">大多数服务器默认就可以；不行到 频道设置 → 权限 里改。</string>
     <string name="discord_group_step3_title">3. 在频道里 @机器人</string>
     <string name="discord_group_step3_sub">在那个频道发送「@你的机器人 + 要办的事」。Mika 会回在频道里。</string>
 </resources>

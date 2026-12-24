@@ -1,13 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="channel_group_section_title">Sunucular ve gruplar</string>
-    <string name="channel_group_section_note">Varsayılan olarak kapalı. Açıkken Mika bir grupta veya sunucu kanalında yalnızca biri onu etiketlediğinde, orada yanıt verir.</string>
     <string name="channel_group_allow_title">Sunucu ve grup etiketlerine izin ver</string>
-    <string name="channel_group_allow_sub">Grup sohbetlerinde veya sunucu kanallarında etiketlendiğinde Mika’nın yanıt vermesini sağlar</string>
     <string name="channel_group_anyone_title">Etiketlendiğinde herkese izin ver</string>
-    <string name="channel_group_anyone_sub">Kapalı: gruplarda Mika’yı yalnızca siz çağırabilirsiniz. Açık: gruptaki herkes Mika’yı etiketleyerek onunla sohbet edebilir, ama Mika onlar için telefonunuzu veya kişisel bilgilerinizi kullanmaz.</string>
+    <string name="channel_group_anyone_sub">Diğerleri yalnızca sohbet edebilir; telefonunuzu ve kişisel bilgilerinizi kullanamaz.</string>
     <string name="channel_group_phone_others_title">Diğerleri için telefon görevlerine izin ver</string>
-    <string name="channel_group_phone_others_sub">Kapalı: diğerleri yalnızca sohbet edip internette arama yaptırabilir. Açık: onlar da tıpkı sizin gibi Mika’ya telefonunuzu kullandırabilir.</string>
     <string name="channel_group_phone_warn_title">Başkalarının telefonunuzu kontrol etmesine izin verilsin mi?</string>
     <string name="channel_group_phone_warn_body">Grupta Mika’yı etiketleyen herkes telefonunuzda uygulama açıp görev çalıştırabilir ve sonuçları görebilir; Mika kayıtlı bilgilerinizi de onlar için kullanabilir. Yalnızca güvendiğiniz küçük gruplarda açın. Grup mesajları ekran kilidinizi asla açmaz.</string>
     <string name="channel_group_phone_warn_confirm">İzin ver</string>

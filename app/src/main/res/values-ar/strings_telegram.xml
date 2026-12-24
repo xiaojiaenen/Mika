@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="telegram_title">Telegram</string>
-    <string name="telegram_intro">تحدّث مع Mika من Telegram على أي جهاز باستخدام بوتك الخاص. لا يمر أي شيء عبر خادم مشترك.</string>
 
     <string name="telegram_status_connected">متصل</string>
     <string name="telegram_status_connecting">جارٍ الاتصال</string>
@@ -17,15 +16,14 @@
     <string name="telegram_state_paused_sub">فعّل استقبال رسائل Telegram للمتابعة</string>
     <string name="telegram_state_failed">خطأ في الاتصال</string>
     <string name="telegram_state_unbound">غير مربوط بعد</string>
-    <string name="telegram_state_unbound_sub">أنشئ بوتًا عبر @BotFather واربط حسابك أدناه</string>
 
     <string name="telegram_setup_guide_label">إعداد سريع</string>
     <string name="telegram_setup_guide_note">يشغّل كل مستخدم بوت Telegram الخاص به حتى لا تمر الرسائل عبر أي خادم مشترك.</string>
     <string name="telegram_step1_title">1. أنشئ بوتًا عبر @BotFather</string>
-    <string name="telegram_step1_sub">اضغط فتح (ينسخ ‎/newbot تلقائياً)، أرسله إلى ‎@BotFather، اختر اسماً ثم اسم مستخدم فريداً ينتهي بـ ‎_bot (مثل my_mika_bot).</string>
+    <string name="telegram_step1_sub">اضغط «فتح»، وأرسل ‎/newbot المنسوخ إلى ‎@BotFather، واتبع التعليمات لتسمية البوت.</string>
     <string name="telegram_open_botfather">فتح</string>
     <string name="telegram_step2_title">2. انسخ رمز HTTP API</string>
-    <string name="telegram_step2_sub">انسخ رمز API الذي يرسله ‎@BotFather، الصقه أدناه واضغط تحقق واقتران.</string>
+    <string name="telegram_step2_sub">الصق أدناه الرمز الذي يرسله ‎@BotFather.</string>
 
     <string name="telegram_token_label">رمز البوت</string>
     <string name="telegram_bot_token">رمز API</string>
@@ -37,7 +35,7 @@
     <string name="telegram_verify_failed">تعذر التحقق من رمز البوت. تحقق من الشبكة والرمز.</string>
 
     <string name="telegram_pair_step2_label">ربط حساب Telegram</string>
-    <string name="telegram_pair_qr_hint">اضغط فتح في Telegram أدناه (أو امسح رمز QR من جهاز آخر) واضغط Start لقصر البوت على حسابك فقط.</string>
+    <string name="telegram_pair_qr_hint">اضغط «فتح في Telegram» ثم Start.</string>
     <string name="telegram_open_in_telegram">فتح في Telegram</string>
     <string name="telegram_copy_pair_link">نسخ الرابط</string>
     <string name="telegram_pair_failed">فشل الربط أو انتهت مهلتة. يرجى المحاولة مرة أخرى.</string>
@@ -45,9 +43,6 @@
 
     <string name="telegram_connection">الاتصال</string>
     <string name="telegram_receive">استقبال رسائل Telegram</string>
-    <string name="telegram_allow_unlock">السماح بفتح القفل عن بُعد</string>
-    <string name="telegram_allow_unlock_sub">متوقف افتراضياً. إذا كان هاتفك مقفلاً عند مراسلة Mika في Telegram، يسمح لها بإيقاظ الشاشة وفتحها برمز PIN أو كلمة المرور المحفوظة.</string>
-    <string name="telegram_allow_unlock_foot">احفظ رمز PIN أو كلمة مرور قفل الشاشة في %1$s › %2$s › %3$s قبل تفعيل فتح القفل عن بُعد.</string>
     <string name="telegram_bot_label">البوت</string>
     <string name="telegram_owner_label">المالك المربوط</string>
     <string name="telegram_test_send">إرسال اختبار</string>
@@ -63,7 +58,7 @@
     <string name="telegram_cap_text">المهام النصية والردود المتتابعة</string>
     <string name="telegram_cap_images">إرسال واستقبال الصور</string>
     <string name="telegram_cap_long_replies">تقسيم الردود الطويلة تلقائيًا (أكثر من 4096 حرفًا)</string>
-    <string name="telegram_cap_phone">أتمتة الهاتف وفتح القفل عن بُعد</string>
+    <string name="telegram_cap_phone">مهام الهاتف عن بُعد</string>
     <string name="telegram_footer">الدردشات الخاصة: هنا يستطيع حسابك المقترن في Telegram فقط التحدث مع Mika. تُتجاهل المجموعات والآخرون ما لم تشغّل «الخوادم والمجموعات».</string>
 
     <string name="telegram_notif_title">Mika Telegram نشط</string>
@@ -73,7 +68,8 @@
     <string name="telegram_group_step1_title">1. أضف البوت إلى المجموعة</string>
     <string name="telegram_group_step1_sub">في مجموعة Telegram، اضغط على اسم المجموعة ← إضافة أعضاء، وابحث عن البوت وأضفه.</string>
     <string name="telegram_group_step2_title">2. اسمح للبوت برؤية الإشارات</string>
-    <string name="telegram_group_step2_sub">أرسل /setprivacy إلى @BotFather، واختر البوت ثم Disable. أو بدلًا من ذلك اجعل البوت مشرفًا في المجموعة.</string>
+    <string name="telegram_group_step2_sub">أرسل ‎/setprivacy إلى ‎@BotFather، واختر البوت، ثم Disable.</string>
+    <string name="telegram_group_admin_alt">طريقة أخرى ليرى البوت الإشارات ‎@ في المجموعة: اجعله مشرفًا عليها.</string>
     <string name="telegram_group_step3_title">3. اذكر البوت</string>
-    <string name="telegram_group_step3_sub">اكتب @اسم_البوت وما تحتاجه، أو رد على إحدى رسائله. يرد Mika في المجموعة.</string>
+    <string name="telegram_group_step3_sub">اكتب ‎@your_bot وما تحتاجه.</string>
 </resources>

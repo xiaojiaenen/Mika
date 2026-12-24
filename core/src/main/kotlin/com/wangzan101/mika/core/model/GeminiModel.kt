@@ -44,8 +44,8 @@ class GeminiModel(
     /** 用户选的思考档位;null 不发,`none` 尽量关掉思考,其余作为 `thinkingConfig.thinkingLevel` 发出。 */
     private val reasoningEffort: String? = null,
     private val keySupplier: (() -> String?)? = null,
-    /** 密钥被上游拒绝(429/401/403)时带上 HTTP 状态码回调;接线处按状态决定冷却(429)还是标耗尽(401/403)。 */
-    private val onKeyRejected: ((key: String, retryAfterMs: Long?, status: Int) -> Unit)? = null,
+    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带上 HTTP 状态码,用成功了报一声(见 [KeyLedger])。 */
+    private val keyLedger: KeyLedger? = null,
 ) : StreamingChatModel {
     override val name: String get() = model
     // 地址末尾带了 /v1beta 的去掉,免得拼成 /v1beta/v1beta/models/…
@@ -58,7 +58,7 @@ class GeminiModel(
     private fun resolveKey(): String = keySupplier?.invoke()?.takeIf { it.isNotBlank() } ?: apiKey
 
     override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
-        val (status, retryAfter, text) = requestWithKeyRotation(::resolveKey, onKeyRejected, ::mapError) { key ->
+        val (status, retryAfter, text) = requestWithKeyRotation(::resolveKey, keyLedger, ::mapError) { key ->
             HttpSupport.execute(http, request(system, messages, tools, stream = false, key = key.orEmpty()))
         }
         if (status !in 200..299) throw mapError(status, retryAfter, text)
@@ -69,7 +69,7 @@ class GeminiModel(
         system: String, messages: List<Message>, tools: List<ToolSpec>, onText: (String) -> Unit,
     ): ModelReply {
         var stream = GeminiStream(onText, ::parse, ::parseUsage)
-        val (status, retryAfter, text) = requestWithKeyRotation(::resolveKey, onKeyRejected, ::mapError) { key ->
+        val (status, retryAfter, text) = requestWithKeyRotation(::resolveKey, keyLedger, ::mapError) { key ->
             stream = GeminiStream(onText, ::parse, ::parseUsage)
             HttpSupport.stream(http, request(system, messages, tools, stream = true, key = key.orEmpty()), stream::accept)
         }
@@ -109,10 +109,8 @@ class GeminiModel(
             }
         }
         return Request.Builder().url(if (stream) streamEndpoint else endpoint)
-            .withHeaders(headers)
-            .headerOrReject("x-goog-api-key", key)
             .postInference(InferenceProtocol.Gemini, payload)
-            .build()
+            .build().withHeaders(headers, key, "x-goog-api-key")
     }
 
     private fun mapError(status: Int, retryAfter: String?, body: String): ModelError = ModelHttp.geminiError(status, retryAfter, body, model)

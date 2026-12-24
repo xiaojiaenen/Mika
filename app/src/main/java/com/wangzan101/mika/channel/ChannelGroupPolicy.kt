@@ -84,6 +84,13 @@ fun groupPeer(channelId: String, senderId: String, groupId: String): ChannelPeer
 /** 认出群里叫 Mika 的消息,去掉 @ 标记后剩下的才是要办的事。 */
 object ChannelGroupMentions {
     /**
+     * 群里只 @ 了一下、什么也没带:去掉标记后没有文字,没带图或文件,也没引用别的消息。
+     * 这不是要办的事,各渠道都直接忽略:不落盘、不回话,也不回「暂不支持」。
+     */
+    fun isBareMention(body: String, hasAttachments: Boolean, quotesMessage: Boolean): Boolean =
+        body.isBlank() && !hasAttachments && !quotesMessage
+
+    /**
      * Discord、Slack 的 `<@机器人id>`(Discord 还有 `<@!id>`):没 @ 到时为 null;
      * @ 到了就去掉标记返回其余文字,只 @ 了一下、只带了图时为空串。
      */

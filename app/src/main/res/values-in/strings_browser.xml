@@ -132,4 +132,10 @@
     <string name="browser_ask_web">Web</string>
     <string name="browser_ask_app">Aplikasi</string>
     <string name="browser_ask_handling">Halaman ini milik Anda. Setelah selesai, ketuk “Selesai”.</string>
+    <string name="browser_app_link_ask_named">Buka di %1$s?</string>
+    <string name="browser_app_link_ask_any">Buka di aplikasi lain?</string>
+    <string name="browser_app_link_body">Halaman ini ingin membuka aplikasi.</string>
+    <string name="browser_app_link_store_body">Aplikasi yang ingin dibuka halaman ini belum terpasang. Buka toko aplikasi?</string>
+    <string name="browser_app_link_open">Buka</string>
+    <string name="browser_app_link_none">Tidak ada aplikasi di ponsel ini yang dapat membuka tautan ini.</string>
 </resources>

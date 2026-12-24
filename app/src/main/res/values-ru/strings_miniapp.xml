@@ -2,7 +2,7 @@
 <resources>
     <string name="miniapp_flag_title">Мини-приложения</string>
     <string name="dev_miniapp_selftest">Самопроверка мини-приложений</string>
-    <string name="dev_miniapp_selftest_sub">Проверка базы данных телефона и пробного запуска страницы</string>
+    <string name="dev_miniapp_selftest_sub">База данных и пробный запуск UI</string>
     <string name="dev_miniapp_selftest_running">Проверка…</string>
     <string name="dev_miniapp_selftest_passed">Все проверки пройдены</string>
     <string name="dev_miniapp_selftest_failed">Не пройдено: %1$d — %2$s</string>
@@ -40,11 +40,7 @@
     <string name="miniapp_suggestion">Mika предлагает: %1$s</string>
     <string name="miniapp_suggestion_yes">Да</string>
     <string name="miniapp_suggestion_no">Не надо</string>
-    <string name="miniapp_paused">Mika на паузе. Здесь можно смотреть и записывать как обычно; то, что поручено Mika или ИИ, подождёт до возобновления.</string>
     <string name="miniapp_unavailable">Этого мини-приложения больше нет</string>
-    <string name="dev_miniapp_samples">Установить примеры мини-приложений</string>
-    <string name="dev_miniapp_samples_sub">Добавить учёт расходов, отслеживание цен и коды посылок и открыть учёт расходов</string>
-    <string name="dev_miniapp_samples_failed">Не удалось установить: %1$s</string>
     <string name="miniapp_new">Создать</string>
     <string name="miniapp_list_empty">Мини-приложений пока нет. Расскажите Mika, что вам нужно, и он его сделает.</string>
     <string name="miniapp_new_draft">"Сделай мне мини-приложение: "</string>

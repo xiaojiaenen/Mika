@@ -43,7 +43,7 @@ class ProviderKeySitesTest {
     @Test
     fun `每个云服务商预设都能认出申请页`() {
         // 官方 Key 申请页暂未确认的预设:显式豁免,确认了就把映射补上、从这里去掉
-        val unmapped = setOf("OpenDesign Go", "OpenCode Go")
+        val unmapped = setOf("OpenCode Go")
         // 自建(本机地址)和自定义(空地址)不在内;映射表跟着预设清单走,漏了就失败
         val missing = ProviderPresets.all
             .filter { !it.selfHosted && it.baseUrl.isNotEmpty() }

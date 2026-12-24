@@ -101,7 +101,7 @@ object ModelAccessErrors {
 
     /** 去掉首尾空白;超过 [DETAIL_MAX] 个字时截短,末尾加「…」,看得出后面还有。 */
     internal fun clip(text: String): String =
-        text.trim().let { if (it.length <= DETAIL_MAX) it else it.take(DETAIL_MAX).trimEnd() + "…" }
+        text.trim().let { if (it.length <= DETAIL_MAX) it else it.takeWhole(DETAIL_MAX).trimEnd() + "…" }
 
     /** JSON 对象(有的服务回数组,取第一个)里的 `error.message`、`error`(是字符串时)、`message`、`msg`、`detail`;都没有为 null。 */
     private fun said(body: String): String? {

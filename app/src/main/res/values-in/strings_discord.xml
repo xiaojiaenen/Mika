@@ -2,7 +2,6 @@
 <resources>
     <string name="discord_title">Discord</string>
     <string name="discord_entry_subtitle">Kendalikan Mika lewat DM Discord pribadi dengan bot sendiri</string>
-    <string name="discord_intro">Ngobrol dengan Mika lewat DM pribadi Discord pakai bot milik Anda sendiri. Tidak ada yang lewat server bersama.</string>
     <string name="discord_entry_unbound">Belum terhubung</string>
     <string name="discord_entry_paused">Dijeda</string>
     <string name="discord_entry_connected">Terhubung</string>
@@ -38,9 +37,6 @@
     <string name="discord_bot_label">Bot</string>
     <string name="discord_owner_label">Pemilik terpasang</string>
     <string name="discord_receive_title">Terima pesan Discord</string>
-    <string name="discord_receive_subtitle">Jaga Discord tetap terhubung di latar belakang agar Mika bisa menerima DM Anda</string>
-    <string name="discord_unlock_title">Buka kunci layar jarak jauh</string>
-    <string name="discord_unlock_subtitle">Mati secara default. Jika ponsel terkunci saat Anda DM Mika, izinkan Mika membuka layar dengan PIN atau sandi tersimpan.</string>
     <string name="discord_actions_section">Tindakan</string>
     <string name="discord_send_test">Kirim pesan uji</string>
     <string name="discord_sending_test">Mengirim uji…</string>
@@ -60,11 +56,12 @@
     <string name="discord_notif_turn_off">Matikan</string>
     <string name="discord_open_short">Buka</string>
     <string name="discord_step1_item1_title">1. Buat aplikasi &amp; bot Discord</string>
-    <string name="discord_step1_item1_sub">Ketuk Buka, masuk, klik New Application, buka tab Bot, lalu ketuk Reset Token → Copy.</string>
+    <string name="discord_step1_item1_sub">Setelah terbuka: New Application → Bot → Reset Token, lalu salin token.</string>
     <string name="discord_step1_item3_title">2. Tempel Bot Token</string>
-    <string name="discord_step1_item3_sub">Tempel token di bawah dan ketuk Verifikasi (DM tidak membutuhkan izin server).</string>
+    <string name="discord_step1_item3_sub">Tidak perlu mencentang izin server apa pun.</string>
     <string name="discord_pair_step1_title">1. Tambahkan bot ke server pribadi dulu</string>
-    <string name="discord_pair_step1_sub">Discord memblokir DM sebelum berbagi server atau mengotorisasi aplikasi. Ketuk Tambah bot, pilih server pribadi, lalu ketuk Authorize.</string>
+    <string name="discord_pair_step1_sub">Ketuk Tambah bot, pilih server milik Anda, lalu ketuk Authorize.</string>
+    <string name="discord_pair_why">Discord hanya mengizinkan DM dengan bot yang satu server dengan Anda (atau yang sudah Anda otorisasi), jadi tambahkan dulu ke salah satu server Anda.</string>
     <string name="discord_add_bot_short">Tambah bot</string>
     <string name="discord_pair_step2_title">2. Salin kode pemasangan</string>
     <string name="discord_pair_step3_title">3. Buka DM bot &amp; kirim</string>
@@ -79,7 +76,7 @@
     <string name="discord_group_step1_title">1. Tambahkan bot ke server</string>
     <string name="discord_group_step1_sub">Jika belum ada di sana, pakai tautan Tambah bot yang sama seperti saat memasangkan, lalu pilih server itu.</string>
     <string name="discord_group_step2_title">2. Izinkan bot membaca dan menulis di saluran</string>
-    <string name="discord_group_step2_sub">Bot perlu bisa melihat saluran dan mengirim pesan di sana (pengaturan saluran → Izin). Sebagian besar server sudah mengizinkannya.</string>
+    <string name="discord_group_step2_sub">Sebagian besar server sudah mengizinkan; jika tidak, ubah di pengaturan saluran → Izin.</string>
     <string name="discord_group_step3_title">3. Mention bot</string>
     <string name="discord_group_step3_sub">Di saluran itu, tulis @bot_anda dan apa yang Anda perlukan. Mika menjawab di saluran.</string>
 </resources>

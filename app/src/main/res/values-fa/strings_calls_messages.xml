@@ -108,7 +108,6 @@
     <string name="calls_msg_standby_start_on_calls_page">آماده‌به‌کار پس‌زمینه را در صفحهٔ تماس‌ها شروع کنید</string>
     <string name="calls_msg_standby_starting">آماده‌به‌کار پس‌زمینه در حال شروع است</string>
     <string name="calls_msg_unobserved_call">Android در تماس است، اما Mika هنوز بازخورد آن تماس را دریافت نکرده است</string>
-    <string name="calls_msg_verify_audio_first">ابتدا صدای دوطرفهٔ تماس را برای حالت فعلی بررسی کنید</string>
     <string name="calls_msg_auto_list_empty">فهرست پاسخ خودکار خالی است</string>
     <string name="calls_msg_device_audio_not_ready">صدای تماس دستگاه هنوز آماده نیست</string>
     <string name="calls_msg_configuring">تماس‌های هوش مصنوعی در حال پیکربندی است</string>
@@ -187,14 +186,11 @@
     <string name="calls_msg_delete_in_catalog">مدل‌های زنده را در فهرست مدل‌های صدا حذف کنید</string>
     <string name="calls_msg_voice_profile_deleted">پیکربندی صدای زنده حذف شد</string>
     <string name="calls_msg_voice_profile_unavailable_check">پیکربندی صدای زنده در دسترس نیست؛ اطلاعات اعتبارسنجی را بررسی کنید</string>
-    <string name="calls_msg_voice_connected">به سرویس صدای زنده متصل شد؛ صدای دوطرفهٔ گوشی هنوز به یک تماس آزمایشی نیاز دارد</string>
+    <string name="calls_msg_voice_connected">به سرویس صدای زنده متصل شد</string>
     <string name="calls_msg_voice_auth_invalid">اطلاعات اعتبارسنجی یا مجوزهای سرویس نامعتبر است</string>
     <string name="calls_msg_voice_rate_limited">درخواست‌های بیش‌ازحد به سرویس صدای زنده</string>
     <string name="calls_msg_voice_timeout">مهلت اتصال به سرویس صدای زنده تمام شد</string>
     <string name="calls_msg_voice_connect_failed">اتصال به سرویس صدای زنده ممکن نشد</string>
-    <string name="calls_msg_pick_listen_model">ابتدا یک مدل شنیدن برای تماس‌ها انتخاب کنید</string>
-    <string name="calls_msg_audio_verified">بررسی صدای دوطرفه برای این گوشی ثبت شد</string>
-    <string name="calls_msg_audio_verify_canceled">بررسی صدای دوطرفه حذف شد؛ پاسخ خودکار خاموش شد</string>
     <string name="calls_msg_profiles_unreadable">پیکربندی‌های صدای زنده خوانده نشد</string>
     <string name="calls_msg_credentials_incomplete">اطلاعات اعتبارسنجی صدای زنده ناقص است</string>
     <string name="calls_msg_new_profile_for_provider">برای ارائه‌دهندهٔ دیگر یک پیکربندی جدید بسازید</string>

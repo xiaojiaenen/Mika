@@ -22,29 +22,49 @@ import kotlin.coroutines.EmptyCoroutineContext
 class ProjectDeleterTest {
     @get:Rule val tmp = TemporaryFolder()
 
-    /** 删项目不连带删项目里前台对话派活开的子对话(它们留着、回到列表里):影响里照实数出来,同一个子对话不重复数。 */
-    @Test fun impactCountsDeskChildrenThatAreKept() = runTest {
+    @Test fun projectDeletionIncludesHiddenChildrenOnlyWhenTheyBelongToTheProject() = runTest {
         val projects = ProjectStore(tmp.newFolder("projects"))
-        val conversations = ConversationStore(tmp.newFolder("chats"))
+        val dir = tmp.newFolder("chats")
         val p1 = projects.create("科研").getOrThrow()
-        conversations.append("d1", Turn("q1", "a1", "desk"))
-        conversations.setProject("d1", p1.id)
-        conversations.append("d2", Turn("q2", "a2", "desk"))
-        conversations.setProject("d2", p1.id)
-        conversations.append("k1", Turn("q3", "a3", "succeeded"))
-        conversations.append("k2", Turn("q4", "a4", "succeeded"))
-        conversations.setProject("k2", p1.id)
-        conversations.setDeskParent("k1", "d1")
-        conversations.setDeskParent("k2", "d2")
+        val p2 = projects.create("日常").getOrThrow()
+        ConversationStore(dir).apply {
+            append("parent", Turn("安排任务", "已完成", "desk"))
+            setProject("parent", p1.id)
+            for (id in listOf("member", "archived", "legacy", "other")) {
+                setDeskParent(id, "parent")
+                append(id, Turn(id, "已完成", "succeeded"))
+            }
+            setProject("member", p1.id)
+            setProject("archived", p1.id)
+            setArchived("archived", true)
+            // 旧版本派出的子对话没有项目旁文件;也可能明确属于另一个项目。
+            setProject("other", p2.id)
+        }
+        val conversations = ConversationStore(dir)
+        assertEquals(listOf("parent"), conversations.list(includeArchived = true).map { it.id })
+
         val active = MutableStateFlow<List<String>>(emptyList())
+        val cleaned = mutableListOf<String>()
         val deleter = ProjectDeleter(
             projects, conversations, active,
-            cancelTasks = {}, schedulesOf = { emptyList() }, deleteProjectWorkspace = {},
-            stopWaitMs = 5_000, io = EmptyCoroutineContext, onDeleted = { _, _ -> },
+            cancelTasks = {}, schedulesOf = { id -> if (id == "member") listOf("schedule") else emptyList() },
+            deleteProjectWorkspace = {}, io = EmptyCoroutineContext,
+            onDeleted = { _, ids -> cleaned += ids },
         )
-        assertEquals(ProjectDeleteImpact(conversations = 2, runningTasks = 0, schedules = 0, keptChildren = 2), deleter.impact(p1.id))
+        val impact = deleter.impact(p1.id)
         deleter.delete(p1.id)
-        assertEquals(setOf("k1", "k2"), conversations.list(includeArchived = true).map { it.id }.toSet())
+
+        val reloaded = ConversationStore(dir)
+        assertEquals(setOf("legacy", "other"), reloaded.list(includeArchived = true).map { it.id }.toSet())
+        assertEquals(ProjectDeleteImpact(conversations = 3, runningTasks = 0, schedules = 1, keptChildren = 2), impact)
+        assertEquals(setOf("parent", "member", "archived"), cleaned.toSet())
+        assertTrue(reloaded.turns("member").isEmpty())
+        assertTrue(reloaded.turns("archived").isEmpty())
+        assertNull(reloaded.projectId("member"))
+        assertNull(reloaded.projectId("archived"))
+        assertNull(projects.get(p1.id))
+        assertEquals(p2.id, reloaded.projectId("other"))
+        assertEquals(p2, projects.get(p2.id))
     }
 
     @Test fun impactAndDeleteStopActiveMembersDeleteHistoryAndRemoveProjectWorkspace() = runTest {

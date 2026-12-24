@@ -58,13 +58,11 @@ internal fun CallVoiceProfilesScreen(runtime: CallRuntime, onBack: () -> Unit) {
         feedback?.let { CallFeedback(it) }
         profiles.forEach { profile ->
             val selected = profile.id == config.activeVoiceProfileId
-            val audioVerified = runtime.voiceProfiles.isAudioVerified(profile.id, config.audioMode)
             MikaCard(Modifier.fillMaxWidth().testTag("call-voice-profile-${profile.id}")) {
                 ListRow(
                     MikaIcons.Mic,
                     profile.name,
-                    stringResource(R.string.calls_voice_profile_subtitle, profile.model,
-                        if (audioVerified) stringResource(R.string.calls_voice_audio_verified) else stringResource(R.string.calls_voice_audio_unverified)),
+                    profile.model,
                     first = true,
                     onClick = { editing = profile },
                 ) {
@@ -98,7 +96,6 @@ internal fun CallVoiceProfilesScreen(runtime: CallRuntime, onBack: () -> Unit) {
             }
         }
         CallPrimaryButton(stringResource(R.string.calls_voice_add), !busy, { adding = true }, Modifier.testTag("call-voice-add"))
-        FooterNote(stringResource(R.string.calls_voice_test_note))
     }
 
     if (adding) CallVoiceProfileDialog(null, busy, { adding = false }) { profile, credentials ->
@@ -118,7 +115,7 @@ internal fun CallVoiceProfilesScreen(runtime: CallRuntime, onBack: () -> Unit) {
         }
     }
     deleting?.let { profile ->
-        AlertDialog(
+        MikaDialog(
             onDismissRequest = { deleting = null },
             title = { Text(stringResource(R.string.calls_voice_delete)) },
             text = { Text(stringResource(R.string.calls_voice_delete_confirm, profile.name)) },
@@ -154,13 +151,14 @@ private fun CallVoiceProfileDialog(
     val configured = profile?.credentialsConfigured == true
     val valid = name.isNotBlank() && endpoint.startsWith("wss://") && model.isNotBlank() &&
         (!legacy || (appId.isBlank() && accessKey.isBlank()) || (appId.isNotBlank() && accessKey.isNotBlank()))
-    AlertDialog(
+    MikaDialog(
         onDismissRequest = { if (!externalBusy) onDismiss() },
         title = { Text(stringResource(if (profile == null) R.string.calls_voice_add else R.string.calls_voice_edit)) },
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CallVoiceProtocol.entries.forEach { choice ->
+                    // Gemini Live 从语音目录里选,旧档案库连不上它,这里不给入口。
+                    CallVoiceProtocol.entries.filter { it != CallVoiceProtocol.GEMINI_LIVE }.forEach { choice ->
                         val label = if (choice == CallVoiceProtocol.OPENAI_REALTIME) "OpenAI Realtime" else "Doubao"
                         FilterChip(selected = protocol == choice, enabled = profile == null && !externalBusy,
                             onClick = {

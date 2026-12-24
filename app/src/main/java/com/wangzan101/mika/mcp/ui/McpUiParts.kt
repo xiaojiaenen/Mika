@@ -116,7 +116,7 @@ internal fun McpToolsFoldCard(
                         ListRow(
                             MikaIcons.Refresh,
                             stringResource(R.string.mcp_connect_retry),
-                            titleColor = c.accent,
+                            titleColor = c.ink,
                             onClick = onRetry,
                         )
                     }

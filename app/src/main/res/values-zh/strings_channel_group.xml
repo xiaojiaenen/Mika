@@ -1,13 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="channel_group_section_title">服务器与群聊</string>
-    <string name="channel_group_section_note">默认关闭。打开后，只有在群聊或服务器频道里有人 @Mika 时它才回复，就回在那里。</string>
     <string name="channel_group_allow_title">允许服务器与群聊 @ 回复</string>
-    <string name="channel_group_allow_sub">当有人在群聊或服务器频道中 @ Mika 时允许回复</string>
     <string name="channel_group_anyone_title">允许群里任何人 @ 使用</string>
-    <string name="channel_group_anyone_sub">关闭：群里只有你能叫 Mika。打开：群里任何人 @Mika 都能和它聊天，但 Mika 不会替他们用你的手机，也不会用你的个人信息。</string>
+    <string name="channel_group_anyone_sub">别人只能聊天，不能用你的手机和个人信息。</string>
     <string name="channel_group_phone_others_title">允许他人控制手机执行任务</string>
-    <string name="channel_group_phone_others_sub">关闭：别人只能聊天、让 Mika 上网查资料。打开：别人也能像你一样让 Mika 用你的手机办事。</string>
     <string name="channel_group_phone_warn_title">允许其他人控制你的手机？</string>
     <string name="channel_group_phone_warn_body">群里任何 @Mika 的人都能让你的手机打开应用、执行任务并看到结果，Mika 也可能为他们用到你存下的信息。只在信得过的小群里打开。群消息永远不会解锁你的屏幕。</string>
     <string name="channel_group_phone_warn_confirm">允许</string>

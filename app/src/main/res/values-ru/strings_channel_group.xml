@@ -1,13 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="channel_group_section_title">Серверы и группы</string>
-    <string name="channel_group_section_note">По умолчанию выключено. Если включить, Mika отвечает в группе или канале сервера, только когда её упоминают, и отвечает там же.</string>
     <string name="channel_group_allow_title">Разрешить упоминания в группах и серверах</string>
-    <string name="channel_group_allow_sub">Разрешить Mika отвечать в общих чатах, когда её тегают</string>
     <string name="channel_group_anyone_title">Разрешить всем при упоминании</string>
-    <string name="channel_group_anyone_sub">Выкл.: в группах звать Mika можете только вы. Вкл.: любой участник группы может поболтать с Mika, упомянув её, но Mika не будет использовать для него ваш телефон и ваши личные данные.</string>
+    <string name="channel_group_anyone_sub">Другие могут только общаться — ни телефоном, ни вашими личными данными они не воспользуются.</string>
     <string name="channel_group_phone_others_title">Разрешить другим задачи на телефоне</string>
-    <string name="channel_group_phone_others_sub">Выкл.: другие могут только общаться и искать в интернете. Вкл.: они тоже смогут поручать Mika дела на вашем телефоне, как вы.</string>
     <string name="channel_group_phone_warn_title">Разрешить другим управлять телефоном?</string>
     <string name="channel_group_phone_warn_body">Любой участник группы, упомянувший Mika, сможет открывать приложения и выполнять задачи на вашем телефоне и видеть результаты, а Mika сможет использовать для него ваши сохранённые данные. Включайте только в небольших группах, которым доверяете. Сообщения из групп никогда не снимают блокировку экрана.</string>
     <string name="channel_group_phone_warn_confirm">Разрешить</string>

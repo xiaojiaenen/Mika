@@ -38,7 +38,7 @@ sealed interface Decision {
 
 /**
  * 不可逆判定、审批与同意核对。整个代码库里只有这里调用 [IrreversibleDetector] 的判定和 [ConfirmationGate.permits]
- * (有测试守着),各来源只在 [OriginPolicy] 里写明哪里不同;问不问由 [ApprovalPolicy.decide] 定(付款和工具声明要问的问)。
+ * (有测试守着),各来源只在 [OriginPolicy] 里写明哪里不同;问不问由 [ApprovalPolicy.decide] 定(付款和工具声明要问的拨号、重置清空问)。
  */
 class ConfirmDecision(
     private val tools: ToolDispatcher,
@@ -137,11 +137,6 @@ class ConfirmDecision(
             Permit.NoGrant -> required.also { audit("required") }
             is Permit.Mismatch -> Decision.Mismatch(asked, p.reason).also { audit("mismatch") }
         }
-    }
-
-    /** 执行了一个写操作:同意按它的规则作废或保留。 */
-    fun noteWrite(tool: String) {
-        confirmations?.noteWrite(tools.verb(tool))
     }
 
     /** 留痕:点的是哪个编号、那次读屏多久以前,或点的坐标。 */

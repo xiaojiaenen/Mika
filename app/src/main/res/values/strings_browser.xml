@@ -133,4 +133,10 @@
     <string name="browser_ask_web">Web</string>
     <string name="browser_ask_app">App</string>
     <string name="browser_ask_handling">The page is yours. When you’re done, tap “Done”.</string>
+    <string name="browser_app_link_ask_named">Open in %1$s?</string>
+    <string name="browser_app_link_ask_any">Open in another app?</string>
+    <string name="browser_app_link_body">This page wants to open an app.</string>
+    <string name="browser_app_link_store_body">The app this page wants isn’t installed. Open the app store to get it?</string>
+    <string name="browser_app_link_open">Open</string>
+    <string name="browser_app_link_none">No app on this phone can open this link.</string>
 </resources>

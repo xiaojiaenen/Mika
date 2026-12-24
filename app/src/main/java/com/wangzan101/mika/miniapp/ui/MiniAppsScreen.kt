@@ -77,22 +77,22 @@ fun MiniAppsScreen(onBack: () -> Unit, onNew: () -> Unit, extraActions: List<Min
     val actions = listOf(MiniAppsAction(stringResource(R.string.miniapp_new), MikaIcons.Plus, "miniapps-new", onNew)) + extraActions
 
     PageScaffold(stringResource(R.string.miniapp_flag_title), onBack, modifier = Modifier.testTag("miniapps-page")) {
-        GroupCard {
-            actions.forEachIndexed { i, a -> ListRow(a.icon, a.label, first = i == 0, onClick = a.onClick, modifier = Modifier.testTag(a.tag)) }
-        }
-        val list = apps ?: return@PageScaffold
-        if (list.isEmpty()) {
-            FooterNote(stringResource(R.string.miniapp_list_empty))
-            return@PageScaffold
-        }
-        Column(Modifier.fillMaxWidth().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            list.chunked(COLUMNS).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { e -> AppTile(e, Modifier.weight(1f)) { MiniAppActivity.open(context, e.id) } }
-                    repeat(COLUMNS - row.size) { Box(Modifier.weight(1f)) }
+        // 先摆你的小应用,新建、导入、目录放在下面
+        val list = apps
+        if (list != null && list.isNotEmpty()) {
+            Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                list.chunked(COLUMNS).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { e -> AppTile(e, Modifier.weight(1f)) { MiniAppActivity.open(context, e.id) } }
+                        repeat(COLUMNS - row.size) { Box(Modifier.weight(1f)) }
+                    }
                 }
             }
         }
+        GroupCard {
+            actions.forEachIndexed { i, a -> ListRow(a.icon, a.label, first = i == 0, onClick = a.onClick, modifier = Modifier.testTag(a.tag)) }
+        }
+        if (list != null && list.isEmpty()) FooterNote(stringResource(R.string.miniapp_list_empty))
     }
 }
 

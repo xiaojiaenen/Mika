@@ -47,7 +47,6 @@ class MiniAppToolsTest {
     @After fun closeAll() = store.list().forEach { store.delete(it.id) }
 
     private object NoHost : MiniAppHost {
-        override fun paused() = false
         override fun scriptsAvailable() = false
         override suspend fun askMika(appId: String, goal: String) = error("not used")
         override suspend fun ai(appId: String, prompt: String) = error("not used")
@@ -287,7 +286,7 @@ class MiniAppToolsTest {
         assertEquals(JsonPrimitive("mika:r1"), again.rows.single().single())
     }
 
-    @Test fun childRunsOnlyReadAndKeepTheScope() = runTest {
+    @Test fun childRunsKeepTheScope() = runTest {
         val l = ledger()
         val p = parcel()
         var child: RunSpec? = null
@@ -305,22 +304,19 @@ class MiniAppToolsTest {
         val d = toolDispatcher(LocScreen(), web = FakeWebPort(), runSpec = spec, miniapps = port)
         assertEquals(listOf(MINIAPP), d.preload(spec.goal, emptyList()))
         d.call("miniapp_open")
-        assertEquals(setOf("miniapp_open", "miniapp_query"), d.offeredNames().filter { it.startsWith("miniapp_") }.toSet())
+        // 子任务和主任务一样能记、能撤销,只限范围里的那个小应用;数据来源的 Run 不给 miniapp_save
+        assertEquals(setOf("miniapp_open", "miniapp_query", "miniapp_run", "miniapp_undo"), d.offeredNames().filter { it.startsWith("miniapp_") }.toSet())
         assertEquals("true", d.call("miniapp_query", """{"id":"$l","sql":"SELECT COUNT(*) AS n FROM entries"}""").s("ok"))
         assertEquals("miniapp_out_of_scope", d.call("miniapp_open", """{"id":"$p"}""").s("error"))
         assertEquals("miniapp_out_of_scope", d.call("miniapp_query", """{"id":"$p","sql":"SELECT 1"}""").s("error"))
-        for (tool in listOf("miniapp_run", "miniapp_undo", "miniapp_save")) {
-            assertEquals(tool, "unknown_tool", d.call(tool, """{"id":"$l","action":"add","batch":1,"note":"x","params":{"amount":1}}""").s("error"))
-        }
-        assertEquals("0", store.engine(l, ZoneOffset.UTC).counts()["entries"].toString())
+        assertEquals("unknown_tool", d.call("miniapp_save", "{}").s("error"))
 
-        // 不带范围的父任务：子任务能看全部小应用，照样只读
+        // 不带范围的父任务：子任务能看全部小应用
         val free = RunSpec(RunId("p2"), "t", "conv-x")
         toolDispatcher(LocScreen(), runSpec = free, childHost = host, miniapps = port).call("spawn_agent", """{"goal":"看看"}""")
         assertEquals(null, child!!.miniappScope)
         val fd = toolDispatcher(LocScreen(), web = FakeWebPort(), runSpec = child!!, miniapps = port)
         assertEquals("true", fd.call("miniapp_open", """{"id":"$p"}""").s("ok"))
-        assertEquals(setOf("miniapp_open", "miniapp_query"), fd.offeredNames().filter { it.startsWith("miniapp_") }.toSet())
     }
 
     @Test fun importedAppTextIsUntrusted() = runTest {

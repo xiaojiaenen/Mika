@@ -43,6 +43,10 @@ internal suspend fun AgentLoop.prepareOpening(raw: String, rawPrior: List<Turn>)
     val priorTurns = shots.collapse(rawPrior)
     // 通知提醒那一轮没有用户的话,不算进「之前几轮用户说的话」
     earlierGoals = priorTurns.filterNot(NoticeTurn::isNotice).map { it.userText }
+    // 之前几轮用户自己的话也算用户说过的:「记住刚才的地址」能引上一轮说的地址
+    earlierGoals.forEach { utterances?.addEarlier(UserWords.said(it, tools)) }
+    // 前台派来的任务:用户是在前台对话里说的,那边的话同样算
+    deskWords.forEach { utterances?.addEarlier(UserWords.said(it, tools)) }
     val context = Conversation.context(priorTurns)
     // 仅「上一轮用户明确确认 + 再上一轮助手建议/提问」可供 memory_save 跨轮引用;更早轮次与助手原文不收。
     val confirmation = rawPrior.lastOrNull()
@@ -180,7 +184,7 @@ internal suspend fun AgentLoop.appendSteers(history: MutableList<Message>, updat
         history += Message(Role.User, listOf(Part.Text("$STEER_MARKER\n${shown?.said ?: update.text}")) + shown?.images.orEmpty(), Author.User)
         shown?.details?.forEach { (source, body) -> history += ctx.userScreen(source, body) }
         utterances?.add(UserWords.said(shown?.words ?: update.text, tools))
-        emit(RunEvent.State(now(), "steer_received", RunEvent.clip(Redactor.text(update.messageId))))
+        emit(RunEvent.State(now(), RunEvent.State.STEER_RECEIVED, RunEvent.clip(Redactor.text(update.messageId))))
     }
     return updates.isNotEmpty()
 }

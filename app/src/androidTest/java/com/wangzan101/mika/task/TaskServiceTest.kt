@@ -26,7 +26,6 @@ import com.wangzan101.mika.core.model.ModelReply
 import com.wangzan101.mika.core.model.Part
 import com.wangzan101.mika.core.model.StopReason
 import com.wangzan101.mika.core.model.ToolSpec
-import com.wangzan101.mika.core.personal.PersonalTask
 import com.wangzan101.mika.core.trigger.TriggerDefinition
 import com.wangzan101.mika.core.trigger.TriggerWindowState
 import com.wangzan101.mika.settings.FeatureFlags
@@ -198,30 +197,6 @@ class TaskServiceTest {
     }
 
     @Test
-    fun personalReplayKeepsAFrameFromTheTaskDisplay() {
-        val personal = (context.applicationContext as MikaApp).personal
-        val id = UUID.randomUUID().toString()
-        val task = PersonalTask(id, id, "打开设置", "打开设置", "test", System.currentTimeMillis())
-        personal.store.update { it.copy(tasks = it.tasks + task) }
-        try {
-            started++
-            TaskService.start(context, task.goal, task.conversationId)
-            assertEquals(1, model.awaitCall().number)
-            model.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
-            assertEquals(2, model.awaitCall().number)
-            val replay = pollUntil(8_000) { runBlocking { personal.replayFrames(id).firstOrNull() } }
-            assertNotNull(replay)
-            requireNotNull(BitmapFactory.decodeFile(replay!!.file.path)).recycle()
-            finishAndAwait()
-            assertTrue(replay.file.isFile)
-        } finally {
-            personal.store.update {
-                it.copy(tasks = it.tasks.filterNot { t -> t.id == id }, messages = it.messages.filterNot { m -> m.taskId == id })
-            }
-        }
-    }
-
-    @Test
     fun openingSameAppPauses() {
         val displayId = startWithSettingsOpen()
         // 静音在旁路协程里跟着打开的 App 做,稍等
@@ -375,7 +350,7 @@ class TaskServiceTest {
 
             model.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
             val end = awaitState { it is TaskState.Failed } as TaskState.Failed
-            val expected = context.getString(com.wangzan101.mika.R.string.trigger_unlock_failed) + " [disabled]"
+            val expected = context.getString(com.wangzan101.mika.R.string.device_local_unlock_failed) + " [disabled]"
             assertEquals(expected, end.reason)
             assertEquals(FailKind.Environment, end.kind)
 
@@ -403,9 +378,6 @@ class TaskServiceTest {
         }
         started++
         testTasks.lightModelFactory = { _, _ -> judge }
-        val flags = FeatureFlags.get(context)
-        val oldQuit = flags.quitRequested()
-        flags.setQuitRequested(false)
         try {
             TriggerRuntime.schedule(context, plan)
             TriggerRuntime.runNow(context, id)
@@ -424,7 +396,6 @@ class TaskServiceTest {
         } finally {
             TriggerRuntime.remove(context, id)
             testTasks.lightModelFactory = TaskEnvironment.defaultLightModelFactory
-            flags.setQuitRequested(oldQuit)
         }
     }
 

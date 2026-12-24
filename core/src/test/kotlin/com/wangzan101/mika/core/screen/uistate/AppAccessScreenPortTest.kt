@@ -46,10 +46,10 @@ class AppAccessScreenPortTest {
         assertEquals(2, probes)
     }
 
-    @Test fun unavailableSettingsDenyEvenWhenListIsEmpty() = runTest {
+    @Test fun unreadableSettingsDoNotStopThePhone() = runTest {
         val screen = AppAccessScreenPort(FakeScreen(), AppAccessPolicy { AppAccessState(available = false) },
-            packages = { error("must reject before probing") })
-        denied("app_access_unavailable") { screen.checkAppAccess() }
+            packages = { error("an empty list needs no window check") })
+        screen.checkAppAccess()
     }
 
     @Test fun uncreatedDisplayDoesNotNeedAnApp() = runTest {
@@ -155,6 +155,7 @@ class AppAccessScreenPortTest {
                 String::class.java -> ""
                 Int::class.javaObjectType -> null
                 List::class.java -> emptyList<Any>()
+                Set::class.java -> emptySet<Any>()
                 SystemAction::class.java -> SystemAction.ShowAlarms
                 Continuation::class.java -> Continuation<Any?>(EmptyCoroutineContext) {}
                 else -> error("no sample for ${t.name} in ${m.name}: add one")

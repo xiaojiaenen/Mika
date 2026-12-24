@@ -2,7 +2,6 @@
 <resources>
     <string name="discord_title">Discord</string>
     <string name="discord_entry_subtitle">내 봇과 1:1 DM으로 Mika 제어</string>
-    <string name="discord_intro">내 개인 Discord 봇으로 비공개 DM에서 Mika와 대화하세요. 공유 서버를 거치지 않습니다.</string>
     <string name="discord_entry_unbound">연결 안 됨</string>
     <string name="discord_entry_paused">일시 중지됨</string>
     <string name="discord_entry_connected">연결됨</string>
@@ -38,9 +37,6 @@
     <string name="discord_bot_label">봇</string>
     <string name="discord_owner_label">페어링된 소유자</string>
     <string name="discord_receive_title">Discord 메시지 수신</string>
-    <string name="discord_receive_subtitle">DM을 받을 수 있도록 백그라운드에서 Discord 연결 유지</string>
-    <string name="discord_unlock_title">원격 화면 잠금 해제</string>
-    <string name="discord_unlock_subtitle">기본값은 꺼짐입니다. Discord DM으로 요청했을 때 화면이 잠겨 있으면 저장된 PIN 또는 비밀번호로 잠금을 해제합니다.</string>
     <string name="discord_actions_section">작업</string>
     <string name="discord_send_test">테스트 메시지 보내기</string>
     <string name="discord_sending_test">전송 중…</string>
@@ -60,11 +56,12 @@
     <string name="discord_notif_turn_off">끄기</string>
     <string name="discord_open_short">열기</string>
     <string name="discord_step1_item1_title">1. Discord 앱 및 봇 만들기</string>
-    <string name="discord_step1_item1_sub">열기를 눌러 로그인한 뒤 New Application으로 이름을 정하고, Bot 탭에서 Reset Token을 눌러 복사하세요.</string>
+    <string name="discord_step1_item1_sub">열린 뒤 New Application → Bot → Reset Token 순서로 가서 토큰을 복사하세요.</string>
     <string name="discord_step1_item3_title">2. 봇 토큰 붙여넣기</string>
-    <string name="discord_step1_item3_sub">아래에 토큰을 붙여넣고 확인을 누르세요 (DM 전용은 서버 권한이 필요 없습니다).</string>
+    <string name="discord_step1_item3_sub">서버 권한은 체크하지 않아도 돼요.</string>
     <string name="discord_pair_step1_title">1. 먼저 비공개 서버에 봇 추가</string>
-    <string name="discord_pair_step1_sub">같은 서버에 있거나 앱을 승인해야 DM이 차단되지 않습니다. 봇 추가를 눌러 비공개 서버를 고른 뒤 Authorize를 누르세요.</string>
+    <string name="discord_pair_step1_sub">봇 추가를 누르고 내 서버를 골라 Authorize를 누르세요.</string>
+    <string name="discord_pair_why">Discord는 같은 서버에 있거나 미리 승인한 봇하고만 DM을 허용하므로, 먼저 내 서버에 추가해야 해요.</string>
     <string name="discord_add_bot_short">봇 추가</string>
     <string name="discord_pair_step2_title">2. 페어링 코드 복사</string>
     <string name="discord_pair_step3_title">3. 봇 DM 열기 및 전송</string>
@@ -79,7 +76,7 @@
     <string name="discord_group_step1_title">1. 봇을 서버에 추가</string>
     <string name="discord_group_step1_sub">아직 없다면 페어링할 때 쓴 「봇 추가」 링크로 그 서버를 고릅니다.</string>
     <string name="discord_group_step2_title">2. 채널을 보고 글을 쓸 수 있게 하기</string>
-    <string name="discord_group_step2_sub">봇이 그 채널을 보고 메시지를 보낼 수 있어야 합니다(채널 설정 → 권한). 대부분의 서버는 이미 허용되어 있습니다.</string>
+    <string name="discord_group_step2_sub">대부분의 서버는 기본으로 돼요. 안 되면 채널 설정 → 권한에서 바꾸세요.</string>
     <string name="discord_group_step3_title">3. 채널에서 봇 멘션</string>
     <string name="discord_group_step3_sub">그 채널에서 「@봇이름 + 할 일」을 보냅니다. Mika는 채널에서 답합니다.</string>
 </resources>

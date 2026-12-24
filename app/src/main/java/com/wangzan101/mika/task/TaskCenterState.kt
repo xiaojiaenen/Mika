@@ -1,7 +1,7 @@
 package com.wangzan101.mika.task
 
 import android.graphics.Bitmap
-import com.wangzan101.mika.chat.SharedFile
+import com.wangzan101.mika.cap.sandbox.SharedFile
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.run.record.RunEvent
 import com.wangzan101.mika.core.remote.RemoteSteer
@@ -78,6 +78,12 @@ class TaskCenterState(lowRam: Boolean) {
     val _shownTask = MutableStateFlow<Pair<String, TaskState>?>(null)
     val shownTask: StateFlow<Pair<String, TaskState>?> = _shownTask.asStateFlow()
     fun run(conversationId: String): TaskRun? = _runs.value.firstOrNull { it.conversationId == conversationId }
+    /**
+     * 渠道里 [threadId] 这段对话回过来的话交给谁:先找在这段对话里等机主回答的任务(定时任务的提问发到机主私聊,
+     * 和它自己的对话不是一个),没有就按对话找。
+     */
+    fun asking(threadId: String): TaskRun? =
+        _runs.value.firstOrNull { it.askThread == threadId && it.activeAsk != null } ?: run(threadId)
     fun show(conversationId: String) { run(conversationId)?.show() }
 
     /**
@@ -122,6 +128,12 @@ class TaskCenterState(lowRam: Boolean) {
     /** 停止之后正在写交代的那几次运行(运行编号);写好记进对话、或写不成,就拿掉。 */
     val _summarizing = MutableStateFlow<Set<String>>(emptySet())
     val summarizing: StateFlow<Set<String>> = _summarizing.asStateFlow()
+    /**
+     * 收尾后还在补写交代(停下的交代、没办成前的进度)的会话。收尾前登记、写好或写不成再拿掉,
+     * 前台据此等交代写好再带回所属的聊天([com.wangzan101.mika.frontdesk.AppDeskTaskPort.closingNote])。
+     */
+    val _closing = MutableStateFlow<Set<String>>(emptySet())
+    val closing: StateFlow<Set<String>> = _closing.asStateFlow()
     val _frames = MutableStateFlow<Bitmap?>(null)
     val frames: StateFlow<Bitmap?> = _frames.asStateFlow()
     /** 显示中任务的小窗输入口:只有建了虚拟屏、开着「直接操作」开关时才有,屏释放后回到 null。 */

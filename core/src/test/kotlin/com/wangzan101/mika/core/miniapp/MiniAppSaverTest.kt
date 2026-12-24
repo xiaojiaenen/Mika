@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
@@ -108,6 +109,36 @@ class MiniAppSaverTest {
         val out = saver.save(editReq(app.id, 1, files = listOf(ui.copy(content = "<p>v3</p>")))) as SaveOutcome.Saved
         assertEquals("账本 (2)", out.entry.name)
         assertEquals("账本 (2)", store.manifest(app.id).name)
+    }
+
+    @Test fun uiOnlySaveKeepsNoticeFeedsWithPossibleFillOverride() = runTest {
+        val manifest = parseManifest(LEDGER_JSON).getOrThrow()
+        val bank = manifest.feeds.single()
+        val notification = requireNotNull(bank.on.notification)
+        val categoryGroup = "(?: (?<category>吃饭))"
+        for (optional in listOf(false, true)) {
+            val suffix = if (optional) "$categoryGroup?" else categoryGroup
+            val feed = bank.copy(
+                on = FeedOn(notification = notification.copy(match = notification.match + suffix)),
+                fill = mapOf("category" to JsonPrimitive("餐饮")),
+            )
+            // 直接建存储条目表示旧版已装好的来源，再走真正的「只改界面」保存入口
+            val e = store.create(manifest.copy(feeds = listOf(feed)), mapOf(manifest.ui to LEDGER_HTML.toByteArray()), AppOrigin.Own, null)
+            val saved = saver.save(editReq(e.id, 1, files = listOf(ui.copy(content = "<p>新版账本</p>"))))
+            assertTrue("optional=$optional: $saved", saved is SaveOutcome.Saved)
+
+            val current = store.manifest(e.id)
+            val text = if (optional) "消费35.50元" else "消费35.50元 吃饭"
+            val hit = Feeds.matchNotice(listOf(current.feeds.single() to FeedState(enabled = true)), "bank", text, current).single()
+            assertTrue(hit.complete)
+            val result = store.engine(e.id, ZoneOffset.UTC).run(hit.feed.then, hit.params, "feed:${hit.feed.id}")
+            if (optional) {
+                assertEquals(ActionResult.Rejected("bad_params", "category: expected one of 吃饭, 交通, 购物, 其他"), result)
+            } else {
+                assertTrue(result.toString(), result is ActionResult.Wrote)
+                assertEquals("吃饭", store.db(e.id).query("SELECT category FROM entries").rows.single().single())
+            }
+        }
     }
 
     @Test fun createRequiresFullManifest() = runTest {

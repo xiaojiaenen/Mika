@@ -49,6 +49,17 @@ enum class SelfCheck(val key: String, val timeoutMs: Long) {
             MAIN_SCREEN -> listOf(VIRTUAL_DISPLAY)
             APP_COPIES -> listOf(HELPER)
         }
+
+    /**
+     * 只排先后、不要求通过的项:等这些项跑完(不管结果)再开始。几项可以并行跑,但共用同一块虚拟屏的
+     * 动作和观察不能同时来;要不要跳过仍只看 [needs]。
+     */
+    val after: List<SelfCheck>
+        get() = when (this) {
+            STAYS_ALIVE -> listOf(ACTIONS)
+            MAIN_SCREEN -> listOf(APP_LAUNCH, STAYS_ALIVE)
+            else -> emptyList()
+        }
 }
 
 enum class CheckStatus {
@@ -190,7 +201,7 @@ data class DeviceFacts(
     val rom: String? = null,
 ) {
     /** 机型:型号里已带厂商名时只写型号。 */
-    val modelName: String get() = if (model.startsWith(manufacturer, ignoreCase = true)) model.trim() else "$manufacturer $model".trim()
+    val modelName: String get() = com.wangzan101.mika.core.device.DeviceIdentity.modelName(manufacturer, model)
 
     val arm64: Boolean get() = ARM64 in abis
 

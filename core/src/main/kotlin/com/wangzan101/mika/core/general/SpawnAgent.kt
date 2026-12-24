@@ -99,9 +99,12 @@ internal object SpawnAgent : AgentTool {
     private suspend fun runOne(goal: String, parent: RunSpec, host: ChildRunHost,
                                format: String?, steps: Int, limit: Int, parallelChild: Boolean = false): ToolExecution {
         val child = RunSpec(RunId(UUID.randomUUID().toString()), goal, parent.threadId,
-            provenance = RunProvenance(RunOrigin.Child, Attendance.Unattended),
-            // 小应用只读(只剩 miniapp_open、miniapp_query);数据来源的 Run 派出的子任务也只能看它那一个小应用(设计稿 §10.1)
-            capabilities = setOf("web", "sandbox", MINIAPP), readOnly = true, parent = parent.id, stepBudget = steps,
+            provenance = RunProvenance(RunOrigin.Child, Attendance.Unattended,
+                groupChat = parent.provenance.groupChat, ownerParent = parent.provenance.ownerTask),
+            // 和主任务一样能操作(点、滑、填、跑命令),确认照主任务那一套。一次只派一个时主任务在等它,手机屏借给它;
+            // 并排派的几个各开一个网页标签页,手机屏只有一块,不给。数据来源的 Run 派出的子任务也只能看它那一个小应用(设计稿 §10.1)
+            capabilities = if (parallelChild) setOf("web", "sandbox", MINIAPP) else setOf("phone", "web", "sandbox", MINIAPP),
+            parent = parent.id, stepBudget = steps,
             parallelChild = parallelChild, miniappScope = parent.miniappScope)
         val result = host.spawn(child, format)
         val text = result.text.take(limit)

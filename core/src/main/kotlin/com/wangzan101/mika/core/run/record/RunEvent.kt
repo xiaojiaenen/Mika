@@ -2,6 +2,7 @@ package com.wangzan101.mika.core.run.record
 
 import com.wangzan101.mika.core.learn.replay.Anchors
 import com.wangzan101.mika.core.learn.replay.Selector
+import com.wangzan101.mika.core.model.takeWhole
 import com.wangzan101.mika.core.model.usage.TaskCost
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -25,7 +26,10 @@ sealed interface RunEvent {
         val succeeded: Boolean = true, val source: String = "model",
     ) : RunEvent
 
-    /** [origin] 是谁发起的这次运行(`RunOrigin` 的小写名);手机上发起的不写。两个预算不限制时都为 null。 */
+    /**
+     * [origin] 是谁发起的这次运行(`RunOrigin` 的小写名);手机上发起的不写。[stepLimit] 不限制时为 null。
+     * [tokenBudget] 只为读旧记录留着(早先的任务级 Token 预算),现在不再写。
+     */
     @Serializable @SerialName("task_started")
     data class TaskStarted(
         override val atMs: Long, val goal: String, val model: String,
@@ -191,7 +195,17 @@ sealed interface RunEvent {
     ) : RunEvent
 
     @Serializable @SerialName("state")
-    data class State(override val atMs: Long, val name: String, val detail: String) : RunEvent
+    data class State(override val atMs: Long, val name: String, val detail: String) : RunEvent {
+        /** 界面按名字跟着做事的几种状态(插话协调);其余名字只进记录和时间线。 */
+        companion object {
+            /** 插话撤掉了正在说的回复;[detail] 是已经说出的那段。 */
+            const val REPLY_INTERRUPTED = "reply_interrupted"
+            /** 插话到时回复已经说完;[detail] 是那段回复。 */
+            const val REPLY_FINISHED_BEFORE_STEER = "reply_finished_before_steer"
+            /** 插话已交给模型;[detail] 是插话的消息编号。 */
+            const val STEER_RECEIVED = "steer_received"
+        }
+    }
 
     @Serializable @SerialName("confirmation")
     data class Confirmation(
@@ -296,10 +310,10 @@ sealed interface RunEvent {
         /** 运行记录里写的地方:App 是包名,站点是「网站 域名」(和以往的记录同一写法)。 */
         fun placeLabel(p: Place?): String? = p?.let { if (it.kind == com.wangzan101.mika.core.screen.observation.PlaceKind.Site) "网站 ${it.name}" else it.name }
 
-        fun clip(s: String): String = if (s.length <= MAX_FIELD) s else s.take(MAX_FIELD) + "…(已截短)"
+        fun clip(s: String): String = if (s.length <= MAX_FIELD) s else s.takeWhole(MAX_FIELD) + "…(已截短)"
 
         fun clipResult(s: String): String =
-            if (s.length <= MAX_RESULT) s else s.take(MAX_RESULT) + "…(已截短,原长 ${s.length} 字)"
+            if (s.length <= MAX_RESULT) s else s.takeWhole(MAX_RESULT) + "…(已截短,原长 ${s.length} 字)"
     }
 }
 

@@ -144,10 +144,7 @@ private fun LanguagePicker(selected: AsrLanguage, onSelect: (AsrLanguage) -> Uni
     }
 }
 
-/**
- * 「识别语言」一行:点开单选,和设置里别的「只认几档」的项同一种做法。放在卡片里输入行的下面,
- * 现在选的值和上面输入框里的字对齐(见 [PickRow])。
- */
+/** 「识别语言」一行:点开单选,和设置里别的「只认几档」的项同一种做法。 */
 @Composable
 internal fun AsrLanguageRow(selected: AsrLanguage, onSelect: (AsrLanguage) -> Unit) {
     var picking by remember { mutableStateOf(false) }
@@ -215,7 +212,7 @@ private fun LocalFunAsr(savedUrl: String?, savedLanguage: AsrLanguage, probe: Li
         tr(R.string.speech_funasr_deploy_guide),
         Modifier.clip(MikaShapes.Pill).clickable { runCatching { com.wangzan101.mika.ui.openInBrowser(context, FunAsrProtocol.DEPLOY_GUIDE) } }
             .padding(vertical = 6.dp).testTag("speech-funasr-guide"),
-        style = MikaType.Body, color = c.accent,
+        style = MikaType.Body, color = c.ink,
     )
     GroupLabel(tr(R.string.speech_funasr_server))
     val serverNote = when {

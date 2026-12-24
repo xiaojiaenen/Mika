@@ -2,7 +2,7 @@
 <resources>
     <string name="miniapp_flag_title">Aplikasi mini</string>
     <string name="dev_miniapp_selftest">Uji mandiri aplikasi mini</string>
-    <string name="dev_miniapp_selftest_sub">Periksa database ponsel dan uji coba halaman</string>
+    <string name="dev_miniapp_selftest_sub">Basis data dan uji coba antarmuka</string>
     <string name="dev_miniapp_selftest_running">Memeriksa…</string>
     <string name="dev_miniapp_selftest_passed">Semua lolos</string>
     <string name="dev_miniapp_selftest_failed">%1$d gagal: %2$s</string>
@@ -40,11 +40,7 @@
     <string name="miniapp_suggestion">Saran Mika: %1$s</string>
     <string name="miniapp_suggestion_yes">Oke</string>
     <string name="miniapp_suggestion_no">Tidak usah</string>
-    <string name="miniapp_paused">Mika dijeda. Di sini Anda tetap bisa melihat dan mencatat; tugas untuk Mika atau AI menunggu sampai dilanjutkan.</string>
     <string name="miniapp_unavailable">Aplikasi mini ini sudah tidak ada</string>
-    <string name="dev_miniapp_samples">Pasang aplikasi mini contoh</string>
-    <string name="dev_miniapp_samples_sub">Tambahkan buku pengeluaran, pemantau harga, dan kode paket, lalu buka buku pengeluaran</string>
-    <string name="dev_miniapp_samples_failed">Gagal memasang: %1$s</string>
     <string name="miniapp_new">Baru</string>
     <string name="miniapp_list_empty">Belum ada aplikasi mini. Beri tahu Mika apa yang kamu perlukan, dan Mika akan membuatkannya.</string>
     <string name="miniapp_new_draft">"Buatkan aplikasi mini: "</string>

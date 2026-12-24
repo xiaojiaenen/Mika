@@ -1,7 +1,6 @@
 package com.wangzan101.mika.calls
 
 import android.content.Context
-import android.os.Build
 import com.wangzan101.mika.settings.KeyCipher
 import java.util.Base64
 import com.wangzan101.mika.settings.KeystoreKeyCipher
@@ -19,11 +18,12 @@ import java.util.UUID
 enum class CallVoiceProtocol {
     VOLC_DUPLEX,
     OPENAI_REALTIME,
+    GEMINI_LIVE,
     ;
 
-    /** The in-app call needs a bidirectional realtime dialogue with tool calls; both protocols carry one. */
+    /** The in-app call needs a bidirectional realtime dialogue with tool calls; tool calls ride on VOLC_DUPLEX and OPENAI_REALTIME only. */
     val supportsInAppCall: Boolean get() = when (this) {
-        VOLC_DUPLEX, OPENAI_REALTIME -> true
+        VOLC_DUPLEX, OPENAI_REALTIME, GEMINI_LIVE -> true
     }
 }
 
@@ -153,18 +153,6 @@ class CallVoiceProfileStore internal constructor(
     }
 
     @Synchronized
-    fun markAudioVerified(id: String, mode: CallAudioMode, verified: Boolean, fingerprint: String = Build.FINGERPRINT ?: "unknown") {
-        val key = verificationKey(mode, fingerprint)
-        edit(id) { profile ->
-            profile.copy(audioVerifications = if (verified) profile.audioVerifications + key else profile.audioVerifications - key)
-        }
-    }
-
-    @Synchronized
-    fun isAudioVerified(id: String, mode: CallAudioMode, fingerprint: String = Build.FINGERPRINT ?: "unknown"): Boolean =
-        get(id)?.audioVerifications?.contains(verificationKey(mode, fingerprint)) == true
-
-    @Synchronized
     fun credentials(id: String): VolcRealtimeCredentials? {
         if (!load()) return null
         val storedCredentials = stored.credentials[id] ?: return null
@@ -211,8 +199,6 @@ class CallVoiceProfileStore internal constructor(
         val profile = (existing ?: default).copy(
             credentialsConfigured = credentials != null,
             connectionTested = credentials != null,
-            audioVerifications = existing?.audioVerifications.orEmpty() +
-                if (config.audioVerified) setOf(verificationKey(config.audioMode, Build.FINGERPRINT ?: "unknown")) else emptySet(),
         )
         validate(profile)
         val profiles = if (existing == null) listOf(profile) else stored.profiles.map { if (it.id == profile.id) profile else it }
@@ -252,8 +238,6 @@ class CallVoiceProfileStore internal constructor(
         requireCall(profile.model.isNotBlank() && profile.model.length <= CallVoiceProfile.MAX_MODEL && profile.model.all { it.code in 33..126 }) { CallMsg.MODEL_NAME_INVALID() }
         requireCall(profile.speaker.length <= CallPolicy.MAX_SPEAKER_CHARS && profile.speaker.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "_-" }) { CallMsg.SPEAKER_INVALID() }
     }
-
-    private fun verificationKey(mode: CallAudioMode, fingerprint: String) = "${mode.name}:$fingerprint"
 
     companion object {
         private const val MAX_STORAGE_CHARS = 500_000

@@ -190,16 +190,17 @@ class ToolGroupsTest {
     }
 
     @Test fun childAndScheduledRunsUseTheSameLayers() = runTest {
-        // 子任务只有网页和(只读的)沙箱:网页一样只给入口,用到才展开;只读的沙箱没有入口(跑命令不给),那一组一开始就展开
+        // 并排派的子任务有网页和沙箱(没有手机屏):和主任务一样只给入口,用到才展开
         val child = toolDispatcher(FakeScreen(), web = FakeWebPort(), sandbox = FakeSandbox(), workspace = { "w" },
-            runSpec = RunSpec(RunId("c"), "查", "t", provenance = RunProvenance(RunOrigin.Child, Attendance.Unattended)))
+            runSpec = RunSpec(RunId("c"), "查", "t", provenance = RunProvenance(RunOrigin.Child, Attendance.Unattended),
+                capabilities = setOf("web", "sandbox"), parallelChild = true))
         val start = names(child.offeredNow())
         assertEquals(listOf("web_navigate", "web_read_page"), start.filter { it.startsWith("web_") || it.startsWith("phone_") })
-        assertTrue("read_file" in start && "search_files" in start && "run_command" !in start)
-        assertEquals(setOf("sandbox"), child.expanded)
+        assertTrue("run_command" in start)
+        assertTrue(child.expanded.isEmpty())
         child.execute(call("web_navigate", """{"url":"https://example.com"}"""))
-        assertEquals(setOf("sandbox", "web"), child.expanded)
-        assertTrue("web_observe" in names(child.offeredNow()))
+        assertEquals(setOf("web"), child.expanded)
+        assertTrue("web_observe" in names(child.offeredNow()) && "web_tap" in names(child.offeredNow()))
         // 定时触发的任务(没人在场):接管不给,其余同样分层
         val scheduled = toolDispatcher(FakeScreen(), web = FakeWebPort(), runSpec = RunSpec(RunId("s"), "查", "t",
             provenance = RunProvenance(RunOrigin.Trigger, Attendance.Unattended)))

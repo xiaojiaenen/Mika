@@ -6,7 +6,6 @@ import com.wangzan101.mika.core.screen.uistate.VisibleTextLine
 import com.wangzan101.mika.core.screen.uistate.normalize
 import com.wangzan101.mika.core.screen.user.ScreenLine
 import com.wangzan101.mika.core.screen.user.UserScreenText
-import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 
@@ -109,60 +108,11 @@ internal object RegionText {
     private const val ROW = 12
 }
 
-/** 马赛克块有多大:小选区用小块,大选区用大块,块里的字不能再被认出来。 */
-internal fun mosaicBlock(width: Int, height: Int): Int {
-    val side = min(width, height)
-    if (side <= 2) return 1
-    return (side / 12).coerceIn(8, 48).coerceAtMost(side)
-}
-
-/**
- * 把 [rect] 里的像素换成块平均色。块外一个像素不动。
- * 返回新数组,调用方用它覆盖画面,不另留原图。
- */
-internal fun mosaicPixels(pixels: IntArray, width: Int, height: Int, rect: PxRect, block: Int): IntArray {
-    val out = pixels.copyOf()
-    val area = rect.intersect(PxRect(0, 0, width, height)) ?: return out
-    val step = block.coerceAtLeast(1)
-    var y = area.t
-    while (y < area.b) {
-        val bh = min(step, area.b - y)
-        var x = area.l
-        while (x < area.r) {
-            val bw = min(step, area.r - x)
-            var a = 0L
-            var r = 0L
-            var g = 0L
-            var b = 0L
-            val count = bw * bh
-            for (dy in 0 until bh) {
-                val row = (y + dy) * width
-                for (dx in 0 until bw) {
-                    val c = out[row + x + dx]
-                    a += (c ushr 24) and 0xFF
-                    r += (c ushr 16) and 0xFF
-                    g += (c ushr 8) and 0xFF
-                    b += c and 0xFF
-                }
-            }
-            val color = ((a / count).toInt() shl 24) or ((r / count).toInt() shl 16) or
-                ((g / count).toInt() shl 8) or (b / count).toInt()
-            for (dy in 0 until bh) {
-                val row = (y + dy) * width
-                for (dx in 0 until bw) out[row + x + dx] = color
-            }
-            x += step
-        }
-        y += step
-    }
-    return out
-}
-
 /** 涂抹盖住的颜色。不透明,盖住的原像素不再留在图里。 */
 internal const val SMEAR_INK = 0xFF1A1A1A.toInt()
 
 /**
- * 笔画是否擦过 [rect]。按笔半径取样,多出来的 [extra] 用来吸收坐标舍入。
+ * 笔画是否擦过 [rect]：笔画上有一点离 [rect] 不超过笔半径。多出来的 [extra] 用来吸收坐标舍入。
  * 没擦到的字不会因为落在笔画外接矩形里就被丢掉。
  */
 internal fun strokeHits(rect: PxRect, points: List<Pair<Float, Float>>, radius: Float, extra: Float = 0f): Boolean {
@@ -183,17 +133,55 @@ internal fun strokeHits(rect: PxRect, points: List<Pair<Float, Float>>, radius: 
         return dx * dx + dy * dy <= reach2
     }
     if (points.size == 1) return near(points[0].first, points[0].second)
-    val step = max(1f, radius / 2f)
+    // 按线段到矩形的距离算，不按步长取样：一次移动事件划得很长时，取样点之间不会漏掉像素
+    fun nearSegment(ax: Float, ay: Float, bx: Float, by: Float): Boolean {
+        // 矩形在线段外接框加半径之外时不可能擦到，离笔画远的像素不用再算
+        if (rect.r < min(ax, bx) - reach || rect.l > max(ax, bx) + reach) return false
+        if (rect.b < min(ay, by) - reach || rect.t > max(ay, by) + reach) return false
+        if (near(ax, ay) || near(bx, by) || crosses(rect, ax, ay, bx, by)) return true
+        val dx = bx - ax
+        val dy = by - ay
+        val len2 = dx * dx + dy * dy
+        if (len2 == 0f) return false
+        fun corner(cx: Float, cy: Float): Boolean {
+            val t = (((cx - ax) * dx + (cy - ay) * dy) / len2).coerceIn(0f, 1f)
+            val ex = ax + dx * t - cx
+            val ey = ay + dy * t - cy
+            return ex * ex + ey * ey <= reach2
+        }
+        val l = rect.l.toFloat()
+        val t = rect.t.toFloat()
+        val r = rect.r.toFloat()
+        val b = rect.b.toFloat()
+        return corner(l, t) || corner(r, t) || corner(l, b) || corner(r, b)
+    }
     for (i in 0 until points.lastIndex) {
         val a = points[i]
         val b = points[i + 1]
-        val steps = hypot(b.first - a.first, b.second - a.second).div(step).toInt().coerceIn(1, 64)
-        for (s in 0..steps) {
-            val t = s.toFloat() / steps
-            if (near(a.first + (b.first - a.first) * t, a.second + (b.second - a.second) * t)) return true
-        }
+        if (nearSegment(a.first, a.second, b.first, b.second)) return true
     }
     return false
+}
+
+/** 线段是否穿过 [rect]（Liang-Barsky 裁剪）。四条边展开写，热路径上不分配对象。 */
+private fun crosses(rect: PxRect, ax: Float, ay: Float, bx: Float, by: Float): Boolean {
+    val dx = bx - ax
+    val dy = by - ay
+    var t0 = 0f
+    var t1 = 1f
+    var p = -dx
+    var q = ax - rect.l
+    if (p == 0f) { if (q < 0f) return false } else { val r = q / p; if (p < 0f) { if (r > t1) return false; if (r > t0) t0 = r } else { if (r < t0) return false; if (r < t1) t1 = r } }
+    p = dx
+    q = rect.r - ax
+    if (p == 0f) { if (q < 0f) return false } else { val r = q / p; if (p < 0f) { if (r > t1) return false; if (r > t0) t0 = r } else { if (r < t0) return false; if (r < t1) t1 = r } }
+    p = -dy
+    q = ay - rect.t
+    if (p == 0f) { if (q < 0f) return false } else { val r = q / p; if (p < 0f) { if (r > t1) return false; if (r > t0) t0 = r } else { if (r < t0) return false; if (r < t1) t1 = r } }
+    p = dy
+    q = rect.b - ay
+    if (p == 0f) { if (q < 0f) return false } else { val r = q / p; if (p < 0f) { if (r > t1) return false; if (r > t0) t0 = r } else { if (r < t0) return false; if (r < t1) t1 = r } }
+    return true
 }
 
 /** 这一笔会碰到的像素范围。和 [mosaicStrokePixels] 用同一套边界，预览才能和导出对齐。 */
@@ -325,17 +313,6 @@ internal fun smearPixels(
         for (x in left until right) {
             if (strokeHits(PxRect(x, y, x + 1, y + 1), points, radius)) out[row + x] = color
         }
-    }
-    return out
-}
-
-/** 只拷出选区里的像素。选区外的颜色不会出现在结果里。 */
-internal fun cropPixels(pixels: IntArray, width: Int, height: Int, crop: PxRect): IntArray {
-    val area = crop.intersect(PxRect(0, 0, width, height)) ?: return IntArray(0)
-    val out = IntArray(area.width * area.height)
-    for (y in 0 until area.height) {
-        val from = (area.t + y) * width + area.l
-        pixels.copyInto(out, y * area.width, from, from + area.width)
     }
     return out
 }

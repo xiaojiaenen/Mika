@@ -36,39 +36,8 @@ data class ChannelOwnerResult(val status: Status, val message: String? = null) {
     enum class Status { Delivered, Uncertain, Failed, Unavailable }
 }
 
-/** 一种语言的闸门模式:发送动词与机主渠道目标都出现、且动词之前没有否定词,才算明确要发。 */
-private class GatePattern(val verb: Regex, val target: Regex, val negation: Regex)
-
-/** 渠道名:微信、Telegram(电报)、Discord、Slack。以后加渠道在这里添。 */
-private const val CHANNEL_NAMES = "微信|wechat|telegram|电报|discord|slack"
-
-/** 各语言的显式意图模式表;以后加语言在这里添一行。 */
-private val GATE_PATTERNS = listOf(
-    GatePattern(
-        verb = Regex("发送|发到|发给|推送|推给|推到|转发|传给|发"),
-        target = Regex("我的?\\s*(?:$CHANNEL_NAMES)", RegexOption.IGNORE_CASE),
-        negation = Regex("不|别|无需"),
-    ),
-    GatePattern(
-        verb = Regex("\\b(?:send|deliver|forward|push)\\b", RegexOption.IGNORE_CASE),
-        target = Regex("\\bmy (?:wechat|telegram|discord|slack)\\b", RegexOption.IGNORE_CASE),
-        negation = Regex("\\b(?:don't|do not|never)\\b", RegexOption.IGNORE_CASE),
-    ),
-)
-
 /**
- * 用户开局这句话([goal])是不是明确说了「把结果发到我的微信 / Telegram / Discord / Slack」。
- * 动词与目标各自整句匹配,不设字数距离窗口(长句照常见于真实请求);否定词只看它是否出现在发送动词之前,
- * 拿不准时不放行——这道闸只决定工具进不进供给,宁缺毋滥。
- */
-fun explicitOwnerChannelRequest(goal: String): Boolean = GATE_PATTERNS.any { p ->
-    val verb = p.verb.find(goal) ?: return@any false
-    if (!p.target.containsMatchIn(goal)) return@any false
-    p.negation.find(goal)?.let { it.range.first < verb.range.first } != true
-}
-
-/**
- * 机主渠道推送能力:用户在任务里明说「发我微信 / Telegram……」、app 一侧又有投递出口时,才给模型 channel_send_owner。
+ * 机主渠道推送能力:机主绑了渠道、app 一侧有投递出口时给模型 channel_send_owner;发不发由模型按用户的话决定。
  * 端口为空时不出工具、不出段落(装配层据此决定装不装,见 TaskTools 里包它的匿名 Provider)。
  */
 internal class ChannelOwnerCapability(private val port: ChannelOwnerPort?) : Capability {
@@ -99,8 +68,8 @@ internal class ChannelOwnerCapability(private val port: ChannelOwnerPort?) : Cap
         val KEY = CapabilityKey<ChannelOwnerPort>(CHANNEL_OWNER)
 
         /** 行为守则:工具被供给时随系统提示词给出。 */
-        private const val SECTION_HEAD = "Owner channel push: the user explicitly asked for this task's result to be sent to their bound messaging chat " +
-            "(WeChat, Telegram, Discord or Slack). "
+        private const val SECTION_HEAD = "Owner channel push: the owner's messaging chat (WeChat, Telegram, Discord or Slack) can receive this task's result. " +
+            "Use it only when the user asked to get the result or be told there, in any wording or turn. "
         private const val SECTION_TAIL =
             "Call channel_send_owner once, when the task is done, with only the final result and any honest uncertainty; " +
             "pass channel only when the user named one. " +

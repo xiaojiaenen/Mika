@@ -1,5 +1,6 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.core.calls.PhoneCallScene
 import kotlinx.serialization.Serializable
 import java.util.Collections
 
@@ -10,7 +11,12 @@ data class CallTaskBrief(
     val questions: List<String> = emptyList(),
     val context: String = "",
     val constraints: String = "",
+    /** 这通电话属于哪类事,[PhoneCallScene.id];空 = 没说。旧记录没有这一项,读出来就是空。 */
+    val scene: String = "",
 ) {
+    /** 认得出的类别;认不出的旧值或空为 null。 */
+    val sceneKind: PhoneCallScene? get() = PhoneCallScene.of(scene)
+
     /** Validate before dialing and detach the pending call from any mutable form inputs. */
     fun validatedSnapshot(): CallTaskBrief {
         val normalizedGoal = goal.trim()
@@ -23,7 +29,7 @@ data class CallTaskBrief(
         requireCall(normalizedContext.length <= MAX_CONTEXT_CHARS) { CallMsg.TASK_CONTEXT_MAX() }
         requireCall(normalizedConstraints.length <= MAX_CONSTRAINT_CHARS) { CallMsg.TASK_CONSTRAINTS_MAX() }
         return CallTaskBrief(normalizedGoal, Collections.unmodifiableList(normalizedQuestions),
-            normalizedContext, normalizedConstraints)
+            normalizedContext, normalizedConstraints, sceneKind?.id.orEmpty())
     }
 
     override fun toString(): String = "CallTaskBrief(questions=${questions.size})"

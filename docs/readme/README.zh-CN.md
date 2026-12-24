@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 6d96cde7318e -->
+<!-- translated-from: README.md @ 4826ee1853c8 -->
 
 <div align="center">
 
@@ -10,15 +10,16 @@
 
 操作 App、上网、跑代码、生成图片视频、接打电话、读写手机数据都行。它在一块看不见的后台屏上干活，你的手机照常用。
 
-<a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/badge/下载%20APK-安卓%2010%2B-2ea043?style=for-the-badge&logo=android&logoColor=white" alt="下载 APK" /></a> <a href="#三步开始"><img src="https://img.shields.io/badge/三步开始-↓-555?style=for-the-badge" alt="三步开始" /></a> <a href="../README.md"><img src="https://img.shields.io/badge/文档-使用说明-555?style=for-the-badge" alt="文档" /></a>
+<a href="https://github.com/wangzan101/Mika/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/download.zh-CN.dark.svg" /><img src="../media/readme/download.zh-CN.light.svg" height="102" alt="下载 APK" /></picture></a>&nbsp;<a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/star.zh-CN.dark.svg" /><img src="../media/readme/star.zh-CN.light.svg" height="102" alt="Star" /></picture></a>
+
+<sub>安卓 10+ · 开源免费 · 没有服务器 · 不用 Root</sub><br/>
+<sub><a href="#三步开始">三步开始 ↓</a> · <a href="../README.md">文档</a></sub>
 
 <a href="https://github.com/wangzan101/Mika"><img src="https://img.shields.io/github/stars/wangzan101/Mika?style=flat&logo=github&label=Star&color=FFD700" alt="Star" /></a> <a href="https://github.com/wangzan101/Mika/releases"><img src="https://img.shields.io/github/downloads/wangzan101/Mika/total?label=%E4%B8%8B%E8%BD%BD&color=2ea043" alt="下载量" /></a> <a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/github/v/release/wangzan101/Mika?include_prereleases&label=%E7%89%88%E6%9C%AC" alt="版本" /></a> <a href="https://trendshift.io/repositories/326940#achievements"><img src="https://img.shields.io/badge/Trendshift-Kotlin%20日榜%2F周榜第一-555" alt="Trendshift" /></a>
 
-<sub>开源免费 · 没有服务器 · 不用 Root</sub>
-
 <img src="../media/readme/hero.webp" width="100%" alt="Mika 介绍动画：先是 Mika 图标和「住在你手机里的 AI 助手」；接着说一句「比比附近三家奶茶，做成表格」，你照常刷手机，Mika 在后台屏上打开外卖 App 逐家比价，做成表格交回对话；接着是三段真机录屏：上网对比两款手机做成表格、看着小红书去大众点评收藏三家店、给账单画花销图；最后是它能做的八类事" />
 
-[English](../../README.md) · 简体中文 · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
+[English](../../README.md) · 简体中文 · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [ئۇيغۇرچە](README.ug.md) · [Uyghurche](README.ug-Latn.md)
 
 </div>
 
@@ -72,9 +73,9 @@
 - **操作 App**：「总结一下群里今天聊了啥」；设成默认数字助理后，长按电源键也能带着这一屏叫它<sub>（什么 App 都能用，不用 Root、不用逐个适配；登录、验证码、付款交给你）</sub>
 - **上网**：「搜搜大家对这款耳机的评价，总结优缺点」「把这篇论文的 PDF 下下来，翻成中文」<sub>（内置电脑版浏览器，登录过的网站保持登录，能下载上传）</sub>
 - **文件**：「把这段录音转成文字，整理成会议纪要」「把这几张截图里的表格汇总成一个 Excel」<sub>（每个对话一个 Linux 沙箱，能跑 Python、Node 和 shell）</sub>
-- **生成**：发一张照片「背景换成海边」；「用这张照片做一段 5 秒的视频」<sub>（画图用 OpenAI 或 Gemini，做视频用火山方舟 Seedance，都用你自己的 Key）</sub>
-- **电话**：「打给王师傅，问明天几点能来修空调」；接完电话，顺手起草一条微信跟进消息<sub>（标准模式：语音识别 → 你的聊天模型 → 语音合成，什么模型都行；也可以用实时模式，OpenAI Realtime 或火山方舟豆包）</sub>
-- **手机数据**：「明天的会改到 4 点，短信告诉参会的人」「刚才那条验证码是多少」「开勿扰，明早 7 点关掉」<sub>（删除、发短信前先问你）</sub>
+- **生成**：发一张照片「背景换成海边」；「用这张照片做一段 5 秒的视频」<sub>（画图用 OpenAI 或 Gemini，做视频用火山方舟 Seedance 或 OpenAI，都用你自己的 Key）</sub>
+- **电话**：「打给王师傅，问明天几点能来修空调」；接完电话，顺手起草一条微信跟进消息<sub>（标准模式：语音识别 → 你的聊天模型 → 语音合成，什么模型都行；也可以用实时模式，OpenAI Realtime、火山方舟豆包或 Google Gemini Live）</sub>
+- **手机数据**：「明天的会改到 4 点，短信告诉参会的人」「刚才那条验证码是多少」「开勿扰，明早 7 点关掉」
 - **自动化**：「把淘宝、京东、支付宝的签到都做了，以后每天 8 点自动做」「这件降价超过 50 块告诉我」
 - **小应用**：「给我做个喝水记录」「这周喝了多少水？」<sub>（Mika 在聊天里做的小工具，各有自己的数据和界面；定时任务、提醒也能往里记）</sub>
 
@@ -87,11 +88,26 @@
 </tr>
 </table>
 
+<table>
+<tr>
+<th colspan="2" align="center">🤖 别的 AI 产品也能叫 Mika</th>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-doubao.webp" width="360" alt="在豆包里说「用 Mika MCP，打开设置帮我查这个手机的型号」，Mika 在后台打开设置，回型号、系统、芯片、内存和存储" /><br/><b>豆包</b><br/><sub>「打开设置帮我查这个手机的型号」</sub></td>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-workbuddy.webp" width="360" alt="在 WorkBuddy 里说「用 Mika MCP 打开小红书看看」，Mika 打开 App 读出信息流上的笔记" /><br/><b>WorkBuddy</b><br/><sub>「打开小红书看看有什么」</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-today.webp" width="180" alt="在 Today 里说「把前三个岗位点开打招呼」，Mika 逐个点开投递，回报三个都送达" /><br/><b>Today</b><br/><sub>「把前三个岗位点开，打个招呼」</sub></td>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-manus.webp" width="180" alt="在 Manus 里让 Mika 往测试群发消息，Mika 打开微信找到群、发出并确认" /><br/><b>Manus</b><br/><sub>「给微信测试群发条消息」</sub></td>
+</tr>
+</table>
+
 | 从哪 | 怎么用 |
 |---|---|
 | **悬浮胶囊** | 在别的 App 里点一下胶囊，选「问这一屏」，把眼前这一屏发给它：「这个怎么回」「把这几家都收藏」；也可以直接打字、说话 |
 | **长按电源键** | 设成默认数字助理后，长按就叫出来，自动带上当前这一屏 |
 | **电话** | 替你接听、替你拨打，挂断后整理摘要和跟进消息 |
+| **其他 AI 产品**（豆包、Manus、Today、WorkBuddy 等） | 打开「让 AI 用 Mika」接上，这些 AI 就能像你一样叫 Mika（[从电脑使用 Mika](../computer.md)） |
 
 ## 三步开始
 
@@ -121,7 +137,7 @@
 - **扩展**：MCP 服务（Notion、GitHub 等跟着引导就能接入）和插件；飞书机器人（[飞书](../feishu.md)）。
 - **过程可查**：每一步点了什么、输入了什么都能回看；Token 用量按天、按服务商统计。
 
-默认是**询问模式**：只有花钱（下单、付款）先问你，其他事直接做完。也可以换成**自主模式**（[询问与自主](../modes.md)）。每一项的细节见[功能详细说明](../features.md)。
+默认是**自主模式**，事情直接做完；在 设置 › 手机操作 里关掉它，付款、打电话、卸载或清空 App 会先问你（[哪些事先问你](../modes.md)）。每一项的细节见[功能详细说明](../features.md)。
 
 <details>
 <summary>已经写了使用知识的 App 和网站（没写到的照样能用）</summary>
@@ -142,14 +158,14 @@
 
 <!-- generated:providers:start -->
 <!-- 这一段由 ./gradlew updateReadme 生成，不要手改 -->
-内置 DeepSeek、通义千问、阿里云百炼 Token Plan、Kimi、智谱、智谱 Coding Plan、硅基流动、火山方舟、火山方舟 Coding Plan、火山方舟 Agent Plan、MiniMax、阶跃星辰、腾讯混元、百度千帆、OpenRouter、OpenDesign Go、OpenCode Go、Anthropic、Gemini、OpenAI、xAI、Mistral、Groq、Cloudflare Workers AI、Ollama、LM Studio 等服务商预设；其他服务商选「自定义」，OpenAI 兼容、Anthropic、Gemini、OpenAI Responses 接口都能接。
+内置 DeepSeek、通义千问、阿里云百炼 Token Plan、Kimi、智谱、智谱 Coding Plan、硅基流动、火山方舟、火山方舟 Coding Plan、火山方舟 Agent Plan、MiniMax、阶跃星辰、腾讯混元、百度千帆、OpenRouter、OpenCode Go、Anthropic、Gemini、OpenAI、xAI、Mistral、Groq、Cloudflare Workers AI、Ollama、LM Studio 等服务商预设；其他服务商选「自定义」，OpenAI 兼容、Anthropic、Gemini、OpenAI Responses 接口都能接。
 <!-- generated:providers:end -->
 
 </details>
 
 ## 能在哪些手机上用
 
-安卓 10 起能聊天、上网、处理文件；操作 App 要安卓 12，**推荐安卓 14+**。不确定自己的手机行不行？设置 › 高级 › 恢复与修复 › **兼容性自检**，一分钟左右跑完，结果可以一键[反馈给我们](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml)。
+安卓 10 起能聊天、上网、处理文件；操作 App 要安卓 12，**推荐安卓 14+**。不确定自己的手机行不行？设置 › 手机操作 › **兼容性自检**，一分钟左右跑完，结果可以一键[反馈给我们](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml)。
 
 <details>
 <summary>详细要求</summary>
@@ -165,9 +181,9 @@
 
 ## 隐私与安全
 
-- **没有 Mika 服务器**：你的话、屏幕内容只发给你自己配置的模型服务商；API Key 和记忆加密存在手机上，对话、运行记录只存在本机，检查更新只访问 GitHub 和「关于」里列出的更新镜像（默认打开，可以增删或关掉）。
-- 记忆只记你明确说过的偏好和做法，可以查看、修改、删除；密码、验证码、卡号不记。
-- 自动操作第三方 App 和网站可能违反它们的用户协议，请自行判断。重要的事用询问模式，并检查结果（[免责声明](../disclaimer.md)）。微信等 App 有自己的风控，被自动操作时可能提示安全风险或限制登录：控制频率，重要账号谨慎使用。
+- **没有 Mika 服务器**：你的话、屏幕内容只发给你自己配置的模型服务商；API Key 加密存在手机上，记忆、对话、运行记录只存在本机（换手机时随安卓的备份和设备迁移带走，Key 不带），检查更新只访问 GitHub 和「关于」里列出的更新镜像（默认打开，可以增删或关掉）。
+- 记忆只记你明确说过的偏好和做法，可以查看、修改、删除；密码、验证码、卡号只在你让它记时才记。
+- 自动操作第三方 App 和网站可能违反它们的用户协议，请自行判断。重要的事请检查结果（[免责声明](../disclaimer.md)）。微信等 App 有自己的风控，被自动操作时可能提示安全风险或限制登录：控制频率，重要账号谨慎使用。
 
 <details>
 <summary><b>常见问题</b></summary>
@@ -210,7 +226,7 @@ flowchart LR
 - **反馈问题**：[提 Issue](https://github.com/wangzan101/Mika/issues/new/choose)，App 里「关于 › 反馈问题」可以附上诊断信息
 - **参与贡献**：门槛最低的是给某个 App 或网站补一份使用知识（纯文本，不用写代码）；也欢迎贡献代码，见[贡献指南](../../.github/CONTRIBUTING.zh-CN.md)
 
-<p align="center">⭐ 如果 Mika 帮你省了时间，点个 Star，让更多人找到它。</p>
+<p align="center"><a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/star-card.zh-CN.dark.svg" /><img src="../media/readme/star-card.zh-CN.light.svg" width="640" alt="如果 Mika 帮你省了时间，点个 Star，让更多人找到它。" /></picture></a></p>
 
 ## Star History
 

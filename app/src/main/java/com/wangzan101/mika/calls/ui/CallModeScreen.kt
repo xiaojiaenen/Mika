@@ -72,12 +72,13 @@ internal fun VoiceSelections.listenUnusableForCalls(): Boolean = when (val s = s
     else -> true
 }
 
-/** A listen model a call can use: not the phone's own recognition and not an offline voice pack. */
-internal fun VoiceModelRef.usableForCalls(): Boolean = this != SttSelectionController.SYSTEM_STT_REF && !OnDeviceCatalog.isOnDevice(this)
+/** A listen model a call can use: not the phone's own recognition, and an offline voice pack only when [OnDeviceCatalog.callCapable]. */
+internal fun VoiceModelRef.usableForCalls(): Boolean =
+    this != SttSelectionController.SYSTEM_STT_REF && (!OnDeviceCatalog.isOnDevice(this) || OnDeviceCatalog.callCapable(this))
 
-/** The listen choices a call picker offers: cloud speech-to-text only. */
+/** The listen choices a call picker offers: cloud speech-to-text, plus offline packs that can keep up with a call. */
 internal fun callListenOptions(snapshot: VoiceCatalogSnapshot, providers: List<Provider>): List<VoiceOption> =
-    voiceOptions(VoiceCapability.STT, snapshot, providers).filter { it.ref.usableForCalls() }
+    voiceOptions(VoiceCapability.STT, snapshot, providers, snapshot.selections.callStt).filter { it.ref.usableForCalls() }
 
 /** One line for the hub row and the phone page: which engine calls use. */
 @Composable
@@ -117,11 +118,11 @@ internal fun callThinkSummary(
     }
     val backupCount = when (s.think) {
         ThinkModel.Own -> s.thinkOwnFallbacks.count { id -> id != s.thinkOwnConfigId && configs.any { it.id == id } }
-        ThinkModel.Main -> store.fallbackChain(ModelRole.Main).first.size
+        ThinkModel.Main -> store.fallbackChain(ModelRole.Main).size
         ThinkModel.Light -> {
-            val lightCount = store.fallbackChain(ModelRole.Light).first.size
+            val lightCount = store.fallbackChain(ModelRole.Light).size
             if (roles.resolve(ModelRole.Light) != null) lightCount
-            else store.fallbackChain(ModelRole.Main).first.size
+            else store.fallbackChain(ModelRole.Main).size
         }
     }
     val subtitle = if (s.thinkUseFallbackChain && backupCount > 0) {

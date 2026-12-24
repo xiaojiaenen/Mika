@@ -18,6 +18,14 @@ class DeviceProfileTest {
     }
 
     @Test
+    fun onlyHuaweiFamilyKeepsTheHandsetMicOpenDuringAiCalls() {
+        // 华为造的老荣耀(EMUI)跟着华为;MagicOS 的荣耀和其它机型走通用做法(静音手机麦克风)
+        assertEquals(true, DeviceProfile.family("HUAWEI", "HONOR").callMuteSilencesInjectedUplink)
+        assertEquals(false, DeviceProfile.family("HONOR", "HONOR").callMuteSilencesInjectedUplink)
+        assertEquals(listOf(VendorFamily.Huawei), VendorFamily.entries.filter { it.callMuteSilencesInjectedUplink })
+    }
+
+    @Test
     fun skinAndMajorFromPropertiesOrDisplay() {
         assertEquals(DeviceProfile(VendorFamily.Xiaomi, SystemSkin.HyperOS, "OS2.0.5", 2), resolve("Xiaomi", "ro.mi.os.version.name" to "OS2.0.5"))
         assertEquals(14, resolve("Poco", "ro.miui.ui.version.name" to "V140", incremental = "V14.0.10.0.TMQCNXM").skinMajor)

@@ -26,7 +26,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 
 class DiscordStoreAndChannelTest {
 
@@ -68,11 +70,24 @@ class DiscordStoreAndChannelTest {
         val notices = mutableListOf<Delivery.Notice>()
     }
 
-    private fun harness(ask: Delivery.Ask? = null, failImages: Boolean = false, asks: (String) -> Delivery.Ask? = { ask }): Harness {
+    /** 每张图片附件各存成一个文件(上面那个假实现不管几张都只存一个)。 */
+    private fun everyImageSaved() = object : DiscordImages {
+        override suspend fun saveIncoming(message: DiscordMessage, peer: ChannelPeer, maxBytes: Long): List<SavedDiscordImage> =
+            message.imageAttachments().mapIndexed { index, _ -> SavedDiscordImage("/workspace/inbox/discord_${message.id}_$index.png", 10L) }
+        override suspend fun verify(peer: ChannelPeer, image: Delivery.Image) = false
+        override suspend fun read(peer: ChannelPeer, image: Delivery.Image) = ByteArray(0)
+    }
+
+    private fun harness(
+        ask: Delivery.Ask? = null,
+        failImages: Boolean = false,
+        save: DiscordImages = images(failImages),
+        asks: (String) -> Delivery.Ask? = { ask },
+    ): Harness {
         val store = DiscordStore(tmp.newFolder(), passthroughCipher).apply { saveAccount(sampleAccount()) }
         lateinit var h: Harness
         val channel = DiscordChannel(
-            DiscordApi(OkHttpClient()), store, images(failImages), { 1024L }, { "images failed" },
+            DiscordApi(OkHttpClient()), store, save, { 1024L }, { "images failed" },
             activeAsk = asks,
             reportImageFailure = { _, notice -> h.notices += notice },
         )
@@ -90,7 +105,7 @@ class DiscordStoreAndChannelTest {
         referencedMessage = quote?.let { DiscordReferencedMessage("q$id", it) },
     )
 
-    @Test fun storePersistsAccountUnlockGrantAndDeduplicatesMessages() {
+    @Test fun storePersistsAccountUnlockChecksAndDeduplicatesMessages() {
         val dir = tmp.newFolder()
         val store = DiscordStore(dir, passthroughCipher)
         assertNull(store.current())
@@ -101,8 +116,11 @@ class DiscordStoreAndChannelTest {
         assertFalse(store.isOwner("other", "dm1"))
         assertFalse(store.isOwner("owner1", "other_dm"))
 
-        store.setUnlockAllowed(true)
         assertTrue(store.canUnlock(peer))
+        assertFalse(store.canUnlock(null))
+        assertFalse(store.canUnlock(ChannelPeer(DiscordChannel.ID, "owner1", "other_dm")))
+        // 群里的消息不能解锁，主人本人发的也不行
+        assertFalse(store.canUnlock(ChannelPeer(DiscordChannel.ID, "owner1", "dm1", group = "G1")))
         assertFalse(store.canUnlock(ChannelPeer(DiscordChannel.ID, "other", "dm1")))
         assertFalse(store.canUnlock(ChannelPeer("wechat", "owner1", "dm1")))
 
@@ -119,6 +137,16 @@ class DiscordStoreAndChannelTest {
         // 关掉接收后不再解锁
         reloaded.setEnabled(false)
         assertFalse(reloaded.canUnlock(peer))
+
+        reloaded.clear()
+        assertFalse(reloaded.canUnlock(peer))
+    }
+
+    @Test fun leftoverPerChannelGrantFileIsRemovedOnOpen() {
+        val dir = tmp.newFolder()
+        val grantFile = File(dir, "unlock.json").apply { writeText("""{"allowed":true}""") }
+        DiscordStore(dir, passthroughCipher)
+        assertFalse(grantFile.exists())
     }
 
     @Test fun channelFiltersNonOwnerAndRoutesQuotedAndStopMessages() = runTest {
@@ -178,6 +206,83 @@ class DiscordStoreAndChannelTest {
         assertTrue(h.store.pending().isEmpty())
     }
 
+    /** 图片和文件混在一条消息里:图片照常起任务,收不了的文件另回一句提示,不整条判成不支持(同 Telegram 相册里混着视频)。 */
+    @Test fun imagesMixedWithAnotherFileStillStartTheTaskAndNoticeTheFile() = runTest {
+        val h = harness(save = everyImageSaved())
+        val photo = DiscordAttachment("p1", "photo.png", 10L, "https://cdn.example/photo.png", contentType = "image/png")
+        val shot = DiscordAttachment("p2", "shot.png", 10L, "https://cdn.example/shot.png", contentType = "image/png")
+        val pdf = DiscordAttachment("f1", "report.pdf", 10L, "https://cdn.example/report.pdf", contentType = "application/pdf")
+        val message = dm("m1", "look at these").copy(attachments = listOf(photo, shot, pdf))
+
+        h.channel.handleIncoming(message)
+
+        val task = h.received.single() as ChannelInput.Text
+        assertEquals("look at these\n附件:/workspace/inbox/discord_m1_0.png(10 B)\n附件:/workspace/inbox/discord_m1_1.png(10 B)", task.text)
+        assertEquals("这类消息暂不支持，请发文字或图片。", h.notices.single().text)
+        assertEquals("m1", h.store.catchUpCursor())
+
+        h.channel.acknowledge("m1")
+        h.channel.handleIncoming(message)
+        assertEquals(1, h.received.size)
+        assertEquals(1, h.notices.size)
+    }
+
+    /**
+     * 回复一条带文件、语音的消息再写一句话:被回复的附件进不了任务,和这条消息自己带文件一样回一句提示,不丢下附件按那句话起任务;
+     * 这条消息自己带了图时,图片本身就是内容,照常起任务。
+     */
+    @Test fun quotedFileWithATextReplyGetsTheNoticeInsteadOfATaskWithoutTheFile() = runTest {
+        val h = harness(save = everyImageSaved())
+        val pdf = DiscordAttachment("f1", "report.pdf", 10L, "https://cdn.example/report.pdf", contentType = "application/pdf")
+        val quoted = DiscordReferencedMessage("q", "the report", attachments = listOf(pdf))
+        val photo = DiscordAttachment("p1", "photo.png", 10L, "https://cdn.example/photo.png", contentType = "image/png")
+
+        h.channel.handleIncoming(dm("m1", "summarize this").copy(referencedMessage = quoted))
+        assertTrue(h.received.isEmpty())
+        assertEquals("这类消息暂不支持，请发文字或图片。", h.notices.single().text)
+
+        h.channel.handleIncoming(dm("m2", "and this one").copy(attachments = listOf(photo), referencedMessage = quoted))
+        val task = h.received.single() as ChannelInput.Text
+        assertEquals("> the report\n\nand this one\n附件:/workspace/inbox/discord_m2_0.png(10 B)", task.text)
+        assertEquals(1, h.notices.size)
+    }
+
+    /** 那句提示跟着这条消息的记录一起落盘:任务中心确认之前重投,提示和任务一起再交一遍。 */
+    @Test fun mixedMessageIsReplayedTogetherWithItsNotice() = runTest {
+        val h = harness()
+        val photo = DiscordAttachment("p1", "photo.png", 10L, "https://cdn.example/photo.png", contentType = "image/png")
+        val pdf = DiscordAttachment("f1", "report.pdf", 10L, "https://cdn.example/report.pdf", contentType = "application/pdf")
+        h.channel.handleIncoming(dm("m1", "look at this").copy(attachments = listOf(photo, pdf)))
+        h.channel.replayPending()
+        assertEquals(2, h.received.size)
+        assertEquals(2, h.notices.size)
+
+        h.channel.acknowledge("m1")
+        h.channel.replayPending()
+        assertEquals(2, h.received.size)
+        assertEquals(2, h.notices.size)
+    }
+
+    /**
+     * 能不能起任务只看这条消息自己带没带图:回复一条带图的消息、自己只发了一个文件,整条只回提示,
+     * 不拿引用里的图起任务(那样文件被丢、任务做的不是用户要的);只发文字时引用里的图照旧带进任务。
+     */
+    @Test fun quotedImagesDoNotExcuseAnUnsupportedFileButStillJoinATextReply() = runTest {
+        val h = harness(save = everyImageSaved())
+        val quotedPhoto = DiscordAttachment("q1", "old.png", 10L, "https://cdn.example/old.png", contentType = "image/png")
+        val quote = DiscordReferencedMessage("q", "", attachments = listOf(quotedPhoto))
+        val pdf = DiscordAttachment("f1", "report.pdf", 10L, "https://cdn.example/report.pdf", contentType = "application/pdf")
+
+        h.channel.handleIncoming(dm("m1", "summarize this file").copy(attachments = listOf(pdf), referencedMessage = quote))
+        assertTrue(h.received.isEmpty())
+        assertEquals("这类消息暂不支持，请发文字或图片。", h.notices.single().text)
+
+        h.channel.handleIncoming(dm("m2", "what is in it").copy(referencedMessage = quote))
+        val task = h.received.single() as ChannelInput.Text
+        assertEquals("what is in it\n附件:/workspace/inbox/discord_m2_0.png(10 B)", task.text)
+        assertEquals(1, h.notices.size)
+    }
+
     @Test fun unacknowledgedMessagesAreReplayedAfterReconnect() = runTest {
         val h = harness()
         h.channel.handleIncoming(dm("m1", "first"))
@@ -232,6 +337,10 @@ class DiscordStoreAndChannelTest {
             channel.start(ChannelInputSink { received += it })
             channel.handleIncoming(dm("1000", "seen live"))
             channel.acknowledge("1000")
+            store.groups.set(ChannelGroupPolicy(allowGroupMentions = true))
+            channel.handleIncoming(guild("1004", owner, "<@bot1> another task"))
+            channel.acknowledge("1004")
+            received.clear()
             // 接口按新到旧给;机器人自己的、别人的都不收
             server.enqueue(MockResponse().setBody("""[
                 {"id":"1003","channel_id":"dm1","author":{"id":"bot1","username":"mika","bot":true},"content":"reply"},
@@ -243,10 +352,47 @@ class DiscordStoreAndChannelTest {
             channel.catchUp()
 
             assertTrue(server.takeRequest().path!!.startsWith("/api/v10/channels/dm1/messages?after=1000"))
-            assertEquals(listOf("1000", "1001", "1002"), received.map { (it as ChannelInput.Text).messageId })
+            assertEquals(listOf("1001", "1002"), received.map { (it as ChannelInput.Text).messageId })
         } finally {
             server.shutdown()
         }
+    }
+
+    // 离线期间积了不止一页(一次最多给 100 条):接着往前翻到上次收过的那条为止,更早的也照旧从旧到新收下
+    @Test fun reconnectCatchesUpABacklogLongerThanOnePage() = runTest {
+        val server = MockWebServer()
+        server.start()
+        try {
+            val store = DiscordStore(tmp.newFolder(), passthroughCipher).apply { saveAccount(sampleAccount()) }
+            val received = mutableListOf<ChannelInput>()
+            val channel = DiscordChannel(
+                DiscordApi(OkHttpClient(), baseUrl = server.url("/api/v10").toString().trimEnd('/')),
+                store, images(false), { 1024L }, { "images failed" },
+            )
+            channel.start(ChannelInputSink { received += it })
+            channel.handleIncoming(dm("1000", "seen live"))
+            channel.acknowledge("1000")
+            received.clear()
+            // 带 after 时接口给紧挨着那条之后的一页(从新到旧):第一页给满了,用这一页最新那条接着往后翻,第二页不满就是取完了
+            server.enqueue(MockResponse().setBody(historyPage((1100 downTo 1001).toList())))
+            server.enqueue(MockResponse().setBody(historyPage(listOf(1102, 1101))))
+
+            channel.catchUp()
+
+            assertEquals((1001..1102).map(Int::toString), received.map { (it as ChannelInput.Text).messageId })
+            assertEquals("1102", store.catchUpCursor())
+            val first = checkNotNull(server.takeRequest(10, TimeUnit.SECONDS))
+            assertEquals("/api/v10/channels/dm1/messages?after=1000&limit=100", first.path)
+            val second = checkNotNull(server.takeRequest(10, TimeUnit.SECONDS))
+            assertEquals("/api/v10/channels/dm1/messages?after=1100&limit=100", second.path)
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    /** 接口给的一页私信历史(从新到旧):[ids] 依次是主人消息的编号。 */
+    private fun historyPage(ids: List<Int>) = ids.joinToString(",", "[", "]") {
+        """{"id":"$it","channel_id":"dm1","author":{"id":"owner1","username":"alice"},"content":"task $it"}"""
     }
 
     @Test fun freshBindingDoesNotReplayHistory() = runTest {
@@ -326,7 +472,7 @@ class DiscordStoreAndChannelTest {
     }
 
     /** 频道里那一轮的图片结果和文字一样引用 @Mika 的那条;私聊里没有可引用的来源,不带。 */
-    @Test fun guildImageResultsQuoteTheMentionLikeTextDoes() = runTest {
+    @Test fun anotherMentionDoesNotRetargetEarlierTextOrImage() = runTest {
         val server = MockWebServer()
         server.start()
         try {
@@ -341,9 +487,16 @@ class DiscordStoreAndChannelTest {
                 DiscordApi(OkHttpClient(), baseUrl = server.url("/api/v10").toString().trimEnd('/')),
                 store, sent, { 1024L }, { "images failed" },
             )
-            channel.start(ChannelInputSink { })
+            val received = mutableListOf<ChannelInput>()
+            channel.start(ChannelInputSink { received += it })
             channel.handleIncoming(guild("g9", owner, "<@bot1> 画只猫"))
-            val inGuild = groupPeer(DiscordChannel.ID, "owner1", "chan1")
+            val inGuild = received.single().peer
+            channel.handleIncoming(guild("g10", owner, "<@bot1> another task"))
+            assertEquals(inGuild.threadId, received.last().peer.threadId)
+            server.enqueue(MockResponse().setBody("""{"id":"m1","channel_id":"chan1"}"""))
+            assertEquals(SendOutcome.Delivered, channel.send(inGuild, Delivery.Result("result:first", inGuild.threadId, "First result")))
+            val reply = server.takeRequest().body.readUtf8()
+            assertTrue(reply, reply.contains("\"message_id\":\"g9\""))
             val image = Delivery.Image(RunDeliveryIds.result("run-1"), inGuild.threadId, "/workspace/out/cat.png", "cat.png", 3)
             repeat(2) { server.enqueue(MockResponse().setBody("""{"id":"m2","channel_id":"chan1"}""")) }
 

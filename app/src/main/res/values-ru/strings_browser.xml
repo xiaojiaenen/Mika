@@ -135,4 +135,10 @@
     <string name="browser_ask_web">Веб</string>
     <string name="browser_ask_app">Приложение</string>
     <string name="browser_ask_handling">Страница в вашем распоряжении. Когда закончите, нажмите «Готово».</string>
+    <string name="browser_app_link_ask_named">Открыть в %1$s?</string>
+    <string name="browser_app_link_ask_any">Открыть в другом приложении?</string>
+    <string name="browser_app_link_body">Эта страница хочет открыть приложение.</string>
+    <string name="browser_app_link_store_body">Приложение, которое хочет открыть страница, не установлено. Открыть магазин приложений?</string>
+    <string name="browser_app_link_open">Открыть</string>
+    <string name="browser_app_link_none">На телефоне нет приложения, которое может открыть эту ссылку.</string>
 </resources>

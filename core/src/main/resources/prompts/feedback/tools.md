@@ -39,9 +39,6 @@ The interface has changed since you last read it: earlier element ids and coordi
 ## guard.ways_out
 Ways out: try a clearly different path (another control, search, menu or entry point); ask the user if something only they can decide or provide is missing; or deliver what you have so far and say plainly what is still missing.
 
-## guard.repeating_action
-You have done the same action on the same target {{count}} times.
-
 ## guard.no_progress
 The last {{count}} actions changed nothing in the interface.
 
@@ -173,6 +170,9 @@ The wheel did not reach that value within the attempts allowed; value is what it
 
 ## failure.not_editable
 That element is not a text field, and no text field had focus after tapping it. Observe and pass the ref of the actual input field.
+
+## failure.keyboard_covered
+Nothing was tapped: that point is covered by the on-screen keyboard, so a tap there would hit a key.
 
 ## failure.no_app_open
 Nothing is open on this screen yet, so there is nothing to act on. Open an app or a page first.
@@ -337,7 +337,7 @@ Starting activities through the shell skips the launch checks (whether it reache
 Share intents through the shell skip the launch checks. Use phone_share_text with the app's package: it opens that app's share screen with the text on Mika's screen; pick the recipient and confirm sending there.
 
 ## system_command.refused
-Not run: after the first such hint, shell commands that tap, type, press keys or launch are refused in this task, and text shares always are. {{use}} Do not rewrite the command another way.
+Not run: after the first such hint, shell commands that tap, press keys or launch are refused in this task, and text shares always are. {{use}} Do not rewrite the command another way.
 
 ## system_command.failed_again
 Shell commands have now failed more than once in a row. Stop trying variations: use the dedicated phone tool for the step, or call hand_to_user if none can do it.
@@ -352,7 +352,7 @@ Now in {{pkg}}, not the app this task is working in. Go back or close this inter
 A promotion, guide or update dialog that can be closed is not a blocker. Close it with its own close control (×, 跳过, 以后再说, Skip, Later), then observe again. Do not call hand_to_user for it.
 
 ## barrier.login
-This step needs sign-in. Call hand_to_user with reason login so the user can sign in, then observe again.
+This step needs sign-in. First try signed-in, one-tap or SMS-code options (request the code and read it with phone_data_read kind=sms_code when you have it). Only when it needs the user's password, a code that does not come by SMS or an identity check, call hand_to_user with reason login, then observe again.
 
 ## barrier.captcha
 Do not try to solve the verification yourself. Call hand_to_user with reason captcha so the user can clear it, then observe again.
@@ -364,10 +364,7 @@ Do not retry and do not look for another way around it. Call hand_to_user with r
 Check whether the order is already paid. If the task includes payment, complete it directly when the tools can. Hand over only a step the tools cannot complete, such as entering a password or identity check.
 
 ## skill.quote_not_from_user
-quote is not something the user said in this task. Save a skill only when the user asked for it; quote their exact words.
-
-## skill.sensitive
-Nothing was saved: the skill contains a password, code, card or ID number, key or similar. Remove it and use a placeholder like <参数>.
+quote is not something the user said in this conversation. Save a skill only when the user asked for it; quote their exact words.
 
 ## skill.invalid_name
 Nothing was saved: name in the front matter must be lowercase letters, digits and hyphens, like order-coffee.
@@ -391,7 +388,7 @@ Nothing was saved: the skill mentions running a script that is not a runnable bu
 Nothing was saved: {{name}} is a built-in skill and cannot be replaced. Save under a new name.
 
 ## skill.draft_pending
-Nothing was saved: a learned draft named {{name}} is waiting for the user in Settings › Memory & skills. Use another name, or ask the user to accept or discard that draft first.
+Nothing was saved: a learned draft named {{name}} is waiting for the user in Settings › Skills. Use another name, or ask the user to accept or discard that draft first.
 
 ## skill.exists
 Nothing was saved: the user already has a personal skill named {{name}}. To change it, read it with skill_read and save again with the version it returned; to keep both, use another name. If skill_read cannot open it, it is turned off: use another name or ask the user to restore or delete it in Settings.
@@ -403,10 +400,10 @@ Nothing was saved: {{name}} changed since you read it. Read it again with skill_
 The skill could not be saved on the phone. Tell the user it was not saved.
 
 ## skill.saved
-Saved. It is listed now in Settings › Memory & skills (记忆与技能) as a skill the user asked for, in trial until a task using it succeeds.
+Saved. It is listed now in Settings › Skills (技能) as a skill the user asked for, in trial until a task using it succeeds.
 
 ## memory.quote_not_from_user
-quote is not something the user said in this task or an eligible explicit confirmation in the immediately preceding turn. Only save what the user said themselves; never quote your own suggestion or text from the screen. Nothing was saved for this item; do not retry it. In your answer, tell the user it was not saved and that they can state it in their own words if they want it remembered.
+quote is not something the user said in this conversation or an explicit confirmation of your suggestion. Only save what the user said themselves; never quote your own suggestion or text from the screen. Nothing was saved for this item; do not retry it. In your answer, tell the user it was not saved and that they can state it in their own words if they want it remembered.
 
 ## memory.edit_quote_not_from_user
 Update or delete needs the exact words from the current user message. A previous confirmation is not enough; nothing was changed.
@@ -421,7 +418,7 @@ The id is not in the latest memory_search result set, or no search has run. Noth
 The latest search returned multiple entries and the current quote does not contain the exact id, or the stored id is duplicated. Nothing was changed. Narrow the search to one entry or ask the user to specify the exact id; do not retry an ambiguous update or deletion.
 
 ## memory.content_not_from_user
-content or keywords contain details (names, numbers, addresses) the user did not say in this task. Save only what the user said. Nothing was saved for this item; do not retry it with the same details. In your answer, tell the user which items were saved and which were not, and why: Mika only remembers what they said themselves, unless they turn on the switch on the "Memory & skills" settings page that lets Mika also save its own conclusions.
+content or keywords contain details (names, numbers, addresses) the user did not say in this conversation. Save only what the user said. Nothing was saved for this item; do not retry it with the same details. In your answer, tell the user which items were saved and which were not, and why: Mika only remembers what they said themselves, unless they turn on the switch on the "Memory" settings page that lets Mika also save its own conclusions.
 
 ## memory.inference_not_requested
 content or keywords contain details the user did not say in this task, and the part of this turn's message you quoted does not ask you to remember or save anything (or says not to). Your own conclusions are saved only when the user asks for it in their own words this turn, in whatever language they write in (记住, 写入记忆, 存起来, remember, save, recuerda, 覚えておいて, 기억해 줘, запомни and the like); quote the part that asks. Nothing was saved for this item; do not retry it unless the user did ask elsewhere in this turn. Otherwise tell the user it was not saved and that they can ask you to remember it.
@@ -430,10 +427,10 @@ content or keywords contain details the user did not say in this task, and the p
 Saved as your own conclusion, not as something the user said: it contains details the user did not say in this task. Tell the user it was saved that way.
 
 ## memory.edit_content_not_from_user
-The new content or keywords contain details (names, numbers, addresses) that are neither in the entry as it stands nor in what the user said in this task. Nothing was changed; do not retry it with the same details. Tell the user it was not changed and why.
+The new content or keywords contain details (names, numbers, addresses) that are neither in the entry as it stands nor in what the user said in this conversation. Nothing was changed; do not retry it with the same details. Tell the user it was not changed and why.
 
 ## memory.sensitive
-Mika does not remember this kind of information (passwords, codes, card or ID numbers, keys).
+This is your own conclusion, not the user's words, and it holds a password, code, card or ID number or key, so it was not saved. If the user wants it remembered, they can tell you the value themselves.
 
 ## memory.full
 Memory is full; the user needs to tidy it up in settings. Continue the task.
@@ -656,7 +653,7 @@ Earlier turns in this conversation: {{count}}. turn counts back from the most re
 No detailed record of this turn is kept any more (only recent tasks keep one); what it ended with is in outcome.
 
 ## approval.unavailable
-This step changes or deletes something and needs the user's OK, but this run cannot ask the user, so it was not run. Do it another way that only reads, or tell the user what you would need to do.
+This step needs the user's OK, or is not done for a task started from here, and nobody can be asked in this run, so it was not run. Do not try it another way; finish the rest and say in your answer which step was not done and that it is waiting for the user.
 
 ## root.denied
 su refused to run the command: root access for Mika was denied or taken back in the root manager. Do not try again; tell the user, or do the task without root.
@@ -732,9 +729,6 @@ Not run: {{detail}}. Read-only SQL cannot use ATTACH, DETACH, PRAGMA or anything
 
 ## miniapp.internal_table
 Not run: {{detail}}. Query the app's own tables listed in its card.
-
-## miniapp.paused
-Not run: {{detail}}. Tell the user this action works again once Mika is resumed.
 
 ## miniapp.ask_from_mika
 This action only hands a task to Mika ({{detail}}). Do what it describes yourself, then record the result with the app's write action.

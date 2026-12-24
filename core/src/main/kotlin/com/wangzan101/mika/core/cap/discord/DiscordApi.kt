@@ -38,12 +38,6 @@ data class DiscordApplication(
 )
 
 @Serializable
-data class DiscordChannelInfo(
-    val id: String,
-    val type: Int = 1,
-)
-
-@Serializable
 data class DiscordAttachment(
     val id: String,
     val filename: String,
@@ -164,36 +158,45 @@ class DiscordApi(
         "$raw/?v=10&encoding=json"
     }
 
-    suspend fun createDm(rawToken: String, recipientUserId: String): DiscordChannelInfo = withContext(Dispatchers.IO) {
-        val token = sanitizeToken(rawToken)
-        val payload = buildJsonObject { put("recipient_id", recipientUserId) }.toString()
-        val body = executeJson(
-            Request.Builder()
-                .url("$baseUrl/users/@me/channels")
-                .header("Authorization", "Bot $token")
-                .header("User-Agent", USER_AGENT)
-                .post(payload.toRequestBody(jsonMedia))
-                .build(),
-        )
-        json.decodeFromString(DiscordChannelInfo.serializer(), body)
-    }
-
-    /** 私信 [channelId] 里 [afterId] 之后的消息,按时间从旧到新。离线期间漏掉的消息靠它补。 */
+    /**
+     * 私信 [channelId] 里 [afterId] 之后的消息,按时间从旧到新。离线期间漏掉的消息靠它补。
+     * 接口带 `after` 时给紧挨着它之后的最多 [limit] 条(数组从新到旧);给满一页时用这一页最新那条接着 `after=` 往后翻,
+     * 翻到不满一页为止。先取完再按从旧到新交给调用方,任务照用户发的先后起。
+     */
     suspend fun messagesAfter(rawToken: String, channelId: String, afterId: String, limit: Int = 100): List<DiscordMessage> =
         withContext(Dispatchers.IO) {
             val token = sanitizeToken(rawToken)
-            val body = executeJsonWithRateLimit(
+            val collected = mutableListOf<DiscordMessage>()
+            var cursor = afterId
+            while (true) {
+                val page = channelMessages(token, channelId, "after=$cursor", limit)
+                val fresh = page.filter { snowflakeAfter(it.id, cursor) }
+                collected += fresh
+                // 游标每页严格往后走(只取比它新的),循环一定停得下来
+                val newest = fresh.maxWithOrNull(SNOWFLAKE_ORDER)?.id ?: break
+                if (page.size < limit) break
+                cursor = newest
+            }
+            collected.sortedWith(SNOWFLAKE_ORDER)
+        }
+
+    /** 私信历史的一页,接口按从新到旧给。[query] 是 `after=`。 */
+    private suspend fun channelMessages(token: String, channelId: String, query: String, limit: Int): List<DiscordMessage> =
+        json.decodeFromString(
+            ListSerializer(DiscordMessage.serializer()),
+            executeJsonWithRateLimit(
                 Request.Builder()
-                    .url("$baseUrl/channels/$channelId/messages?after=$afterId&limit=$limit")
+                    .url("$baseUrl/channels/$channelId/messages?$query&limit=$limit")
                     .header("Authorization", "Bot $token")
                     .header("User-Agent", USER_AGENT)
                     .get()
                     .build(),
-            )
-            json.decodeFromString(ListSerializer(DiscordMessage.serializer()), body)
-                .filter { (it.id.length to it.id).let { (l, id) -> l > afterId.length || (l == afterId.length && id > afterId) } }
-                .sortedWith(SNOWFLAKE_ORDER)
-        }
+            ),
+        )
+
+    /** 雪花编号 [id] 是不是在 [after] 之后:位数多的更新,同位数按字典序。 */
+    private fun snowflakeAfter(id: String, after: String): Boolean =
+        id.length > after.length || (id.length == after.length && id > after)
 
     suspend fun sendTyping(rawToken: String, channelId: String) = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawToken)
@@ -218,7 +221,8 @@ class DiscordApi(
         chunks.forEachIndexed { idx, chunk ->
             val payload = buildJsonObject {
                 put("content", chunk)
-                if (idx == 0 && !replyToMessageId.isNullOrBlank()) {
+                // 切成几条时每一条都引用同一条消息,不让后面几条变成频道里的普通消息(和 Slack 的消息列一样)
+                if (!replyToMessageId.isNullOrBlank()) {
                     put("message_reference", buildJsonObject {
                         put("message_id", replyToMessageId)
                         put("fail_if_not_exists", false)
@@ -386,17 +390,5 @@ class DiscordApi(
 
         fun dmProfileUrl(botUserId: String): String =
             "https://discord.com/users/${botUserId.trim()}"
-
-        fun extractPairCode(text: String, expectedCode: String): Boolean {
-            val trimmed = text.trim()
-            if (trimmed.isEmpty() || expectedCode.isBlank()) return false
-            val normalized = when {
-                trimmed.startsWith("!pair ", ignoreCase = true) -> trimmed.substring(6).trim()
-                trimmed.startsWith("/pair ", ignoreCase = true) -> trimmed.substring(6).trim()
-                trimmed.startsWith("pair ", ignoreCase = true) -> trimmed.substring(5).trim()
-                else -> trimmed
-            }
-            return normalized.equals(expectedCode.trim(), ignoreCase = true)
-        }
     }
 }

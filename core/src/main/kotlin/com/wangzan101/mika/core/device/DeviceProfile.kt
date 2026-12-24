@@ -14,7 +14,14 @@ enum class VendorFamily(vararg val names: String) {
     Honor("honor"),
     Huawei("huawei"),
     Samsung("samsung"),
-    Generic,
+    Generic;
+
+    /**
+     * 通话中静音手机麦克风(Telecom setMuted)会把整条上行静掉,连 AI 注入上行的音频也发不出去,对方整通无声。
+     * 这些机型 AI 通话时不静音手机麦克风;通用做法照旧静音,免得手机周围的声音进上行。
+     * 华为(EMUI / HarmonyOS)有真机依据。荣耀 2020 年后是 MagicOS,和华为不是一套,待荣耀测试机确认后再定是否入列。
+     */
+    val callMuteSilencesInjectedUplink: Boolean get() = this == Huawei
 }
 
 /** 系统皮肤(厂商在安卓上改的那一层),[label] 是写进报告的名字。 */

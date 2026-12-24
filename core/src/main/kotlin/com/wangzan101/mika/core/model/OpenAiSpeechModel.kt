@@ -31,8 +31,8 @@ class OpenAiSpeechModel(
     private val http: OkHttpClient,
     private val headers: Map<String, String> = emptyMap(),
     private val keySupplier: (() -> String?)? = null,
-    /** 密钥被上游拒绝(429/401/403)时带上 HTTP 状态码回调;接线处按状态决定冷却(429)还是标耗尽(401/403)。 */
-    private val onKeyRejected: ((key: String, retryAfterMs: Long?, status: Int) -> Unit)? = null,
+    /** 每把密钥的结果交给密钥池记账:被拒(429/401/403)带上 HTTP 状态码,用成功了报一声(见 [KeyLedger])。 */
+    private val keyLedger: KeyLedger? = null,
 ) : StreamingTtsModel {
     override val name: String get() = model
     /** 地址不合法时为 null:构造不抛,请求时说明原因(见 [endpointOf])。 */
@@ -43,7 +43,7 @@ class OpenAiSpeechModel(
 
     override suspend fun synthesize(request: TtsRequest): TtsResponse {
         val format = request.format.lowercase()
-        return withKeyRotationOnFailure(::resolveKey, onKeyRejected) { key ->
+        return withKeyRotationOnFailure(::resolveKey, keyLedger) { key ->
             executeCancellable(speechRequest(request, format, key = key)) { response ->
                 if (!response.isSuccessful) {
                     throw ModelHttp.openAiError(response.code, response.header("retry-after"), response.body?.string().orEmpty(), model)
@@ -57,7 +57,7 @@ class OpenAiSpeechModel(
         if ("pcm" in capabilities.formats && (request.speed == null || request.speed == 1f)) {
             // 流式朗读:换密钥重发只在还没交出任何声音之前;一旦开始出声,照常报错
             var emitted = false
-            val streamed = withKeyRotationOnFailure(::resolveKey, onKeyRejected, mayRetry = { !emitted }) { key ->
+            val streamed = withKeyRotationOnFailure(::resolveKey, keyLedger, mayRetry = { !emitted }) { key ->
                 executeCancellable(speechRequest(request, "pcm", streaming = true, key = key)) { response ->
                     response.readPlayback { part -> emitted = true; send(part) }
                 }
@@ -75,7 +75,7 @@ class OpenAiSpeechModel(
         if (source.request(MAX_TTS_BYTES.toLong() + 1)) throw TtsError.TooLarge(source.buffer.size)
         val bytes = source.readByteArray()
         if (format == "pcm") {
-            return TtsResponse(wrapPcm16Wav(bytes, 24_000), "audio/wav", 24_000)
+            return TtsResponse(Pcm16.wav(bytes, 24_000), "audio/wav", 24_000)
         }
         val mime = audioMimeOrBad(bytes, header("Content-Type"))
         if (mime == "audio/wav") finalizeStreamingWavHeader(bytes)
@@ -123,10 +123,8 @@ class OpenAiSpeechModel(
             request.speed?.let { put("speed", it) }
         }
         return Request.Builder().url(endpoint)
-            .withHeaders(headers)
-            .apply { if (!key.isNullOrEmpty()) headerOrReject("Authorization", "Bearer $key") }
             .post(payload.toString().toRequestBody(json))
-            .build()
+            .build().withHeaders(headers, key)
     }
 
     /** 返回 false 时，尚未交付音频，可以用普通合成请求回退。 */

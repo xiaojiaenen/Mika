@@ -1,6 +1,7 @@
 package com.wangzan101.mika.backup.ui
 
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -25,14 +26,16 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.backup.BackupEngine
 import com.wangzan101.mika.backup.BackupException
 import com.wangzan101.mika.backup.BackupFromNewerAppException
+import com.wangzan101.mika.backup.BackupImportMode
 import com.wangzan101.mika.backup.BackupManifest
+import com.wangzan101.mika.backup.BackupReplaceRequiredException
+import com.wangzan101.mika.backup.BackupTooLargeException
 import com.wangzan101.mika.ui.components.GroupCard
-import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.MikaDialog
 import com.wangzan101.mika.ui.components.PageScaffold
+import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.StateCard
-import com.wangzan101.mika.ui.components.TileTone
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
@@ -61,30 +64,26 @@ fun BackupScreen(onBack: () -> Unit) {
     val engine = remember { BackupEngine.create(context) }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
-    var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
-    var pendingManifest by remember { mutableStateOf<BackupManifest?>(null) }
+    var pendingImport by remember { mutableStateOf<Pair<Uri, BackupImportMode>?>(null) }
+    var showContents by remember { mutableStateOf(false) }
 
-    suspend fun doImport(uri: Uri, replace: Boolean) {
-        try {
-            withContext(Dispatchers.IO) {
-                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                    ?: throw IOException("Could not open the backup file")
-                // 导入成功后引擎记下这个进程已恢复过备份:根界面据此只留「关闭 Mika」一个出口(见 [BackupRestoreGate])
-                engine.import(ByteArrayInputStream(bytes), replace)
-            }
-        } catch (e: BackupException) {
-            status = backupErrorText(context, e)
-        } catch (_: Exception) {
-            status = context.getString(R.string.backup_import_failed)
-        }
-    }
-
-    fun runImport(uri: Uri, replace: Boolean) {
+    fun runImport(uri: Uri, mode: BackupImportMode) {
         scope.launch {
             busy = true
             status = null
             try {
-                doImport(uri, replace)
+                withContext(Dispatchers.IO) {
+                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                        ?: throw IOException("Could not open the backup file")
+                    // 导入成功后引擎记下这个进程已恢复过备份，根界面据此只留「关闭 Mika」一个出口。
+                    engine.import(ByteArrayInputStream(bytes), mode)
+                }
+            } catch (e: BackupReplaceRequiredException) {
+                pendingImport = uri to e.mode
+            } catch (e: BackupException) {
+                status = backupErrorText(context, e)
+            } catch (_: Exception) {
+                status = context.getString(R.string.backup_import_failed)
             } finally {
                 busy = false
             }
@@ -96,10 +95,14 @@ fun BackupScreen(onBack: () -> Unit) {
         scope.launch {
             busy = true
             status = null
+            var destinationOpened = false
             try {
                 val manifest = withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri)?.use { engine.export(it) }
-                        ?: throw IOException("Could not open the file")
+                    engine.export {
+                        context.contentResolver.openOutputStream(uri)
+                            ?.also { destinationOpened = true }
+                            ?: throw IOException("Could not open the file")
+                    }
                 }
                 val skipped = manifest.skippedProviderKeys.size + manifest.skippedPrefs.values.sumOf { it.size }
                 status = if (skipped > 0) {
@@ -107,9 +110,19 @@ fun BackupScreen(onBack: () -> Unit) {
                 } else {
                     context.getString(R.string.backup_exported, manifest.entries.size)
                 }
-            } catch (_: Exception) {
-                runCatching { context.contentResolver.delete(uri, null, null) }
-                status = context.getString(R.string.backup_export_failed)
+            } catch (e: Exception) {
+                // 打开过就可能留下写了一半的 ZIP，删掉；没打开过时，用户新建的文件是文件选择器建好的 0 字节空文件，
+                // 也删掉，免得文件夹里留个空 .zip；非空的是用户选来覆盖的旧备份，原样留着
+                withContext(Dispatchers.IO) {
+                    if (destinationOpened || isEmptyDocument(context, uri)) {
+                        runCatching { context.contentResolver.delete(uri, null, null) }
+                    }
+                }
+                status = if (e is BackupTooLargeException) {
+                    context.getString(R.string.backup_export_too_large, e.limitBytes / (1024 * 1024))
+                } else {
+                    context.getString(R.string.backup_export_failed)
+                }
             } finally {
                 busy = false
             }
@@ -117,92 +130,65 @@ fun BackupScreen(onBack: () -> Unit) {
     }
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            busy = true
-            status = null
-            try {
-                val manifest = withContext(Dispatchers.IO) {
-                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                        ?: throw IOException("Could not open the backup file")
-                    engine.inspect(ByteArrayInputStream(bytes))
-                }
-                if (engine.hasExistingData()) {
-                    pendingImportUri = uri
-                    pendingManifest = manifest
-                } else {
-                    doImport(uri, replace = false)
-                }
-            } catch (e: BackupException) {
-                status = backupErrorText(context, e)
-            } catch (_: Exception) {
-                status = context.getString(R.string.backup_import_failed)
-            } finally {
-                busy = false
-            }
-        }
+        if (uri != null) runImport(uri, BackupImportMode.UNCONFIRMED)
     }
 
     PageScaffold(stringResource(R.string.backup_title), onBack) {
-        StateCard(
-            MikaIcons.Shield,
-            stringResource(R.string.backup_warning_title),
-            stringResource(R.string.backup_warning_body),
-            TileTone.Warn,
-        )
-
-        GroupLabel(stringResource(R.string.backup_included_label))
-        Text(stringResource(R.string.backup_included_body), style = MikaType.Caption, color = MikaTheme.colors.ink2)
-        Spacer(Modifier.height(4.dp))
-        Text(stringResource(R.string.backup_excluded_body), style = MikaType.Caption, color = MikaTheme.colors.ink2)
-        Spacer(Modifier.height(12.dp))
-
-        GroupCard {
+        // 一张卡:导出(不加密的提醒压成它下面一行)、导入、包含哪些内容;卸载前先导出写在脚注
+        GroupCard(note = stringResource(R.string.backup_restart_note)) {
             ListRow(
-                MikaIcons.Download, stringResource(R.string.backup_export),
+                MikaIcons.Share, stringResource(R.string.backup_export), stringResource(R.string.backup_export_sub),
                 first = true, onClick = {
                     if (!busy) {
                         val name = "mika-backup-${BuildConfig.VERSION_NAME}-${LocalDate.now()}.zip"
                         exportLauncher.launch(name)
                     }
                 },
-            ) { }
+            ) { RowChevron() }
             ListRow(
-                MikaIcons.Archive, stringResource(R.string.backup_import),
+                MikaIcons.Download, stringResource(R.string.backup_import),
                 onClick = { if (!busy) importLauncher.launch(arrayOf("application/zip")) },
-            ) { }
+            ) { RowChevron() }
+            ListRow(MikaIcons.Info, stringResource(R.string.backup_included_label), onClick = { showContents = true }) { RowChevron() }
         }
 
         status?.let {
             Spacer(Modifier.height(12.dp))
             Text(it, style = MikaType.Caption, color = MikaTheme.colors.ink2)
         }
-        Text(
-            stringResource(R.string.backup_restart_note),
-            Modifier.padding(top = 12.dp),
-            style = MikaType.Hint, color = MikaTheme.colors.ink3,
-        )
 
         Spacer(Modifier.height(12.dp))
         StorageSection()
     }
 
-    // Import over existing data: replace everything, or cancel.
-    if (pendingManifest != null) {
+    if (showContents) {
         MikaDialog(
-            onDismissRequest = { pendingManifest = null; pendingImportUri = null },
-            title = { Text(stringResource(R.string.backup_import_confirm_title)) },
-            text = { Text(stringResource(R.string.backup_import_confirm_body)) },
+            onDismissRequest = { showContents = false },
+            title = { Text(stringResource(R.string.backup_included_label)) },
+            text = {
+                Text(stringResource(R.string.backup_included_body) + "\n\n" + stringResource(R.string.backup_excluded_body))
+            },
+            confirmButton = { TextButton({ showContents = false }) { Text(stringResource(R.string.ok_got_it)) } },
+        )
+    }
+
+    pendingImport?.let { (uri, mode) ->
+        val replaceAll = mode == BackupImportMode.REPLACE_ALL
+        val title = if (replaceAll) R.string.backup_import_confirm_title else R.string.backup_overwrite_confirm_title
+        val body = if (replaceAll) R.string.backup_import_confirm_body else R.string.backup_overwrite_confirm_body
+        val action = if (replaceAll) R.string.backup_replace else R.string.backup_overwrite
+        MikaDialog(
+            onDismissRequest = { pendingImport = null },
+            title = { Text(stringResource(title)) },
+            text = { Text(stringResource(body)) },
             confirmButton = {
                 TextButton({
-                    val uri = pendingImportUri
-                    pendingManifest = null
-                    pendingImportUri = null
-                    if (uri != null) runImport(uri, replace = true)
-                }) { Text(stringResource(R.string.backup_replace)) }
+                    pendingImport = null
+                    runImport(uri, mode)
+                }) { Text(stringResource(action)) }
             },
             dismissButton = {
-                TextButton({ pendingManifest = null; pendingImportUri = null }) {
+                TextButton({ pendingImport = null }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
@@ -237,8 +223,17 @@ fun BackupRestoredDialog(manifest: BackupManifest, onCloseApp: () -> Unit) {
     )
 }
 
-/** 导入出错时给用户看的一句话：备份来自更新的 Mika 时给本地化提示，其余沿用引擎的说明。 */
+/** 导入出错时给用户看的一句话：备份来自更新的 Mika、超过大小上限时给本地化提示，其余沿用引擎的说明。 */
 private fun backupErrorText(context: android.content.Context, e: BackupException): String = when (e) {
     is BackupFromNewerAppException -> context.getString(R.string.backup_from_newer_app)
+    is BackupTooLargeException -> context.getString(R.string.backup_import_too_large, e.limitBytes / (1024 * 1024))
     else -> e.message ?: context.getString(R.string.backup_import_failed)
 }
+
+/** [uri] 指向的文件是 0 字节（查不到大小时当作非空，不删）。 */
+private fun isEmptyDocument(context: android.content.Context, uri: Uri): Boolean =
+    runCatching {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
+            c.moveToFirst() && !c.isNull(0) && c.getLong(0) == 0L
+        }
+    }.getOrNull() == true

@@ -1,6 +1,7 @@
 package com.wangzan101.mika.miniapp.ui
 
 import androidx.compose.foundation.background
+import com.wangzan101.mika.ui.components.MikaSheet
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -17,8 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,13 +58,12 @@ data class MiniAppMenuItem(
 )
 
 /**
- * 小应用页的外框（设计稿 §8.1、§11.5、§13）：顶栏是名字、「问 Mika」「改一改」和菜单；暂停时一行提示；
- * 有待看的改进建议时一条「Mika 建议：…」带「好的」「不用」（暂停时「好的」点不了：发出去也不会跑）；下面是页面。
+ * 小应用页的外框（设计稿 §8.1、§11.5）：顶栏是名字、「问 Mika」「改一改」和菜单；
+ * 有待看的改进建议时一条「Mika 建议：…」带「好的」「不用」；下面是页面。
  */
 @Composable
 fun MiniAppScaffold(
     title: String,
-    paused: Boolean,
     suggestion: Suggestion?,
     menu: List<MiniAppMenuItem>,
     onBack: () -> Unit,
@@ -88,20 +86,13 @@ fun MiniAppScaffold(
                 if (menu.isNotEmpty()) MoreMenu(menu)
             },
         )
-        if (paused) {
-            Text(
-                stringResource(R.string.miniapp_paused),
-                Modifier.fillMaxWidth().background(c.warnSoft).padding(horizontal = 16.dp, vertical = 8.dp).testTag("miniapp-paused"),
-                style = MikaType.Caption, color = c.warn,
-            )
-        }
-        if (suggestion != null) SuggestionStrip(suggestion, paused, onAccept, onDismiss)
+        if (suggestion != null) SuggestionStrip(suggestion, onAccept, onDismiss)
         Box(Modifier.weight(1f).fillMaxWidth().navigationBarsPadding().imePadding()) { content() }
     }
 }
 
 @Composable
-private fun SuggestionStrip(s: Suggestion, paused: Boolean, onAccept: (Suggestion) -> Unit, onDismiss: (Suggestion) -> Unit) {
+private fun SuggestionStrip(s: Suggestion, onAccept: (Suggestion) -> Unit, onDismiss: (Suggestion) -> Unit) {
     val c = MikaTheme.colors
     Row(
         Modifier.fillMaxWidth().background(c.accentSoft).padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp).testTag("miniapp-suggestion"),
@@ -110,7 +101,7 @@ private fun SuggestionStrip(s: Suggestion, paused: Boolean, onAccept: (Suggestio
     ) {
         Text(stringResource(R.string.miniapp_suggestion, s.text), Modifier.weight(1f), style = MikaType.Caption, color = c.ink, maxLines = 3)
         MikaButton(stringResource(R.string.miniapp_suggestion_no), { onDismiss(s) }, kind = ButtonKind.Text, size = ButtonSize.Small)
-        MikaButton(stringResource(R.string.miniapp_suggestion_yes), { onAccept(s) }, size = ButtonSize.Small, enabled = !paused)
+        MikaButton(stringResource(R.string.miniapp_suggestion_yes), { onAccept(s) }, size = ButtonSize.Small)
     }
 }
 
@@ -141,11 +132,8 @@ private fun MoreMenu(items: List<MiniAppMenuItem>) {
 @Composable
 internal fun MiniAppSheet(title: String, tag: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val c = MikaTheme.colors
-    ModalBottomSheet(
+    MikaSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = c.surface,
-        shape = MikaShapes.SheetTop,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag(tag)) {
             Text(title, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MikaType.Title, color = c.ink)

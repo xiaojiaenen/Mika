@@ -7,6 +7,7 @@ import com.wangzan101.mika.core.learn.skills.PersonalSkills
 import com.wangzan101.mika.core.learn.skills.PluginSkills
 import com.wangzan101.mika.core.learn.skills.SkillStatus
 import com.wangzan101.mika.core.learn.teach.TeachSkill
+import com.wangzan101.mika.core.model.takeWhole
 
 /** 内置的 App 知识(kind `app`)、站点知识(`site`)、技能(`skill`),用户的个人技能(`personal`),或插件技能(`plugin`);[files] 是可读的文件(主文件在前,其余是附件)。 */
 data class GuideInfo(
@@ -153,7 +154,7 @@ class GuideCatalog private constructor(
         val text = (if (path == main) fullText(info) else read(info, path))
             ?: return GuideView.Failed("file_not_found", "File '$path' could not be read.")
         val cut = text.length > VIEW_LIMIT
-        return GuideView.Found(info, path, note + "\n" + (if (cut) text.take(VIEW_LIMIT) + "\n…(truncated; use file_path to view the other files)" else text), cut, text.length)
+        return GuideView.Found(info, path, note + "\n" + (if (cut) text.takeWhole(VIEW_LIMIT) + "\n…(truncated; use file_path to view the other files)" else text), cut, text.length)
     }
 
     // 坏掉的个人技能明确报错,不回退到同名内置技能
@@ -165,11 +166,11 @@ class GuideCatalog private constructor(
             val text = bytes.takeIf { b -> b.none { it == 0.toByte() } }?.let { runCatching { Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(it)).toString() }.getOrNull() }
                 ?: return GuideView.Found(info, path, "(Binary file, ${bytes.size} bytes, at ${ImportedSkillNote.sandboxDir(info.name)}/$path; open it with a script or run_command.)", false, 0)
             val cut = text.length > VIEW_LIMIT
-            return GuideView.Found(info, path, if (cut) text.take(VIEW_LIMIT) + "\n…(truncated; read the rest with read_file at ${ImportedSkillNote.sandboxDir(info.name)}/$path)" else text, cut, text.length)
+            return GuideView.Found(info, path, if (cut) text.takeWhole(VIEW_LIMIT) + "\n…(truncated; read the rest with read_file at ${ImportedSkillNote.sandboxDir(info.name)}/$path)" else text, cut, text.length)
         }
         val body = personalEntries().find { it.info.name == info.name }?.body
             ?: return GuideView.Failed("personal_skill_invalid",
-                "The user's personal skill '${info.name}' is damaged and cannot be read; do not rely on it. The user can fix or delete it in Memory & skills.")
+                "The user's personal skill '${info.name}' is damaged and cannot be read; do not rely on it. The user can fix or delete it in Settings › Skills.")
         val text = if (info.imported && personal?.get(info.name)?.standardImport == true) {
             val s = personal.get(info.name)!!
             val meta = SkillMeta.of(s.markdown)
@@ -177,7 +178,7 @@ class GuideCatalog private constructor(
                 ImportedSkillNote.resolvePaths(body, info.name, meta.name)
         } else body
         val cut = text.length > VIEW_LIMIT
-        return GuideView.Found(info, SKILL_FILE, if (cut) text.take(VIEW_LIMIT) + "\n…(truncated)" else text, cut, text.length)
+        return GuideView.Found(info, SKILL_FILE, if (cut) text.takeWhole(VIEW_LIMIT) + "\n…(truncated)" else text, cut, text.length)
     }
 
     // 插件技能是第三方内容:标明来源,正文按不可信内容对待
@@ -190,7 +191,7 @@ class GuideCatalog private constructor(
         val pluginId = info.name.substringBefore('/')
         val text = "(third-party plugin skill: $pluginId)\n$note\n$body"
         val cut = text.length > VIEW_LIMIT
-        return GuideView.Found(info, path, if (cut) text.take(VIEW_LIMIT) + "\n…(truncated)" else text, cut, text.length)
+        return GuideView.Found(info, path, if (cut) text.takeWhole(VIEW_LIMIT) + "\n…(truncated)" else text, cut, text.length)
     }
 
     /** 主文件(APP.md / SITE.md / SKILL.md)的正文,去掉头部。坏掉的个人技能为 null。 */

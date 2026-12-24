@@ -70,11 +70,11 @@ internal fun CallRuntime.publish() {
         else -> CallAutoAnswerStage.STANDBY
     }
     val profile = activeVoiceProfile()
-    val serviceReady = profile.credentialsConfigured && profile.connectionTested
+    val serviceReady = profile.credentialsConfigured
     val deviceReady = enabled && armed && shell != null && audioReady
     val manualReady = deviceReady && serviceReady && prerequisite(ignoreWork = true, notificationReady = notificationReady) == null
     val dialReady = manualReady && sims.isNotEmpty()
-    val autoAnswerReady = manualReady && config.audioVerified && CallStandbyService.notificationsAvailable(app) &&
+    val autoAnswerReady = manualReady && CallStandbyService.notificationsAvailable(app) &&
         config.hasIncomingSelection && (config.incomingScope != IncomingScope.STRANGERS || hasContactsAccess()) &&
         (config.incomingScope != IncomingScope.TYPES || ScreenAccessibility.instance.value != null)
     mutable.value = CallRuntimeState(
@@ -136,7 +136,6 @@ internal fun CallRuntime.report(message: CallText): CallActionResult {
 }
 
 internal fun CallRuntime.autoAnswerBlocker(config: CallConfig, notificationReady: Boolean? = null): CallText? = when {
-    !config.audioVerified -> CallMsg.VERIFY_AUDIO_FIRST()
     config.incomingScope == IncomingScope.STRANGERS && !hasContactsAccess() -> CallText.raw(app.getString(R.string.calls_strangers_note))
     !config.hasIncomingSelection -> if (config.incomingScope == IncomingScope.TYPES)
         CallText.raw(app.getString(R.string.calls_pick_types)) else CallMsg.AUTO_LIST_EMPTY()
@@ -157,7 +156,6 @@ internal fun CallRuntime.prerequisite(
     shell == null -> CallText.raw(app.getString(R.string.calls_setup_shell))
     standardCalls && cascade.blocker(CallUse.Phone) != null -> CallMsg.PICK_CALL_MODELS()
     !activeVoiceProfile().credentialsConfigured -> CallMsg.CONFIGURE_CREDENTIALS_FIRST()
-    !activeVoiceProfile().connectionTested -> CallMsg.TEST_CONNECTION_FIRST()
     !(notificationReady ?: notifications.ready()) -> CallMsg.ALLOW_CALL_NOTIFICATIONS()
     !ignoreWork && work?.direction == CallDirection.OUTGOING -> CallMsg.ANOTHER_CALL()
     else -> null

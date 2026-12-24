@@ -87,7 +87,6 @@ import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.chat.ui.PipPhysics.Corner
 import com.wangzan101.mika.cap.phone.display.PipInput
 import com.wangzan101.mika.core.run.ManualControl
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -104,7 +103,7 @@ import com.wangzan101.mika.ui.components.floatShadow
 import androidx.compose.ui.unit.Dp
 
 /** 小窗宽度:收起 / 展开。高度按画面(没有画面时按主屏)的长宽比算,整屏完整显示、不裁底部。 */
-private val CollapsedWidth = 96.dp
+private val CollapsedWidth = 76.dp
 private val ExpandedWidth = 220.dp
 private val PipButtonSize = 26.dp
 private val PipToolbarSpacing = 6.dp
@@ -122,18 +121,27 @@ private const val DEFAULT_ASPECT = 2.2f
 private val Ease = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
 private enum class PipControlAction { TakeOver, HandBack }
 private class PipControlNotice(val text: Int)
-private val pipControlIntroShown = AtomicBoolean()
+
+/**
+ * 长按小窗的接管按钮时给的那句提示。小窗里点画面不是接管 / 交回的入口(未接管时只拖窗,接管后点画面是操作虚拟屏),
+ * 所以不用分屏那两句「点击接管 / 点击交回」——那边的这两句写在可以点的标题栏上。
+ */
+internal fun pipControlNotice(operate: Boolean, needsYou: Boolean): Int = when {
+    operate -> R.string.pip_control_active
+    needsYou -> R.string.screen_control_start
+    else -> R.string.pip_control_hint
+}
 private const val PIP_CONTROL_NOTICE_MS = 2_000L
 private const val PIP_CONTROL_WAIT_NOTICE_MS = 300L
 
 /**
  * 悬浮画中画显示 Agent 虚拟屏的实时画面，展开后可接管操作。
  * 细绿边表示在干活，橙色呼吸光晕表示需要你处理，具体事项在对话卡片里。
- * 平时停在右下角、输入栏上方,不挡顶栏和最新的消息。
+ * 平时停在右上角、顶栏下面,不和输入栏、输入栏上方的提示和回到底部按钮抢地方。
  * 拖动 1:1 跟手;松手按速度投射落点吸到最近的角(临界阻尼弹簧,见 [PipPhysics]);
  * 点一下展开,点 × 或外面收起;需要你时点一下交给 [onAttention](收起并滚到那张卡片)。
- * 展开时左上角「关掉小画面」([onClose]):这个任务结束前只剩右下角一个小按钮([PipUi.closed]),
- * 点它再打开([onReopen]);要你处理时小按钮变橙色、呼吸,点它同样交给 [onAttention]。
+ * 展开时左上角「关掉小画面」([onClose]):这个任务结束前只剩右上角一个小按钮([PipUi.closed]),
+ * 点它再打开([onReopen]);要你处理的事在对话里那张卡片上,小按钮不再另外变橙。
  * [reduceMotion] 时(系统关了动画)不做弹簧、缩放和呼吸,直接到位。
  * [topInset]/[bottomInset] 是顶栏和输入框占的像素高度,小窗不会停在它们下面。
  */
@@ -146,8 +154,6 @@ fun AgentPip(
     pipInput: PipInput? = null,
     /** 目标 App 的声音被用户恢复过:按钮显示「静音」,再按一次静回去;否则「恢复声音」。 */
     soundOn: Boolean = false,
-    /** 设置页的偏好，打开时每次展开小窗都可先申请操控。 */
-    operateEnabled: Boolean = false,
     reduceMotion: Boolean,
     topInset: Float,
     bottomInset: Float,
@@ -162,20 +168,20 @@ fun AgentPip(
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val fade = if (reduceMotion) tween<Float>(150) else tween(300)
-        // 关掉了:只留右下角的小按钮(任务做完那几秒不留)
+        // 关掉了:只留右上角的小按钮(任务做完那几秒不留)
         AnimatedVisibility(
-            pip.visible && pip.closed && pip.mode != PipMode.Done, Modifier.align(Alignment.BottomEnd),
+            pip.visible && pip.closed && pip.mode != PipMode.Done, Modifier.align(Alignment.TopEnd),
             enter = fadeIn(fade), exit = fadeOut(fade),
         ) {
-            val bottom = with(LocalDensity.current) { bottomInset.toDp() }
-            ClosedPip(pip.mode == PipMode.NeedsYou, reduceMotion, Modifier.padding(end = 12.dp, bottom = bottom + 12.dp), onReopen, onAttention)
+            val top = with(LocalDensity.current) { topInset.toDp() }
+            ClosedPip(false, reduceMotion, Modifier.padding(end = 12.dp, top = top + 8.dp), onReopen, onAttention)
         }
         AnimatedVisibility(pip.visible && !pip.closed && pip.expanded, enter = fadeIn(fade), exit = fadeOut(fade)) {
             Box(Modifier.fillMaxSize().background(MikaTheme.colors.floatShadow.copy(alpha = 0.12f)).pointerInput(Unit) { detectTapGestures { onCollapse() } })
         }
         AnimatedVisibility(pip.visible && !pip.closed, enter = fadeIn(fade), exit = fadeOut(if (reduceMotion) tween(150) else tween(500))) {
             PipWindow(
-                pip, frame, webContent, pipInput, soundOn, operateEnabled, reduceMotion,
+                pip, frame, webContent, pipInput, soundOn, reduceMotion,
                 areaWidth = constraints.maxWidth.toFloat(), areaHeight = constraints.maxHeight.toFloat(),
                 topInset = topInset, bottomInset = bottomInset, onExpand = onExpand, onCollapse = onCollapse, onAttention = onAttention,
                 onClose = onClose,
@@ -223,7 +229,6 @@ private fun PipWindow(
     webContent: Boolean,
     pipInput: PipInput?,
     soundOn: Boolean,
-    operateEnabled: Boolean,
     reduceMotion: Boolean,
     areaWidth: Float,
     areaHeight: Float,
@@ -294,7 +299,7 @@ private fun PipWindow(
     val needsYou by rememberUpdatedState(pip.mode == PipMode.NeedsYou)
     val attend by rememberUpdatedState(onAttention)
 
-    var corner by rememberSaveable { mutableStateOf(Corner.BottomEnd) }
+    var corner by rememberSaveable { mutableStateOf(Corner.TopEnd) }
     // 拖动或弹簧途中的位置;为空表示贴在 corner 上(展开收起时跟着大小一起贴角)
     var free by remember { mutableStateOf<Offset?>(null) }
     val scope = rememberCoroutineScope()
@@ -355,9 +360,7 @@ private fun PipWindow(
     val controlBusy = requesting || handingBack
     val operate = showControl && !requesting && controlState == ManualControl.State.Manual
     val operateInput = pipInput.takeIf { canOperate && operate && !handingBack }
-    // 设置里开了「在小窗里直接操作」:展开只是看,第一次点到画面才申请接管(和分屏接管一样),不为看一眼就暂停任务
-    val touchToTakeOver = pipInput.takeIf { operateEnabled && canOperate && !operate && !controlBusy &&
-        controlState == ManualControl.State.Automatic }
+    // 放大后的大屏：未接管时拖整窗、不碰内部内容；接管只走按钮，接管后点/滑才操作虚拟屏内容。
     val latestMode by rememberUpdatedState(pip.mode)
     var notice by remember(pipInput, showControl) { mutableStateOf<PipControlNotice?>(null) }
     var waitingNotice by remember(pipInput, showControl) { mutableStateOf(false) }
@@ -378,18 +381,11 @@ private fun PipWindow(
             waitingNotice = false
         }
     }
-    LaunchedEffect(canOperate, controlBusy, operate, pip.mode, operateEnabled) {
-        if (canOperate && !controlBusy && !operate && !operateEnabled && pip.mode == PipMode.Running &&
-            pipControlIntroShown.compareAndSet(false, true)) {
-            notice = PipControlNotice(R.string.screen_control_hint)
-        }
-    }
     LaunchedEffect(canOperate, controlBusy, operate, controlState) {
         if (!canOperate || controlBusy) return@LaunchedEffect
         if (operate && !hadManualControl) {
             hadManualControl = true
-            pipControlIntroShown.set(true)
-            notice = PipControlNotice(R.string.screen_control_active)
+            notice = PipControlNotice(R.string.pip_control_active)
         } else if (hadManualControl && controlState == ManualControl.State.Automatic) {
             hadManualControl = false
             // 聊天卡片的任务状态可能比控制权晚一帧更新。
@@ -492,7 +488,7 @@ private fun PipWindow(
                 .floatShadow(MikaTheme.colors, outer)
                 .background(MikaTheme.colors.glass, outer)
                 .border(0.5.dp, MikaTheme.colors.glassEdge, outer)
-                .then(if (operate || controlBusy || touchToTakeOver != null) Modifier else Modifier.pointerInput(Unit) {
+                .then(if (operate || controlBusy) Modifier else Modifier.pointerInput(Unit) {
                     val tracker = VelocityTracker()
                     // 自己数位移而不用 detectDragGestures:越过触摸阈值时把阈值内的那段也补上,
                     // 窗口始终保持按下时的抓取位置,真正 1:1 跟手
@@ -541,7 +537,7 @@ private fun PipWindow(
                         if (dragging && !resized) tracker.calculateVelocity().let { v -> release(v.x, v.y) }
                     }
                 })
-                .then(if (operate || controlBusy || touchToTakeOver != null) Modifier else Modifier.pointerInput(Unit) { detectTapGestures { if (needsYou) attend() else if (!expanded) expand() } })
+                .then(if (operate || controlBusy) Modifier else Modifier.pointerInput(Unit) { detectTapGestures { if (needsYou) attend() else if (!expanded) expand() } })
                 .padding(insetDp),
         ) {
             // 画面按长宽比塞满整个内框;操控开启后按内框归一化坐标流式透传到虚拟屏
@@ -554,13 +550,7 @@ private fun PipWindow(
                     val fit = fittedSize(frame.width, frame.height, w - insetDp * 2, h - insetDp * 2)
                     Box(
                         Modifier.size(fit.first, fit.second).testTag("pip-frame")
-                            .then(when {
-                                operateInput != null -> Modifier.virtualScreenTouch(operateInput)
-                                touchToTakeOver != null -> Modifier.pointerInput(touchToTakeOver) {
-                                    awaitEachGesture { awaitFirstDown().consume(); requestControl(touchToTakeOver) }
-                                }
-                                else -> Modifier
-                            }),
+                            .then(operateInput?.let { Modifier.virtualScreenTouch(it) } ?: Modifier),
                     ) {
                         Image(image, stringResource(R.string.pip_screen), Modifier.fillMaxSize(), alignment = Alignment.Center,
                             contentScale = ContentScale.Fit)
@@ -630,13 +620,7 @@ private fun PipWindow(
                             active = operate || handingBack,
                             enabled = (canOperate || operate) && !controlBusy,
                             loading = controlBusy,
-                            onLongClick = {
-                                notice = PipControlNotice(when {
-                                    operate -> R.string.screen_control_active
-                                    pip.mode == PipMode.NeedsYou -> R.string.screen_control_start
-                                    else -> R.string.screen_control_hint
-                                })
-                            },
+                            onLongClick = { notice = PipControlNotice(pipControlNotice(operate, pip.mode == PipMode.NeedsYou)) },
                         )
                     }
                     PipButton(

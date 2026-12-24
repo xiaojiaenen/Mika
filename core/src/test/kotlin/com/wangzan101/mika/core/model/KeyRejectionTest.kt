@@ -45,8 +45,9 @@ class KeyRejectionTest {
         val sent = mutableListOf<String?>()
         val result = withKeyRotation(
             nextKey = { pool.removeFirstOrNull() },
-            rejected = { key, retry, status -> reported += Triple(key, retry, status) },
+            ledger = { key, retry, status -> reported += Triple(key, retry, status) },
             rejectionOf = { r: Int -> if (r == 429) KeyRejection(429, 10L) else null },
+            succeeded = { true },
             send = { key -> sent += key; 429 },
         )
         assertEquals(429, result)
@@ -58,10 +59,45 @@ class KeyRejectionTest {
         val pool = ArrayDeque(listOf("k1", "k2"))
         val result = withKeyRotation(
             nextKey = { pool.removeFirstOrNull() },
-            rejected = { _, _, _ -> },
+            ledger = { _, _, _ -> },
             rejectionOf = { r: String -> if (r == "no") KeyRejection(401, null) else null },
+            succeeded = { true },
             send = { key -> if (key == "k1") "no" else "ok:$key" },
         )
         assertEquals("ok:k2", result)
+    }
+
+    /** 记下每把密钥的结果:被拒和用成功各一列。 */
+    private class Ledger : KeyLedger {
+        val rejected = mutableListOf<String>()
+        val accepted = mutableListOf<String>()
+        override fun rejected(key: String, retryAfterMs: Long?, status: Int) { rejected += key }
+        override fun accepted(key: String) { accepted += key }
+    }
+
+    /** 所有轮换入口共用的规则:只有这把真用成功了才报 accepted;被拒、别的失败(服务端错、参数错)都不算。 */
+    @Test fun `only a key that actually succeeded is reported as accepted`() = runTest {
+        val generic = Ledger()
+        withKeyRotation(
+            nextKey = ArrayDeque(listOf("k1", "k2"))::removeFirstOrNull, ledger = generic,
+            rejectionOf = { r: String -> if (r == "no") KeyRejection(401, null) else null },
+            succeeded = { it == "ok" },
+            send = { key -> if (key == "k1") "no" else "ok" },
+        )
+        assertEquals(listOf("k1") to listOf("k2"), generic.rejected to generic.accepted)
+
+        val http = Ledger()
+        val serverError = requestWithKeyRotation({ "k1" }, http, { status, _, body -> ModelError.Server(status, body) }) {
+            RawResponse(500, null, "{}")
+        }
+        assertEquals(500, serverError.status)
+        requestWithKeyRotation({ "k2" }, http, { status, _, body -> ModelError.Server(status, body) }) { RawResponse(200, null, "{}") }
+        assertEquals(emptyList<String>() to listOf("k2"), http.rejected to http.accepted)
+
+        val thrown = Ledger()
+        runCatching { withKeyRotationOnFailure({ "k1" }, thrown) { throw ModelError.Server(500, "boom") } }
+        val keys = ArrayDeque(listOf("k2", "k3"))
+        withKeyRotationOnFailure(keys::removeFirstOrNull, thrown) { key -> if (key == "k2") throw ModelError.Auth() else "ok" }
+        assertEquals(listOf("k2") to listOf("k3"), thrown.rejected to thrown.accepted)
     }
 }

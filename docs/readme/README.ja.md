@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 6d96cde7318e -->
+<!-- translated-from: README.md @ 4826ee1853c8 -->
 
 <div align="center">
 
@@ -10,15 +10,16 @@
 
 アプリの操作、ウェブ検索、コードの実行、画像や動画の生成、電話の応答と発信、スマホのデータの読み書きまでこなします。作業は見えないバックグラウンド画面で進むので、その間もスマホはいつもどおり使えます。
 
-<a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/badge/APK%20%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89-Android%2010%2B-2ea043?style=for-the-badge&logo=android&logoColor=white" alt="APK をダウンロード" /></a> <a href="#3-ステップで始める"><img src="https://img.shields.io/badge/3%20ステップで始める-↓-555?style=for-the-badge" alt="3 ステップで始める" /></a> <a href="../README.en.md"><img src="https://img.shields.io/badge/ドキュメント-ガイド-555?style=for-the-badge" alt="ドキュメント" /></a>
+<a href="https://github.com/wangzan101/Mika/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/download.ja.dark.svg" /><img src="../media/readme/download.ja.light.svg" height="102" alt="APK をダウンロード" /></picture></a>&nbsp;<a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/star.ja.dark.svg" /><img src="../media/readme/star.ja.light.svg" height="102" alt="Star" /></picture></a>
+
+<sub>Android 10+ · オープンソースで無料 · サーバーなし · Root 不要</sub><br/>
+<sub><a href="#3-ステップで始める">3 ステップで始める ↓</a> · <a href="../README.en.md">ドキュメント</a></sub>
 
 <a href="https://github.com/wangzan101/Mika"><img src="https://img.shields.io/github/stars/wangzan101/Mika?style=flat&logo=github&label=Star&color=FFD700" alt="Star" /></a> <a href="https://github.com/wangzan101/Mika/releases"><img src="https://img.shields.io/github/downloads/wangzan101/Mika/total?label=%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89&color=2ea043" alt="ダウンロード数" /></a> <a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/github/v/release/wangzan101/Mika?include_prereleases&label=%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3" alt="バージョン" /></a> <a href="https://trendshift.io/repositories/326940#achievements"><img src="https://img.shields.io/badge/Trendshift-Kotlin%20デイリー%2Fウィークリー%201位-555" alt="Trendshift" /></a>
 
-<sub>オープンソースで無料 · サーバーなし · Root 不要</sub>
-
 <img src="../media/readme/hero.webp" width="100%" alt="Mika の紹介アニメーション：まず Mika のアイコンと「スマホの中の AI アシスタント」。続いて「近くのミルクティー店を 3 軒比べて表にして」とひと言。あなたがスマホを使い続けている間に、Mika はバックグラウンド画面でデリバリーアプリを開いて 1 軒ずつ比べ、表にして会話に返します。続いて実機の画面録画 3 本：ウェブで 2 機種を比べて表にする、小紅書で見たカフェ 3 軒を大衆点評に保存する、明細から支出のグラフを描く。最後にできることを 8 種類紹介" />
 
-[English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · 日本語 · [한국어](README.ko.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · 日本語 · [한국어](README.ko.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [ئۇيغۇرچە](README.ug.md) · [Uyghurche](README.ug-Latn.md)
 
 <sub>この日本語版は中国語（簡体字）版からの翻訳です。不自然な表現や原文とのずれに気づいたら、ぜひ PR で直してください。</sub>
 
@@ -76,9 +77,9 @@
 - **アプリ**：「グループで今日なにを話してたかまとめて」、Mika をデフォルトのデジタルアシスタントにすれば、電源ボタンの長押しでも今の画面ごと呼び出せる<sub>（どのアプリでも使え、Root もアプリごとの対応も不要。ログイン、認証コード、支払いはあなたに任せます）</sub>
 - **ウェブ**：「このイヤホンの評判を調べて、長所と短所をまとめて」「この論文の PDF をダウンロードして日本語に訳して」<sub>（PC 版相当の内蔵ブラウザ。ログインしたままにでき、ダウンロードもアップロードもできます）</sub>
 - **ファイル**：「この録音を文字起こしして、議事録にまとめて」「このスクリーンショットの表を 1 つの Excel にまとめて」<sub>（会話ごとに Linux サンドボックスがあり、Python、Node、シェルを実行できます）</sub>
-- **生成**：写真を送って「背景を海辺に変えて」、「この写真から 5 秒の動画を作って」<sub>（画像は OpenAI か Gemini、動画は Volcengine Ark の Seedance。どれも自分の API キーで）</sub>
-- **電話**：「修理屋さんに電話して、明日何時にエアコンを直しに来られるか聞いて」、電話のあとにフォローアップのメッセージを下書き<sub>（標準モードは音声認識 → チャットモデル → 音声合成で、モデルは自由に選べます。リアルタイムモードなら OpenAI Realtime か Volcengine Ark の Doubao）</sub>
-- **スマホのデータ**：「明日の会議を 4 時に変更して、参加者に SMS で知らせて」「さっきの認証コードは何だった？」「おやすみモードをオンにして、明日の朝 7 時にオフにして」<sub>（削除や SMS 送信の前には確認します）</sub>
+- **生成**：写真を送って「背景を海辺に変えて」、「この写真から 5 秒の動画を作って」<sub>（画像は OpenAI か Gemini、動画は Volcengine Ark の Seedance か OpenAI。どれも自分の API キーで）</sub>
+- **電話**：「修理屋さんに電話して、明日何時にエアコンを直しに来られるか聞いて」、電話のあとにフォローアップのメッセージを下書き<sub>（標準モードは音声認識 → チャットモデル → 音声合成で、モデルは自由に選べます。リアルタイムモードなら OpenAI Realtime、Volcengine Ark の Doubao、Google Gemini Live）</sub>
+- **スマホのデータ**：「明日の会議を 4 時に変更して、参加者に SMS で知らせて」「さっきの認証コードは何だった？」「おやすみモードをオンにして、明日の朝 7 時にオフにして」
 - **自動化**：「いくつかのショッピングアプリのデイリーチェックインを済ませて、これからは毎日 8 時に自動で」「この商品が 1,000 円以上値下がりしたら教えて」
 - **ミニアプリ**：「水分補給の記録アプリを作って」「今週どれくらい水を飲んだ？」<sub>（Mika がチャットで作る小さなツール。それぞれ専用のデータと画面を持ち、スケジュールタスクやリマインダーからも記録できます）</sub>
 
@@ -88,6 +89,20 @@
 <tr>
 <td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="WeChat で Mika に「GitHub の wangzan101/Mika のスター数を見て、スクリーンショットを送って」と送ると、Mika がバックグラウンドで調べ、文章とスクリーンショットを WeChat に返す" /><br/><b>外出先から WeChat でひと言</b><br/><sub>結果は WeChat に返ってくる。Feishu でも同じ</sub></td>
 <td align="center" width="74%"><img src="../media/readme/remote-computer.webp" width="700" alt="左はパソコン上の Claude がひと言で作業を頼む様子、右はスマホの Mika がバックグラウンド画面で自動車アプリを開いて SUV の販売ランキングを調べ、結果がパソコンに返る様子" /><br/><b>パソコンの AI エージェントからも頼める</b><br/><sub>Claude Code や Codex でひと言いえば、スマホで作業が始まる（<a href="../computer.en.md">パソコンから Mika を使う</a>）</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<th colspan="2" align="center">🤖 Any AI product can call Mika</th>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-doubao.webp" width="360" alt="In Doubao, say &quot;use Mika MCP, open Settings and look up this phone's model&quot;; Mika opens Settings in the background and replies with the model, system, chip, memory and storage" /><br/><b>Doubao</b><br/><sub>"Open Settings and tell me this phone's model"</sub></td>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-workbuddy.webp" width="360" alt="In WorkBuddy, say &quot;use Mika MCP to open Xiaohongshu and see what's there&quot;; Mika opens the app and lists the posts on the feed" /><br/><b>WorkBuddy</b><br/><sub>"Open Xiaohongshu and see what's there"</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-today.webp" width="180" alt="In Today, say &quot;open the first three jobs and just say hi&quot;; Mika opens each job on the app, greets the recruiter and moves on, then reports all three as delivered" /><br/><b>Today</b><br/><sub>"Open the first three jobs and say hi"</sub></td>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-manus.webp" width="180" alt="In Manus, ask to send a message to a test group; Mika opens WeChat, finds the group, sends the message and confirms it appeared" /><br/><b>Manus</b><br/><sub>"Send a message to the test group on WeChat"</sub></td>
 </tr>
 </table>
 
@@ -125,7 +140,7 @@
 - **拡張**：MCP サーバー（Notion、GitHub などはガイドに沿って接続）とプラグイン。Feishu ボット（[Feishu](../feishu.en.md)）。
 - **すべての手順を確認できる**：各ステップで何をタップし何を入力したかを振り返れます。トークン使用量は日別・プロバイダー別に集計。
 
-初期設定は**確認モード**です。お金がかかること（注文、支払い）だけは先に確認し、それ以外は最後までこなします。**自律モード**に切り替えることもできます（[確認モードと自律モード](../modes.en.md)）。それぞれの機能の詳細は[機能の詳細](../features.en.md)をご覧ください。
+既定では**自律モード**で、そのまま最後までこなします。設定 › スマホの操作 でオフにすると、支払い・電話・アプリの削除やリセットの前に確認します（[Mika が先に確認すること](../modes.en.md)）。それぞれの機能の詳細は[機能の詳細](../features.en.md)をご覧ください。
 
 <details>
 <summary>使い方の知識が用意されているアプリとサイト（載っていないものも普通に使えます）</summary>
@@ -139,13 +154,13 @@
 
 内蔵のプロバイダープリセットと、「Custom」で接続できる API の種類は、英語版 README の [And more](../../README.md#and-more) に一覧があり、コードに合わせて自動で更新されます。
 
-API キーなしで、ChatGPT（Plus / Pro）、xAI / Grok、OpenRouter のアカウントでログインすることもできます。モデルの追加手順や、各サービスでログインするときの注意点は[モデルとログイン](../models.en.md)にまとめています。
+API キーなしで、ChatGPT（Go / Plus / Pro / Business）、xAI / Grok、OpenRouter のアカウントでログインすることもできます。モデルの追加手順や、各サービスでログインするときの注意点は[モデルとログイン](../models.en.md)にまとめています。
 
 </details>
 
 ## 対応スマホ
 
-チャット、ウェブ、ファイルは Android 10 から使えます。アプリの操作には Android 12 が必要で、**Android 14 以降を推奨**します。自分のスマホで動くか不安なら、設定 › 詳細設定 › 復旧と修復 › **互換性セルフチェック** を実行してください。1 分ほどで終わり、結果はワンタップで[私たちに送れます](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml)。
+チャット、ウェブ、ファイルは Android 10 から使えます。アプリの操作には Android 12 が必要で、**Android 14 以降を推奨**します。自分のスマホで動くか不安なら、設定 › スマホの操作 › **互換性セルフチェック** を実行してください。1 分ほどで終わり、結果はワンタップで[私たちに送れます](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml)。
 
 <details>
 <summary>詳しい動作環境</summary>
@@ -161,9 +176,9 @@ API キーなしで、ChatGPT（Plus / Pro）、xAI / Grok、OpenRouter のア�
 
 ## プライバシーと安全
 
-- **Mika のサーバーはありません**：話した内容や画面の内容は、あなたが設定したモデルプロバイダーにだけ送られます。API キーと記憶は暗号化してスマホに保存、会話と実行記録は端末内だけに残り、アップデートの確認で接続するのは GitHub と「情報」に並んでいる更新ミラーだけです（ミラーは初期状態でオン。編集やオフも可能）。
-- 記憶に残すのは、あなたがはっきり伝えた好みややり方だけで、見る・直す・消すが自由にできます。パスワード、認証コード、カード番号は記憶しません。
-- 他社のアプリやサイトを自動で操作すると、その利用規約に反する場合があります。ご自身で判断してください。大事な用事は確認モードで行い、結果を確かめてください（[免責事項](../disclaimer.en.md)）。WeChat などのアプリには独自のリスク管理があり、自動で操作されるとセキュリティ警告を出したりログインを制限したりすることがあります。頻度を控えめにし、大事なアカウントでは慎重に使ってください。
+- **Mika のサーバーはありません**：話した内容や画面の内容は、あなたが設定したモデルプロバイダーにだけ送られます。API キーは暗号化してスマホに保存、記憶・会話・実行記録は端末内だけに残り（機種変更時は Android のバックアップと端末移行で引き継がれます。キーは除く）、アップデートの確認で接続するのは GitHub と「情報」に並んでいる更新ミラーだけです（ミラーは初期状態でオン。編集やオフも可能）。
+- 記憶に残すのは、あなたがはっきり伝えた好みややり方だけで、見る・直す・消すが自由にできます。パスワード、認証コード、カード番号は、覚えてと頼んだときだけ記憶します。
+- 他社のアプリやサイトを自動で操作すると、その利用規約に反する場合があります。ご自身で判断してください。大事な用事は結果を確かめてください（[免責事項](../disclaimer.en.md)）。WeChat などのアプリには独自のリスク管理があり、自動で操作されるとセキュリティ警告を出したりログインを制限したりすることがあります。頻度を控えめにし、大事なアカウントでは慎重に使ってください。
 
 <details>
 <summary><b>よくある質問</b></summary>
@@ -212,7 +227,7 @@ flowchart LR
 - **問題を報告**：[Issue を作成](https://github.com/wangzan101/Mika/issues/new/choose)。アプリの「Mika について › フィードバックを送信」から診断情報を添えられます
 - **貢献する**：いちばん気軽なのは、アプリやサイトの使い方の知識を書き足すこと（プレーンテキストで、コードは不要）。コードでの貢献も歓迎します。[コントリビューションガイド](../../.github/CONTRIBUTING.md)をご覧ください
 
-<p align="center">⭐ Mika が時間を節約してくれたら、Star を付けてより多くの人に見つけてもらいましょう。</p>
+<p align="center"><a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/star-card.ja.dark.svg" /><img src="../media/readme/star-card.ja.light.svg" width="640" alt="Mika が時間を節約してくれたら、Star を付けてより多くの人に見つけてもらいましょう。" /></picture></a></p>
 
 ## Star History
 

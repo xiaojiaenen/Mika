@@ -108,7 +108,6 @@
     <string name="calls_msg_standby_start_on_calls_page">전화 페이지에서 백그라운드 대기를 시작하세요</string>
     <string name="calls_msg_standby_starting">백그라운드 대기를 시작하는 중입니다</string>
     <string name="calls_msg_unobserved_call">Android가 통화 중이지만 Mika가 아직 해당 통화의 콜백을 받지 못했습니다</string>
-    <string name="calls_msg_verify_audio_first">먼저 현재 모드의 양방향 통화 오디오를 확인하세요</string>
     <string name="calls_msg_auto_list_empty">자동 응답 목록이 비어 있습니다</string>
     <string name="calls_msg_device_audio_not_ready">기기 통화 오디오가 아직 준비되지 않았습니다</string>
     <string name="calls_msg_configuring">AI 통화를 설정하는 중입니다</string>
@@ -187,14 +186,11 @@
     <string name="calls_msg_delete_in_catalog">실시간 모델은 음성 모델 카탈로그에서 삭제하세요</string>
     <string name="calls_msg_voice_profile_deleted">실시간 음성 설정을 삭제했습니다</string>
     <string name="calls_msg_voice_profile_unavailable_check">실시간 음성 설정을 사용할 수 없습니다. 자격 증명을 확인하세요</string>
-    <string name="calls_msg_voice_connected">실시간 음성 서비스에 연결되었습니다. 휴대전화의 양방향 오디오는 테스트 통화로 확인해야 합니다</string>
+    <string name="calls_msg_voice_connected">실시간 음성 서비스에 연결되었습니다</string>
     <string name="calls_msg_voice_auth_invalid">자격 증명 또는 서비스 권한이 올바르지 않습니다</string>
     <string name="calls_msg_voice_rate_limited">실시간 음성 서비스에 요청이 너무 많습니다</string>
     <string name="calls_msg_voice_timeout">실시간 음성 서비스 연결 시간이 초과되었습니다</string>
     <string name="calls_msg_voice_connect_failed">실시간 음성 서비스에 연결하지 못했습니다</string>
-    <string name="calls_msg_pick_listen_model">먼저 통화용 받아쓰기 모델을 선택하세요</string>
-    <string name="calls_msg_audio_verified">이 휴대전화의 양방향 오디오 확인을 기록했습니다</string>
-    <string name="calls_msg_audio_verify_canceled">양방향 오디오 확인을 취소했습니다. 자동 응답이 꺼졌습니다</string>
     <string name="calls_msg_profiles_unreadable">실시간 음성 설정을 읽지 못했습니다</string>
     <string name="calls_msg_credentials_incomplete">실시간 음성 자격 증명이 불완전합니다</string>
     <string name="calls_msg_new_profile_for_provider">다른 제공업체용으로 새 설정을 만드세요</string>

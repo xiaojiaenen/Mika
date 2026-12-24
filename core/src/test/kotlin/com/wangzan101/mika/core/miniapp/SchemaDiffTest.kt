@@ -70,6 +70,21 @@ class SchemaDiffTest {
         assertEquals(listOf(listOf<Any?>(0L, null, null)), db.query("SELECT paid, seen, day FROM entries").rows)
     }
 
+    /** 时间列也认 "today"（今天 0 点）：旧行同样不补，不能按 0 毫秒算成 1970 年那天。加列和重建两条路一样。 */
+    @Test fun timeTodayDefaultIsNotBackfilled() = open().use { db ->
+        db.add(3500, "吃饭", "午饭")
+        val start = ColumnDecl(ColType.time, default = JsonPrimitive("today"))
+        val added = ledgerWith { it["start"] = start }
+        SchemaDiff.apply(db, SchemaDiff.plan(ledger, added, emptyList(), db), ZoneOffset.UTC)
+        assertEquals(listOf(listOf<Any?>(null)), db.query("SELECT start FROM entries").rows)
+
+        val rebuilt = ledgerWith { it.remove("note"); it["start"] = start; it["until"] = start }
+        val plan = SchemaDiff.plan(added, rebuilt, emptyList(), db)
+        assertEquals(listOf(Rebuild::class), plan.steps.map { it::class })
+        SchemaDiff.apply(db, plan, ZoneOffset.UTC)
+        assertEquals(listOf(listOf<Any?>(null, null)), db.query("SELECT start, until FROM entries").rows)
+    }
+
     @Test fun droppingColumnCountsRows() = open().use { db ->
         db.tx { repeat(312) { i -> db.add(100L + i, "其他", if (i < 300) "n$i" else null) } }
         val next = ledgerWith { it.remove("note") }

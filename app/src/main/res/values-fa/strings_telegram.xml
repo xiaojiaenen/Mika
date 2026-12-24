@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="telegram_title">Telegram</string>
-    <string name="telegram_intro">با ربات خصوصی خودتان از Telegram در هر دستگاهی با Mika گفتگو کنید. هیچ پیامی از سرور مشترک عبور نمی‌کند.</string>
 
     <string name="telegram_status_connected">متصل</string>
     <string name="telegram_status_connecting">در حال اتصال</string>
@@ -17,15 +16,14 @@
     <string name="telegram_state_paused_sub">برای ادامه، دریافت پیام‌های Telegram را روشن کنید</string>
     <string name="telegram_state_failed">خطای اتصال</string>
     <string name="telegram_state_unbound">هنوز متصل نشده</string>
-    <string name="telegram_state_unbound_sub">در @BotFather ربات بسازید و حساب خود را در پایین متصل کنید</string>
 
     <string name="telegram_setup_guide_label">راه‌اندازی سریع</string>
     <string name="telegram_setup_guide_note">هر کاربر ربات خصوصی خود را اجرا می‌کند تا پیام‌ها هرگز از سرور مشترک عبور نکنند.</string>
     <string name="telegram_step1_title">1. ساخت ربات با @BotFather</string>
-    <string name="telegram_step1_sub">باز کردن را بزنید (‎/newbot خودکار کپی می‌شود)، آن را به ‎@BotFather بفرستید، یک نام و سپس یک نام کاربری یکتا با پایان ‎_bot (مثلاً my_mika_bot) انتخاب کنید.</string>
+    <string name="telegram_step1_sub">روی «باز کردن» بزنید، ‎/newbot کپی‌شده را برای ‎@BotFather بفرستید و طبق راهنما نام بگذارید.</string>
     <string name="telegram_open_botfather">باز کردن</string>
     <string name="telegram_step2_title">2. کپی توکن HTTP API</string>
-    <string name="telegram_step2_sub">توکن API که ‎@BotFather می‌فرستد را کپی و پایین جای‌گذاری کنید و «تأیید و جفت‌سازی» را بزنید.</string>
+    <string name="telegram_step2_sub">توکنی را که ‎@BotFather پاسخ می‌دهد پایین جای‌گذاری کنید.</string>
 
     <string name="telegram_token_label">توکن ربات</string>
     <string name="telegram_bot_token">توکن API</string>
@@ -37,7 +35,7 @@
     <string name="telegram_verify_failed">بررسی توکن ربات ممکن نشد. شبکه و توکن را بررسی کنید.</string>
 
     <string name="telegram_pair_step2_label">اتصال حساب Telegram</string>
-    <string name="telegram_pair_qr_hint">پایین «باز کردن در Telegram» را بزنید (یا با دستگاه دیگر QR را اسکن کنید) و Start را بزنید تا ربات فقط به حساب شما قفل شود.</string>
+    <string name="telegram_pair_qr_hint">روی «باز کردن در Telegram» و سپس Start بزنید.</string>
     <string name="telegram_open_in_telegram">باز کردن در Telegram</string>
     <string name="telegram_copy_pair_link">کپی لینک</string>
     <string name="telegram_pair_failed">اتصال ناموفق بود یا زمان تمام شد. دوباره تلاش کنید.</string>
@@ -45,9 +43,6 @@
 
     <string name="telegram_connection">اتصال</string>
     <string name="telegram_receive">دریافت پیام‌های Telegram</string>
-    <string name="telegram_allow_unlock">اجازه بازگشایی قفل از راه دور</string>
-    <string name="telegram_allow_unlock_sub">به‌طور پیش‌فرض خاموش است. اگر هنگام پیام در Telegram صفحه گوشی قفل باشد، به Mika اجازه می‌دهد با پین یا رمز ذخیره‌شده صفحه را باز کند.</string>
-    <string name="telegram_allow_unlock_foot">پیش از روشن کردن بازگشایی از راه دور، یک PIN یا رمز قفل صفحه در %1$s › %2$s › %3$s ذخیره کنید.</string>
     <string name="telegram_bot_label">ربات</string>
     <string name="telegram_owner_label">مالک متصل</string>
     <string name="telegram_test_send">ارسال آزمایشی</string>
@@ -63,7 +58,7 @@
     <string name="telegram_cap_text">کارهای متنی و پاسخ‌های پیگیری</string>
     <string name="telegram_cap_images">ارسال و دریافت تصویر</string>
     <string name="telegram_cap_long_replies">تقسیم خودکار پاسخ‌های طولانی (بیش از 4096 نویسه)</string>
-    <string name="telegram_cap_phone">خودکارسازی گوشی و بازگشایی از راه دور</string>
+    <string name="telegram_cap_phone">کارهای از راه دور گوشی</string>
     <string name="telegram_footer">گفتگوهای خصوصی: اینجا فقط حساب Telegram جفت‌شده شما می‌تواند با Mika گفتگو کند. گروه‌ها و دیگران نادیده گرفته می‌شوند، مگر اینکه «سرورها و گروه‌ها» را روشن کنید.</string>
 
     <string name="telegram_notif_title">Mika Telegram فعال است</string>
@@ -73,7 +68,8 @@
     <string name="telegram_group_step1_title">1. ربات را به گروه اضافه کنید</string>
     <string name="telegram_group_step1_sub">در گروه Telegram روی نام گروه بزنید ← افزودن عضو، ربات خود را جستجو و اضافه کنید.</string>
     <string name="telegram_group_step2_title">2. بگذارید ربات منشن‌ها را ببیند</string>
-    <string name="telegram_group_step2_sub">به BotFather پیام /setprivacy بفرستید، ربات خود را انتخاب و Disable را بزنید. یا به‌جای آن ربات را مدیر گروه کنید.</string>
+    <string name="telegram_group_step2_sub">‎/setprivacy را برای ‎@BotFather بفرستید، ربات خود را انتخاب کنید و Disable را بزنید.</string>
+    <string name="telegram_group_admin_alt">راه دیگر برای اینکه ربات ‎@ها را در گروه ببیند: آن را مدیر گروه کنید.</string>
     <string name="telegram_group_step3_title">3. ربات را منشن کنید</string>
-    <string name="telegram_group_step3_sub">بنویسید @نام_ربات و کاری که می‌خواهید، یا به یکی از پیام‌هایش پاسخ دهید. Mika در همان گروه پاسخ می‌دهد.</string>
+    <string name="telegram_group_step3_sub">‎@your_bot و کاری را که می‌خواهید بنویسید.</string>
 </resources>

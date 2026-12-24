@@ -1,6 +1,7 @@
 package com.wangzan101.mika.skills.ui
 
 import android.content.Context
+import com.wangzan101.mika.ui.components.LoadingNote
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -176,7 +177,7 @@ internal fun SkillImportScreen(
                         MikaButton(stringResource(R.string.skill_import_pick_folder), { pickFolder.launch(null) }, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !loading)
                     }
                 }
-                if (loading) EmptyNote(stringResource(R.string.loading))
+                if (loading) LoadingNote()
                 error?.let { e ->
                     Text(e, Modifier.padding(horizontal = 4.dp, vertical = 8.dp), style = MikaType.Hint, color = MikaTheme.colors.bad)
                     if (autoSource != null) RowActions { MikaButton(stringResource(R.string.retry), { run { flow.load(autoSource, autoKind) } }) }

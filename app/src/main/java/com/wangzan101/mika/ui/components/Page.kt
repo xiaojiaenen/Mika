@@ -4,6 +4,7 @@ import com.wangzan101.mika.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,6 +43,8 @@ fun PageScaffold(
     modifier: Modifier = Modifier,
     scrollState: ScrollState? = null,
     viewportModifier: Modifier = Modifier,
+    /** 顶栏右边的按钮(例如「编辑」)。 */
+    actions: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = scrollState ?: rememberScrollState()
@@ -60,7 +63,7 @@ fun PageScaffold(
     }
     PageBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
-            TopBar(title, MikaIcons.Back, onBack, stringResource(R.string.back))
+            TopBar(title, MikaIcons.Back, onBack, stringResource(R.string.back), right = actions)
             Column(
                 Modifier.weight(1f).fillMaxWidth().then(viewportModifier)
                     .onPlaced { placed.complete(Unit) }

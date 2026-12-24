@@ -17,9 +17,9 @@ enum class ChannelMarkup {
 
 object ChannelText {
 
-    /** 转格式后切分;空文本返回空列表。 */
+    /** 转格式后切分;空文本返回空列表。只有纯文本渠道保留切口后那一行的缩进(见 [split])。 */
     fun prepare(text: String, markup: ChannelMarkup, maxLen: Int): List<String> =
-        split(format(text, markup), maxLen)
+        split(format(text, markup), maxLen, keepIndent = markup == ChannelMarkup.Plain)
 
     fun format(text: String, markup: ChannelMarkup): String = when (markup) {
         ChannelMarkup.Markdown -> text
@@ -30,8 +30,10 @@ object ChannelText {
     /**
      * 每段不超过 [maxLen] 个 UTF-16 单元。在窗口后 2/3 里依次找:空行(段落)、换行、
      * 句末标点(。！？；!? 及后跟空白的 .)、空格;都没有才硬切,硬切不拆代理对。
+     * 切口处的空白不进下一条;[keepIndent] 时下一条开头那一行的缩进保留。Markdown 渠道不保留:
+     * 切口不会补开代码块围栏,行首的缩进在那里可能被当成格式。
      */
-    fun split(text: String, maxLen: Int): List<String> {
+    fun split(text: String, maxLen: Int, keepIndent: Boolean = true): List<String> {
         require(maxLen > 1)
         val normalized = text.trim()
         if (normalized.isEmpty()) return emptyList()
@@ -51,7 +53,11 @@ object ChannelText {
                 ?: if (slice[maxLen - 1].isHighSurrogate()) maxLen - 1 else maxLen
             out += normalized.substring(pos, pos + cut).trimEnd()
             pos += cut
+            val skipFrom = pos
             while (pos < normalized.length && normalized[pos].isWhitespace()) pos++
+            // 跳过的空白里有换行时退回到最后一个换行之后:下一行开头的缩进(代码、堆栈)留着
+            val lineStart = normalized.lastIndexOf('\n', pos - 1)
+            if (keepIndent && lineStart >= skipFrom) pos = lineStart + 1
         }
         return out.filter { it.isNotEmpty() }
     }

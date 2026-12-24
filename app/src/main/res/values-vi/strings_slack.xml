@@ -2,7 +2,6 @@
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Điều khiển Mika qua DM Slack riêng tư bằng Socket Mode</string>
-    <string name="slack_intro">Nhắn tin với Mika trong DM riêng tư trên Slack bằng ứng dụng của chính bạn. Không cần máy chủ công khai.</string>
     <string name="slack_entry_unbound">Chưa kết nối</string>
     <string name="slack_entry_paused">Đã tạm dừng</string>
     <string name="slack_entry_connected">Đã kết nối</string>
@@ -43,9 +42,6 @@
     <string name="slack_workspace_label">Workspace</string>
     <string name="slack_owner_label">Chủ sở hữu đã ghép nối</string>
     <string name="slack_receive_title">Nhận tin nhắn Slack</string>
-    <string name="slack_receive_subtitle">Giữ Slack kết nối ở chế độ nền để Mika nhận DM của bạn</string>
-    <string name="slack_unlock_title">Mở khóa màn hình từ xa</string>
-    <string name="slack_unlock_subtitle">Mặc định tắt. Nếu điện thoại đang khóa khi bạn nhắn DM trong Slack, cho phép Mika mở khóa màn hình bằng mã PIN hoặc mật khẩu đã lưu.</string>
     <string name="slack_actions_section">Thao tác</string>
     <string name="slack_send_test">Gửi tin nhắn thử</string>
     <string name="slack_sending_test">Đang gửi…</string>
@@ -67,9 +63,8 @@
     <string name="slack_notif_turn_off">Tắt</string>
     <string name="slack_open_short">Mở</string>
     <string name="slack_step1_item1_title">1. Sao chép cấu hình sẵn</string>
-    <string name="slack_step1_item1_sub">Sao chép cấu hình Slack dựng sẵn để bạn không phải tự chọn từng quyền.</string>
     <string name="slack_step1_item2_title">2. Tạo &amp; cài đặt ứng dụng Slack</string>
-    <string name="slack_step1_item2_sub">Nhấn Mở → Create New App → From a manifest, chọn workspace, dán cấu hình rồi nhấn Install to Workspace.</string>
+    <string name="slack_step1_item2_sub">Nhấn Mở → Create New App → From a manifest, dán cấu hình rồi bấm Install to Workspace.</string>
     <string name="slack_step1_item3_title">3. Dán hai token của bạn</string>
     <string name="slack_step1_item3_sub">Trong Basic Information → App-Level Tokens tạo token xapp- có connections:write. Trong OAuth &amp; Permissions sao chép Bot Token xoxb-.</string>
     <string name="slack_tokens_label">Token App &amp; Bot</string>
@@ -84,7 +79,8 @@
     <string name="slack_supported">Hỗ trợ</string>
     <string name="slack_footer">DM riêng tư: ở đây chỉ tài khoản Slack đã ghép nối của bạn mới nói chuyện được với Mika. Kênh trong không gian làm việc và người khác bị bỏ qua, trừ khi bạn bật Máy chủ &amp; nhóm. Token được lưu an toàn trên điện thoại.</string>
     <string name="slack_group_step1_title">1. Cho ứng dụng nhận lượt nhắc tên</string>
-    <string name="slack_group_step1_sub">Ứng dụng tạo từ cấu hình của Mika đã nhận được sẵn. Với ứng dụng cũ: trong Slack App Settings, thêm app_mentions:read ở OAuth &amp; Permissions và app_mention ở Event Subscriptions, rồi chạm Reinstall to Workspace.</string>
+    <string name="slack_group_step1_sub">Ứng dụng tạo từ cấu hình của Mika không cần sửa; ứng dụng cũ xem phần Chi tiết.</string>
+    <string name="slack_group_old_app">Để ứng dụng cũ nhận được lượt @: thêm app_mentions:read trong OAuth &amp; Permissions và app_mention trong Event Subscriptions, rồi nhấn Reinstall to Workspace.</string>
     <string name="slack_group_step2_title">2. Mời ứng dụng vào kênh</string>
     <string name="slack_group_step2_sub">Trong kênh, gửi /invite @Mika (tên ứng dụng của bạn).</string>
     <string name="slack_group_step3_title">3. Nhắc tên ứng dụng</string>

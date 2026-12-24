@@ -1,5 +1,6 @@
 package com.wangzan101.mika.chat
 
+import com.wangzan101.mika.cap.sandbox.SharedFile
 import com.wangzan101.mika.core.model.Usage
 import com.wangzan101.mika.settings.ModelChoice
 import com.wangzan101.mika.core.run.record.RunMetrics
@@ -8,6 +9,7 @@ import com.wangzan101.mika.core.model.usage.ConversationUsage
 import com.wangzan101.mika.core.model.usage.RequestComposition
 import com.wangzan101.mika.core.agent.Turn
 import com.wangzan101.mika.core.agent.GeneratedAudio
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.first
@@ -33,6 +35,27 @@ import java.io.IOException
 
 class ConversationStoreTest {
     @get:Rule val tmp = TemporaryFolder()
+
+    @Test fun failedOrCancelledBranchDoesNotPublishHistoryOrRemoveItsFile() {
+        val dir = tmp.newFolder()
+        val kept = KeptFiles.History(tmp.newFolder(), "mika.attachfiles")
+        val store = ConversationStore(dir, kept)
+        val card = SharedFile("report.txt", uri = "content://mika.attachfiles/kept/source/3fb01ee9-222e-4e8d-a145-5eb6e6fce2eb/report.txt")
+        val file = requireNotNull(kept.file(card.uri)).apply { parentFile!!.mkdirs(); writeText("report") }
+        store.append("source", Turn("make report", "done", "succeeded"), listOf(card))
+
+        assertThrows(CancellationException::class.java) {
+            store.branch("source", "cancelled", 0, checkActive = { throw CancellationException() })
+        }
+        val temp = File(dir, "failed.json.tmp")
+        assertTrue(temp.mkdir())
+        assertFalse(store.branch("source", "failed", 0))
+        assertFalse(temp.exists())
+        assertFalse(store.exists("cancelled"))
+        assertFalse(store.exists("failed"))
+        assertEquals(listOf(card), store.records("source").single().second)
+        assertEquals("report", file.readText())
+    }
 
     // 前台派出去的后台任务编号随那一轮存下,读回来不变;没有这一项的旧记录读成空
     @Test fun turnTasksRoundTrip() {
@@ -62,6 +85,24 @@ class ConversationStoreTest {
         assertNull(store.deskParent("p"))
         store.delete("c1")
         assertFalse(File(dir, "c1.desk_parent").exists())
+    }
+
+    // 给用户看的对话:藏着的子对话换成它所属的聊天;记当前对话、重启后读回来也照这个,以前记成子对话的也换回来
+    @Test fun shownConversationMapsHiddenDeskChildToParent() {
+        val dir = tmp.newFolder()
+        val store = ConversationStore(dir)
+        store.append("p", Turn("帮我订票", "在办", "desk"))
+        store.append("c1", Turn("订明早的票", "订好了", "succeeded"))
+        store.setDeskParent("c1", "p")
+        assertEquals("p", store.shownConversation("c1"))
+        assertEquals("p", store.shownConversation("p"))
+        store.setCurrent(CurrentChat.Open("c1"))
+        assertEquals(CurrentChat.Open("p"), store.currentChat())
+        File(dir, "current").writeText("c1") // 以前的版本记下的是子对话
+        assertEquals(CurrentChat.Open("p"), ConversationStore(dir).currentChat())
+        // 前台对话删了:子对话自己回到列表里,打开的就是它自己
+        store.delete("p")
+        assertEquals("c1", store.shownConversation("c1"))
     }
 
     // 子对话只在前台对话还在时藏起来:前台对话删了(或重启后找不到),子对话回到列表里,不会再也找不到
@@ -875,7 +916,7 @@ class ConversationStoreTest {
         assertEquals(setOf("a", "b"), reopened.list().map { it.id }.toSet())
     }
 
-    /** 取消归档记下恢复时间(自动归档据此给一段宽限);删对话时一起删。 */
+    /** 取消归档记下恢复时间;删对话时一起删。 */
     @Test fun unarchiveRecordsTheRestoreTime() {
         val dir = tmp.newFolder("c")
         val store = ConversationStore(dir)
@@ -1182,6 +1223,8 @@ class ConversationStoreTest {
         s.append("b", Turn("订票", "好了", "succeeded"))
         s.setDeskParent("child", "a")
         s.append("child", Turn("子任务", "好", "succeeded"))
+        // 列表按对话文件的修改时间排,文件时间只精确到内核时钟刻度,c 可能和它们同一刻度写成:先把这几个改成更早的固定时间
+        listOf("a", "b", "child").forEachIndexed { i, id -> java.io.File(dir, "$id.json").setLastModified(1_000L * (i + 1)) }
         assertEquals(setOf("a", "b"), s.list().map { it.id }.toSet())
         val loaded = reads
 

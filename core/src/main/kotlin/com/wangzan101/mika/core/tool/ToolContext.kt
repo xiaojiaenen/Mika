@@ -11,6 +11,7 @@ import com.wangzan101.mika.core.screen.vision.VisionService
 import com.wangzan101.mika.core.screen.visual.Shots
 import com.wangzan101.mika.core.capability.CapabilityKey
 import com.wangzan101.mika.core.learn.knowledge.BundledScripts
+import com.wangzan101.mika.core.model.takeWhole
 import com.wangzan101.mika.core.trigger.Scheduled
 import com.wangzan101.mika.core.trigger.TriggerDefinition
 import com.wangzan101.mika.core.trigger.ScheduleAdmin
@@ -40,7 +41,7 @@ internal class ToolConfig(
     val userScreens: com.wangzan101.mika.core.screen.user.UserScreenSource? = null,
     /** 用户的个人技能;给了(且有技能目录、用户本次说的话)才提供 skill_save。 */
     val personalSkills: com.wangzan101.mika.core.learn.skills.PersonalSkills? = null,
-    /** 改 Mika 自己设置的白名单入口;为空(用户没允许)时不提供 settings_list、settings_set。 */
+    /** 改 Mika 自己设置的白名单入口;为空时不提供 settings_list、settings_set。 */
     val selfConfig: com.wangzan101.mika.core.self.SelfConfig? = null,
     /** 存下的运行记录;给了、而这个对话之前有记过运行的轮次时提供 history_read。 */
     val runRecords: com.wangzan101.mika.core.run.record.RunRecords? = null,
@@ -48,7 +49,7 @@ internal class ToolConfig(
     val webSearch: com.wangzan101.mika.core.search.WebSearch? = null,
     /** 读 Mika 自己的状态;只对手机上、有用户的 UI 主任务给。 */
     val self: com.wangzan101.mika.core.self.SelfPort? = null,
-    /** 操作 Mika 自己的界面/文件/通知/剪贴板;用户打开「允许 Mika 操作自己的界面」时才给。 */
+    /** 操作 Mika 自己的界面/文件/通知/剪贴板;和 [self] 一样只对手机上、有用户的 UI 主任务给。 */
     val selfOperate: com.wangzan101.mika.core.self.SelfPort? = null,
     /** Save a captured PNG in this task's workspace; screen tools do not depend on the sandbox capability. */
     val saveScreenshot: (suspend (String, ByteArray) -> String)? = null,
@@ -80,6 +81,12 @@ internal class ToolContext(
 ) {
     private val parts = HashMap<CapabilityKey<*>, Any>()
 
+    /** 同轮读取共用端口和已有截图,调用编号、记忆候选等各存一份。 */
+    fun forRead(id: String) = ToolContext(config, EvidenceLog(), tools, scripts, shots).also {
+        it.parts.putAll(parts)
+        it.callId = id
+    }
+
     /** 能力在任务开始时放进来的东西;没放为 null。 */
     @Suppress("UNCHECKED_CAST")
     operator fun <T : Any> get(key: CapabilityKey<T>): T? = parts[key] as T?
@@ -103,7 +110,6 @@ internal class ToolContext(
     /** 本任务已经发过几条自身通知(每任务限 3 条)。 */
     var selfNotifies = 0
     /** 本任务已经做过几次用户浏览器动作(打开/搜索/代登录,每任务限 5 次)。 */
-    var selfBrowserOps = 0
     /** 本次调用所在的轮次(循环的「第 N 步」)。 */
     var currentStep: Int
         get() = shots.step
@@ -148,4 +154,4 @@ internal class ToolContext(
 }
 
 /** 模型写的申报字段截短到界面原样显示得下。 */
-internal fun capField(s: String): String = s.trim().let { if (it.length <= CONFIRM_FIELD_MAX) it else it.take(CONFIRM_FIELD_MAX - 1) + "…" }
+internal fun capField(s: String): String = s.trim().let { if (it.length <= CONFIRM_FIELD_MAX) it else it.takeWhole(CONFIRM_FIELD_MAX - 1) + "…" }

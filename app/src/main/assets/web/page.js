@@ -32,6 +32,7 @@
     String: String,
     lower: uncurry(String.prototype.toLowerCase),
     strSlice: uncurry(String.prototype.slice),
+    strIndexOf: uncurry(String.prototype.indexOf),
     strReplace: uncurry(String.prototype.replace),
     strTrim: uncurry(String.prototype.trim),
     strSplit: uncurry(String.prototype.split),
@@ -188,7 +189,7 @@
     if (inputType(el) === 'password' || hasToken(el, PASSWORD_AUTOCOMPLETE)) { markPassword(el); return true; }
     return !!(seenPassword && I.weakHas(seenPassword, el));
   }
-  // 读屏只报填了几位、不带值的输入框:密码框,以及标着银行卡号、安全码、有效期、一次性验证码的文字输入框和 textarea
+  // 读屏只报填了几位、不带值的输入框:密码框,以及标着银行卡号、安全码、有效期的文字输入框和 textarea
   function hidesValue(el) {
     return isPassword(el) || (isTextField(el) && hasToken(el, SECRET_AUTOCOMPLETE));
   }
@@ -372,7 +373,7 @@
     };
     if (el.id) item.id = el.id;
     if (el === state.focused) item.f = 1;
-    // 密码框、验证码和银行卡一类的输入框:往里打字每次都要用户同意
+    // 密码框和银行卡一类的输入框:往里打字每次都要用户同意
     if (flags.e && (isPassword(el) || hasToken(el, SECRET_AUTOCOMPLETE))) item.pw = 1;
     var ph = collapse(el.getAttribute && el.getAttribute('placeholder'));
     if (ph) item.ph = cut(ph, PLACEHOLDER_CHARS);
@@ -669,9 +670,7 @@
     return main ? { el: main, chrome: false } : { el: D.body || D.documentElement, chrome: true };
   }
 
-  // [whole]:读整页可见的字(含导航、页脚、主内容区外的提示条和遮罩),等字出现或消失用;平时只读主内容区
-  function extract(maxChars, offset, whole) {
-    var root = whole ? { el: D.body || D.documentElement, chrome: false } : contentRoot();
+  function visibleText(root) {
     var lines = [];
     var line = '';
     function flush() {
@@ -707,7 +706,23 @@
     }
     walk(root.el);
     flush();
-    var text = I.join(lines, '\n');
+    return I.join(lines, '\n');
+  }
+
+  function fullPageRoot() {
+    return { el: D.body || D.documentElement, chrome: false };
+  }
+
+  // 在分页之前匹配整页可见文字,含主内容区外的提示条和遮罩。
+  function containsText(value) {
+    var root = fullPageRoot();
+    if (!root.el) return null;
+    return I.strIndexOf(I.lower(collapse(visibleText(root))), I.lower(collapse(value))) >= 0;
+  }
+
+  function extract(maxChars, offset, whole) {
+    var root = whole ? fullPageRoot() : contentRoot();
+    var text = visibleText(root);
     var start = Math.max(0, Math.min(offset, text.length));
     var end = Math.min(text.length, start + maxChars);
 
@@ -1077,8 +1092,8 @@
 
   // ---------- 秘密输入框 ----------
   //
-  // 除密码框外,读屏也标成秘密的输入框:标明是银行卡号、安全码、有效期、一次性验证码的
-  var SECRET_AUTOCOMPLETE = { 'cc-number': 1, 'cc-csc': 1, 'cc-exp': 1, 'cc-exp-month': 1, 'cc-exp-year': 1, 'one-time-code': 1 };
+  // 除密码框外,读屏也标成秘密的输入框:标明是银行卡号、安全码、有效期的(验证码框照常读值)
+  var SECRET_AUTOCOMPLETE = { 'cc-number': 1, 'cc-csc': 1, 'cc-exp': 1, 'cc-exp-month': 1, 'cc-exp-year': 1 };
 
   // ---------- blob: 下载 ----------
   //
@@ -1252,6 +1267,7 @@
     navStatus: navStatus,
     scrollState: scrollState,
     startRead: startRead,
+    containsText: containsText,
     startDigest: startDigest,
     startLazy: startLazy,
     endLazy: endLazy,

@@ -360,7 +360,7 @@ private fun VendorDetail(
                 }
                 if (cap in templated) ListRow(
                     MikaIcons.Plus, stringResource(R.string.voice_add_model_id), first = all.isEmpty(),
-                    titleColor = c.accent, onClick = { adding = cap },
+                    titleColor = c.ink, onClick = { adding = cap },
                     modifier = Modifier.testTag("vendor-add-${cap.name.lowercase()}"),
                 )
             }

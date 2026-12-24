@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plugins_title">Plugins</string>
+    <string name="plugins_trust">Only install plugins you trust.</string>
+    <string name="plugins_install_sub">Pick a plugin zip</string>
+    <string name="plugins_installed">Installed</string>
     <string name="plugins_install">Install plugin</string>
     <string name="plugins_installing">Installing…</string>
-    <string name="plugins_empty">No plugins yet</string>
-    <string name="plugins_empty_sub">Install a plugin zip to add skills Mika can read. A plugin with only skills is just text and cannot read your data. A plugin with script tools or a prompt rewrite runs its scripts as Mika, so it can read your conversations, memory and model keys and change Mika\'s data and settings. Only install plugins you trust.</string>
     <string name="plugins_enabled">Enabled</string>
     <string name="plugins_skills">Skills</string>
     <string name="plugins_no_skills">No skills</string>
@@ -29,6 +30,7 @@
         <item quantity="other">%1$d plugins</item>
     </plurals>
     <string name="env_vars_title">Environment variables</string>
+    <string name="env_vars_sub">For plugin scripts</string>
     <string name="env_vars_add">Add variable</string>
     <string name="env_vars_name">Name</string>
     <string name="env_vars_value">Value</string>

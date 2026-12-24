@@ -173,7 +173,7 @@ internal fun CallHistorySection(
                 ListRow(
                     MikaIcons.Refresh,
                     stringResource(R.string.calls_reset_history_filters),
-                    titleColor = MikaTheme.colors.accent,
+                    titleColor = MikaTheme.colors.ink,
                     tone = TileTone.Accent,
                     onClick = { query = ""; filter = HistoryFilter.ALL; showAll = false; expanded = null },
                     modifier = Modifier.testTag("call-history-reset-filters"),
@@ -226,7 +226,7 @@ internal fun CallHistorySection(
         }
     }
 
-    if (pendingClear) AlertDialog(
+    if (pendingClear) MikaDialog(
         onDismissRequest = { pendingClear = false },
         title = { Text(stringResource(R.string.calls_history_clear)) },
         text = { Text(stringResource(R.string.calls_history_clear_confirm)) },
@@ -244,7 +244,7 @@ internal fun CallHistorySection(
     )
 
     val toDelete = history.firstOrNull { it.id == pendingDelete }
-    if (toDelete != null) AlertDialog(
+    if (toDelete != null) MikaDialog(
         onDismissRequest = { pendingDelete = null },
         title = { Text(stringResource(R.string.calls_history_delete)) },
         text = {
@@ -575,11 +575,17 @@ private fun CallHistoryItem(
 @Composable
 internal fun CallTranscriptText(line: CallTranscriptLine) {
     Column {
-        Text(stringResource(callTranscriptSpeakerLabel(line.role)),
-            style = MaterialTheme.typography.labelMedium, color = MikaTheme.colors.ink3)
+        val who = stringResource(callTranscriptSpeakerLabel(line.role))
+        // 每句带上时刻,看得出谁先谁后、隔了多久
+        val label = if (line.atMs > 0L) "$who  ${transcriptClock(line.atMs)}" else who
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MikaTheme.colors.ink3)
         Text(line.text, style = MaterialTheme.typography.bodyMedium)
     }
 }
+
+/** 原文每句的时刻,本机时区 HH:mm:ss。 */
+internal fun transcriptClock(atMs: Long): String =
+    java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ROOT).format(java.util.Date(atMs))
 
 /** One role mapping for the full transcript and the compact latest-line preview. */
 @StringRes

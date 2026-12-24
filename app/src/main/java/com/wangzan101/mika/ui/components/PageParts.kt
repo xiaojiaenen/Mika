@@ -115,20 +115,21 @@ fun SearchField(
 }
 
 /**
- * 空状态:一两句居中的说明。
- * [loading] 为真时是加载态:说明上面多一个转圈(例如「正在加载…」),位置和空状态一致,加载完换成空状态不跳动。
+ * 空状态:一两句居中的说明(列表里没有东西、搜不到)。
+ * 还在读的时候用 [LoadingNote],读失败用 [ErrorNote];三者位置、边距一致,换来换去页面不跳。
  */
 @Composable
-fun EmptyNote(text: String, modifier: Modifier = Modifier, loading: Boolean = false) {
+fun EmptyNote(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier.noteBox(), style = MikaType.Body, color = MikaTheme.colors.ink3, textAlign = TextAlign.Center)
+}
+
+/** 加载中:转圈加一句说明(默认「正在加载…」),和 [EmptyNote] 同一位置,读完换成空状态或内容不跳动。 */
+@Composable
+fun LoadingNote(text: String = stringResource(R.string.loading), modifier: Modifier = Modifier) {
     val c = MikaTheme.colors
-    val padded = modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp)
-    if (!loading) {
-        Text(text, padded, style = MikaType.Body, color = c.ink3, textAlign = TextAlign.Center)
-        return
-    }
     // 合并语义:读屏和测试把转圈和说明当成一个节点
     Column(
-        padded.semantics(mergeDescendants = true) {},
+        modifier.noteBox().semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -136,3 +137,30 @@ fun EmptyNote(text: String, modifier: Modifier = Modifier, loading: Boolean = fa
         Text(text, style = MikaType.Body, color = c.ink3, textAlign = TextAlign.Center)
     }
 }
+
+/**
+ * 读失败:出错图标加一句说明,给了 [onRetry] 时下面一个「重试」小按钮。和 [EmptyNote] 同一位置。
+ * 整页、整块内容读不出来时用它;页面里某个操作失败的提示用 [NoticeBanner]。
+ */
+@Composable
+fun ErrorNote(
+    text: String,
+    modifier: Modifier = Modifier,
+    onRetry: (() -> Unit)? = null,
+    retryLabel: String = stringResource(R.string.retry),
+) {
+    val c = MikaTheme.colors
+    Column(
+        modifier.noteBox(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(MikaIcons.Exclaim, null, Modifier.size(16.dp), tint = c.bad)
+            Text(text, Modifier.weight(1f, fill = false), style = MikaType.Body, color = c.ink2, textAlign = TextAlign.Center)
+        }
+        if (onRetry != null) MikaButton(retryLabel, onRetry, size = ButtonSize.Small, kind = ButtonKind.Tonal)
+    }
+}
+
+private fun Modifier.noteBox(): Modifier = fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp)

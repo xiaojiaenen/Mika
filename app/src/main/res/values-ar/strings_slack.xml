@@ -2,7 +2,6 @@
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">تحكم في Mika عبر رسائل Slack الخاصة باستخدام Socket Mode</string>
-    <string name="slack_intro">تحدّث مع Mika في رسالة Slack خاصة باستخدام تطبيقك الشخصي. لا حاجة لأي خادم عام.</string>
     <string name="slack_entry_unbound">غير متصل</string>
     <string name="slack_entry_paused">متوقف مؤقتًا</string>
     <string name="slack_entry_connected">متصل</string>
@@ -43,9 +42,6 @@
     <string name="slack_workspace_label">مساحة العمل</string>
     <string name="slack_owner_label">المالك المرتبط</string>
     <string name="slack_receive_title">استقبال رسائل Slack</string>
-    <string name="slack_receive_subtitle">أبقِ Slack متصلاً في الخلفية لتستقبل Mika رسائلك الخاصة</string>
-    <string name="slack_unlock_title">فتح قفل الشاشة عن بُعد</string>
-    <string name="slack_unlock_subtitle">متوقف افتراضياً. إذا كان هاتفك مقفلاً عند مراسلة Mika في Slack، يسمح لها بفتح الشاشة برمز PIN أو كلمة المرور المحفوظة.</string>
     <string name="slack_actions_section">إجراءات</string>
     <string name="slack_send_test">إرسال رسالة تجريبية</string>
     <string name="slack_sending_test">جارٍ الإرسال…</string>
@@ -67,9 +63,8 @@
     <string name="slack_notif_turn_off">إيقاف</string>
     <string name="slack_open_short">فتح</string>
     <string name="slack_step1_item1_title">1. انسخ إعداد التطبيق</string>
-    <string name="slack_step1_item1_sub">ينسخ إعداد Slack الجاهز حتى لا تضطر لضبط الأذونات يدوياً.</string>
     <string name="slack_step1_item2_title">2. أنشئ وثبّت تطبيق Slack</string>
-    <string name="slack_step1_item2_sub">اضغط فتح ← Create New App ← From a manifest، اختر مساحة العمل، الصق الإعداد واضغط Install to Workspace.</string>
+    <string name="slack_step1_item2_sub">اضغط «فتح» ← Create New App ← From a manifest، والصق الإعداد، ثم Install to Workspace.</string>
     <string name="slack_step1_item3_title">3. الصق الرمزين</string>
     <string name="slack_step1_item3_sub">من Basic Information ← App-Level Tokens أنشئ رمز xapp- مع connections:write، ومن OAuth &amp; Permissions انسخ رمز xoxb-.</string>
     <string name="slack_tokens_label">رموز App و Bot</string>
@@ -84,7 +79,8 @@
     <string name="slack_supported">مدعوم</string>
     <string name="slack_footer">رسائل خاصة: هنا يستطيع حسابك المقترن في Slack فقط التحدث مع Mika. تُتجاهل قنوات مساحة العمل والآخرون ما لم تشغّل «الخوادم والمجموعات». رموزك محفوظة بأمان على هاتفك.</string>
     <string name="slack_group_step1_title">1. اسمح للتطبيق باستلام الإشارات</string>
-    <string name="slack_group_step1_sub">التطبيقات المنشأة من إعداد Mika تستطيع ذلك بالفعل. للتطبيق الأقدم: في Slack App Settings أضف app_mentions:read ضمن OAuth &amp; Permissions و app_mention ضمن Event Subscriptions، ثم اضغط Reinstall to Workspace.</string>
+    <string name="slack_group_step1_sub">التطبيقات المنشأة من إعداد Mika لا تحتاج تغييرًا؛ للتطبيق القديم انظر «التفاصيل».</string>
+    <string name="slack_group_old_app">لكي يستقبل تطبيق قديم الإشارات ‎@: أضف app_mentions:read ضمن OAuth &amp; Permissions و app_mention ضمن Event Subscriptions، ثم اضغط Reinstall to Workspace.</string>
     <string name="slack_group_step2_title">2. ادعُ التطبيق إلى القناة</string>
     <string name="slack_group_step2_sub">في القناة، أرسل /invite @Mika (باسم تطبيقك).</string>
     <string name="slack_group_step3_title">3. اذكر التطبيق</string>

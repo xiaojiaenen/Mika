@@ -108,7 +108,6 @@
     <string name="calls_msg_standby_start_on_calls_page">Mulai siaga latar belakang di halaman Panggilan</string>
     <string name="calls_msg_standby_starting">Siaga latar belakang sedang dimulai</string>
     <string name="calls_msg_unobserved_call">Android sedang dalam panggilan, tetapi Mika belum menerima callback-nya</string>
-    <string name="calls_msg_verify_audio_first">Verifikasi dulu audio panggilan dua arah untuk mode saat ini</string>
     <string name="calls_msg_auto_list_empty">Daftar jawab otomatis kosong</string>
     <string name="calls_msg_device_audio_not_ready">Audio panggilan perangkat belum siap</string>
     <string name="calls_msg_configuring">Panggilan AI sedang disiapkan</string>
@@ -187,14 +186,11 @@
     <string name="calls_msg_delete_in_catalog">Hapus model real-time di katalog model suara</string>
     <string name="calls_msg_voice_profile_deleted">Konfigurasi suara real-time dihapus</string>
     <string name="calls_msg_voice_profile_unavailable_check">Konfigurasi suara real-time tidak tersedia; periksa kredensial</string>
-    <string name="calls_msg_voice_connected">Terhubung ke layanan suara real-time; audio dua arah di ponsel masih perlu panggilan uji</string>
+    <string name="calls_msg_voice_connected">Terhubung ke layanan suara real-time</string>
     <string name="calls_msg_voice_auth_invalid">Kredensial atau izin layanan tidak valid</string>
     <string name="calls_msg_voice_rate_limited">Terlalu banyak permintaan ke layanan suara real-time</string>
     <string name="calls_msg_voice_timeout">Koneksi layanan suara real-time habis waktu</string>
     <string name="calls_msg_voice_connect_failed">Tidak dapat terhubung ke layanan suara real-time</string>
-    <string name="calls_msg_pick_listen_model">Pilih dulu model mendengar untuk panggilan</string>
-    <string name="calls_msg_audio_verified">Verifikasi audio dua arah untuk ponsel ini tercatat</string>
-    <string name="calls_msg_audio_verify_canceled">Verifikasi audio dua arah dihapus; jawab otomatis dinonaktifkan</string>
     <string name="calls_msg_profiles_unreadable">Tidak dapat membaca konfigurasi suara real-time</string>
     <string name="calls_msg_credentials_incomplete">Kredensial suara real-time tidak lengkap</string>
     <string name="calls_msg_new_profile_for_provider">Buat konfigurasi baru untuk penyedia lain</string>

@@ -97,6 +97,8 @@ data class TelegramMessage(
     val caption: String? = null,
     val photo: List<TelegramPhotoSize>? = null,
     val document: TelegramDocument? = null,
+    /** 一次相册(多选图片一起发)的几条消息共用它;单发一条时为 null。Bot API 里是字符串。 */
+    @SerialName("media_group_id") val mediaGroupId: String? = null,
     @SerialName("reply_to_message") val replyToMessage: TelegramMessage? = null,
     // 下面几种 Mika 收不了,只看有没有,内容不解析
     val voice: JsonElement? = null,
@@ -436,6 +438,8 @@ class TelegramApi(
         const val MAX_CAPTION_CHARS = 1024
         const val MAX_DOWNLOAD_BYTES = 20L * 1024 * 1024
         const val DEFAULT_POLL_TIMEOUT_SEC = 30
+        /** Telegram getUpdates 默认和最大分页大小。 */
+        const val MAX_UPDATE_PAGE_SIZE = 100
 
         fun sanitizeToken(raw: String): String {
             val trimmed = raw.trim()
@@ -447,15 +451,5 @@ class TelegramApi(
         }
 
         fun isValidTokenFormat(raw: String): Boolean = TOKEN_REGEX.matches(sanitizeToken(raw))
-
-        /** Extracts the payload from `/start <code>` or `/start@botname <code>`. */
-        fun extractStartPayload(text: String): String? {
-            val trimmed = text.trim()
-            if (!trimmed.startsWith("/start")) return null
-            val parts = trimmed.split(Regex("\\s+"), limit = 2)
-            val cmd = parts[0]
-            if (cmd != "/start" && !cmd.startsWith("/start@")) return null
-            return parts.getOrNull(1)?.trim()?.takeIf { it.isNotEmpty() }
-        }
     }
 }

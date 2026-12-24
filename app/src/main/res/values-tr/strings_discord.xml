@@ -2,7 +2,6 @@
 <resources>
     <string name="discord_title">Discord</string>
     <string name="discord_entry_subtitle">Kendi botunuzla özel Discord DM üzerinden Mika’yı yönetin</string>
-    <string name="discord_intro">Kendi botunuzla Discord’da özel DM üzerinden Mika ile sohbet edin. Hiçbir şey paylaşımlı bir sunucudan geçmez.</string>
     <string name="discord_entry_unbound">Bağlı değil</string>
     <string name="discord_entry_paused">Duraklatıldı</string>
     <string name="discord_entry_connected">Bağlı</string>
@@ -38,9 +37,6 @@
     <string name="discord_bot_label">Bot</string>
     <string name="discord_owner_label">Eşleştirilen sahip</string>
     <string name="discord_receive_title">Discord mesajlarını al</string>
-    <string name="discord_receive_subtitle">Mika’nın DM’lerinizi alabilmesi için Discord’u arka planda bağlı tutun</string>
-    <string name="discord_unlock_title">Uzaktan ekran kilidi açma</string>
-    <string name="discord_unlock_subtitle">Varsayılan olarak kapalıdır. Mika’ya DM attığınızda telefonunuz kilitliyse, kayıtlı PIN veya şifrenizle ekranı açmasına izin verir.</string>
     <string name="discord_actions_section">İşlemler</string>
     <string name="discord_send_test">Test mesajı gönder</string>
     <string name="discord_sending_test">Gönderiliyor…</string>
@@ -60,11 +56,12 @@
     <string name="discord_notif_turn_off">Kapat</string>
     <string name="discord_open_short">Aç</string>
     <string name="discord_step1_item1_title">1. Discord uygulaması ve botu oluşturun</string>
-    <string name="discord_step1_item1_sub">Aç’a dokunup giriş yapın, New Application’a tıklayın, Bot sekmesine geçin ve Reset Token → Copy deyin.</string>
+    <string name="discord_step1_item1_sub">Açılınca: New Application → Bot → Reset Token, sonra token\'ı kopyalayın.</string>
     <string name="discord_step1_item3_title">2. Bot Token’ı yapıştırın</string>
-    <string name="discord_step1_item3_sub">Token’ı aşağıya yapıştırıp Doğrula’ya dokunun (DM’ler için sunucu izni gerekmez).</string>
+    <string name="discord_step1_item3_sub">Herhangi bir sunucu izni işaretlemeniz gerekmez.</string>
     <string name="discord_pair_step1_title">1. Önce botu özel bir sunucuya ekleyin</string>
-    <string name="discord_pair_step1_sub">Discord, ortak sunucu veya uygulama yetkisi olmadan DM’leri engeller. Botu ekle’ye dokunun, özel bir sunucu seçip Authorize deyin.</string>
+    <string name="discord_pair_step1_sub">Botu ekle\'ye dokunun, kendi sunucunuzu seçin ve Authorize\'a dokunun.</string>
+    <string name="discord_pair_why">Discord yalnızca sizinle aynı sunucuda olan (veya yetkilendirdiğiniz) botlarla DM\'ye izin verir; bu yüzden önce botu sunucularınızdan birine ekleyin.</string>
     <string name="discord_add_bot_short">Botu ekle</string>
     <string name="discord_pair_step2_title">2. Eşleştirme kodunu kopyalayın</string>
     <string name="discord_pair_step3_title">3. Bot DM’ini açıp gönderin</string>
@@ -79,7 +76,7 @@
     <string name="discord_group_step1_title">1. Botu sunucunuza ekleyin</string>
     <string name="discord_group_step1_sub">Henüz orada değilse, eşleştirmede kullandığınız Bot ekle bağlantısıyla o sunucuyu seçin.</string>
     <string name="discord_group_step2_title">2. Kanalı okuyup yazabilmesini sağlayın</string>
-    <string name="discord_group_step2_sub">Bot kanalı görebilmeli ve oraya mesaj gönderebilmeli (kanal ayarları → İzinler). Çoğu sunucuda bu zaten açıktır.</string>
+    <string name="discord_group_step2_sub">Çoğu sunucu buna zaten izin verir; vermiyorsa kanal ayarları → İzinler\'den değiştirin.</string>
     <string name="discord_group_step3_title">3. Botu etiketleyin</string>
     <string name="discord_group_step3_sub">O kanalda botun adını @ ile yazıp ne istediğinizi ekleyin. Mika kanalda yanıt verir.</string>
 </resources>

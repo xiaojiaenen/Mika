@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="telegram_title">Telegram</string>
-    <string name="telegram_intro">Nhắn tin với Mika từ Telegram trên mọi thiết bị bằng bot riêng của bạn. Không đi qua máy chủ dùng chung.</string>
 
     <string name="telegram_status_connected">Đã kết nối</string>
     <string name="telegram_status_connecting">Đang kết nối</string>
@@ -17,15 +16,14 @@
     <string name="telegram_state_paused_sub">Bật Nhận tin nhắn Telegram để tiếp tục</string>
     <string name="telegram_state_failed">Lỗi kết nối</string>
     <string name="telegram_state_unbound">Chưa ghép nối</string>
-    <string name="telegram_state_unbound_sub">Tạo bot bằng @BotFather và ghép nối tài khoản ở bên dưới</string>
 
     <string name="telegram_setup_guide_label">Thiết lập nhanh</string>
     <string name="telegram_setup_guide_note">Mỗi người dùng chạy bot riêng tư của mình nên tin nhắn không bao giờ đi qua máy chủ chung.</string>
     <string name="telegram_step1_title">1. Tạo bot với @BotFather</string>
-    <string name="telegram_step1_sub">Nhấn Mở (tự động sao chép /newbot), gửi cho @BotFather, đặt tên hiển thị rồi chọn tên người dùng duy nhất kết thúc bằng _bot (ví dụ: my_mika_bot).</string>
+    <string name="telegram_step1_sub">Nhấn Mở, gửi /newbot đã sao chép cho @BotFather và đặt tên theo hướng dẫn.</string>
     <string name="telegram_open_botfather">Mở</string>
     <string name="telegram_step2_title">2. Sao chép mã HTTP API</string>
-    <string name="telegram_step2_sub">Sao chép mã API mà @BotFather gửi lại, dán vào bên dưới và nhấn Xác minh &amp; ghép nối.</string>
+    <string name="telegram_step2_sub">Dán token mà @BotFather trả lời vào bên dưới.</string>
 
     <string name="telegram_token_label">Mã bot</string>
     <string name="telegram_bot_token">Mã API</string>
@@ -37,7 +35,7 @@
     <string name="telegram_verify_failed">Không thể xác minh mã bot. Kiểm tra mạng và mã của bạn.</string>
 
     <string name="telegram_pair_step2_label">Ghép nối tài khoản Telegram</string>
-    <string name="telegram_pair_qr_hint">Nhấn Mở trong Telegram bên dưới (hoặc quét mã QR từ thiết bị khác) và bấm Start để khóa bot chỉ cho tài khoản của bạn.</string>
+    <string name="telegram_pair_qr_hint">Nhấn Mở trong Telegram, rồi nhấn Start.</string>
     <string name="telegram_open_in_telegram">Mở trong Telegram</string>
     <string name="telegram_copy_pair_link">Sao chép liên kết</string>
     <string name="telegram_pair_failed">Ghép nối thất bại hoặc hết thời gian. Vui lòng thử lại.</string>
@@ -45,9 +43,6 @@
 
     <string name="telegram_connection">Kết nối</string>
     <string name="telegram_receive">Nhận tin nhắn Telegram</string>
-    <string name="telegram_allow_unlock">Cho phép mở khóa từ xa</string>
-    <string name="telegram_allow_unlock_sub">Mặc định tắt. Nếu điện thoại đang khóa khi bạn nhắn cho Mika trên Telegram, cho phép Mika bật và mở khóa màn hình bằng mã PIN hoặc mật khẩu đã lưu.</string>
-    <string name="telegram_allow_unlock_foot">Hãy lưu PIN hoặc mật khẩu màn hình khóa trong %1$s › %2$s › %3$s trước khi bật mở khóa từ xa.</string>
     <string name="telegram_bot_label">Bot</string>
     <string name="telegram_owner_label">Chủ sở hữu đã ghép nối</string>
     <string name="telegram_test_send">Gửi thử</string>
@@ -63,7 +58,7 @@
     <string name="telegram_cap_text">Tác vụ văn bản &amp; phản hồi tiếp theo</string>
     <string name="telegram_cap_images">Gửi &amp; nhận hình ảnh</string>
     <string name="telegram_cap_long_replies">Tự động chia nhỏ phản hồi dài (4096+ ký tự)</string>
-    <string name="telegram_cap_phone">Tự động hóa điện thoại &amp; mở khóa từ xa</string>
+    <string name="telegram_cap_phone">Tác vụ điện thoại từ xa</string>
     <string name="telegram_footer">Trò chuyện riêng: ở đây chỉ tài khoản Telegram đã ghép nối của bạn mới nói chuyện được với Mika. Nhóm chat và người khác bị bỏ qua, trừ khi bạn bật Máy chủ &amp; nhóm.</string>
 
     <string name="telegram_notif_title">Mika Telegram đang hoạt động</string>
@@ -73,7 +68,8 @@
     <string name="telegram_group_step1_title">1. Thêm bot vào nhóm</string>
     <string name="telegram_group_step1_sub">Trong nhóm Telegram, chạm vào tên nhóm → Thêm thành viên, tìm bot của bạn và thêm vào.</string>
     <string name="telegram_group_step2_title">2. Cho bot thấy lượt nhắc tên</string>
-    <string name="telegram_group_step2_sub">Gửi /setprivacy cho @BotFather, chọn bot của bạn rồi chọn Disable. Hoặc thay vào đó, đặt bot làm quản trị viên nhóm.</string>
+    <string name="telegram_group_step2_sub">Gửi /setprivacy cho @BotFather, chọn bot của bạn rồi chọn Disable.</string>
+    <string name="telegram_group_admin_alt">Cách khác để bot thấy lượt @ trong nhóm: đặt bot làm quản trị viên nhóm.</string>
     <string name="telegram_group_step3_title">3. Nhắc tên bot</string>
-    <string name="telegram_group_step3_sub">Viết @bot_của_bạn kèm việc cần làm, hoặc trả lời một tin nhắn của bot. Mika trả lời ngay trong nhóm.</string>
+    <string name="telegram_group_step3_sub">Gửi «@bot_của_bạn + việc cần làm».</string>
 </resources>

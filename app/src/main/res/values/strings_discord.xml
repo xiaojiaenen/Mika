@@ -2,7 +2,6 @@
 <resources>
     <string name="discord_title">Discord</string>
     <string name="discord_entry_subtitle">Control Mika via private Discord DMs with your own bot</string>
-    <string name="discord_intro">Chat with Mika in private Discord DMs using your own bot. Nothing goes through a shared server.</string>
     <string name="discord_entry_unbound">Not connected</string>
     <string name="discord_entry_paused">Paused</string>
     <string name="discord_entry_connected">Connected</string>
@@ -38,9 +37,6 @@
     <string name="discord_bot_label">Bot</string>
     <string name="discord_owner_label">Paired owner</string>
     <string name="discord_receive_title">Receive Discord messages</string>
-    <string name="discord_receive_subtitle">Keep Discord connected in the background so Mika can hear your DMs</string>
-    <string name="discord_unlock_title">Remote screen-unlock</string>
-    <string name="discord_unlock_subtitle">Off by default. If your phone is locked when you DM Mika, let Mika unlock your screen with your saved PIN or password.</string>
     <string name="discord_actions_section">Actions</string>
     <string name="discord_send_test">Send test message</string>
     <string name="discord_sending_test">Sending test…</string>
@@ -60,11 +56,12 @@
     <string name="discord_notif_turn_off">Turn off</string>
     <string name="discord_open_short">Open</string>
     <string name="discord_step1_item1_title">1. Create a Discord app &amp; bot</string>
-    <string name="discord_step1_item1_sub">Tap Open, sign in, click New Application (give it a name), open the Bot tab, and tap Reset Token → Copy.</string>
+    <string name="discord_step1_item1_sub">After it opens: New Application → Bot → Reset Token, then copy the token.</string>
     <string name="discord_step1_item3_title">2. Paste your Bot Token</string>
-    <string name="discord_step1_item3_sub">Paste the token below and tap Verify Bot Token (no server permissions needed for DMs).</string>
+    <string name="discord_step1_item3_sub">No server permissions need to be checked.</string>
     <string name="discord_pair_step1_title">1. Add bot to a private server first</string>
-    <string name="discord_pair_step1_sub">Discord blocks DMs until you share a server or authorize the app. Tap Add bot, pick a private server, and tap Authorize.</string>
+    <string name="discord_pair_step1_sub">Tap Add bot, pick a server of your own, and tap Authorize.</string>
+    <string name="discord_pair_why">Discord only allows DMs with a bot that shares a server with you (or that you’ve authorized), so add it to one of your servers first.</string>
     <string name="discord_add_bot_short">Add bot</string>
     <string name="discord_pair_step2_title">2. Copy pairing code</string>
     <string name="discord_pair_step3_title">3. Open Bot DM &amp; send</string>
@@ -79,7 +76,7 @@
     <string name="discord_group_step1_title">1. Add the bot to your server</string>
     <string name="discord_group_step1_sub">If it isn’t in the server yet, use the same Add bot link as when pairing and pick that server.</string>
     <string name="discord_group_step2_title">2. Let it read and post in the channel</string>
-    <string name="discord_group_step2_sub">The bot needs to see the channel and send messages there (channel settings → Permissions). Most servers allow this already.</string>
+    <string name="discord_group_step2_sub">Most servers allow this already; if not, change it in channel settings → Permissions.</string>
     <string name="discord_group_step3_title">3. @mention the bot</string>
     <string name="discord_group_step3_sub">In that channel, write @your_bot and what you need. Mika replies in the channel.</string>
 </resources>

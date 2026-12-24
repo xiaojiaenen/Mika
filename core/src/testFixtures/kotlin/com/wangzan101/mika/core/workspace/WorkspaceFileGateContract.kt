@@ -72,6 +72,22 @@ abstract class WorkspaceFileGateContract {
         assertEquals("not_a_file", code { gate.openRead(ws, "sub").close() })
     }
 
+    @Test fun creatingBuildsAMissingRootFolder() {
+        // 新对话还没用过沙箱时工作区目录本身还不存在:新建、编号新建、写入、建目录都先把根目录建好
+        val fresh = File(tmp, "fresh/ws")
+        gate.createNew(fresh, "out/image/a.png").use { it.write("1".toByteArray()) }
+        assertEquals("1", File(fresh, "out/image/a.png").readText())
+        val other = File(tmp, "fresh2")
+        gate.createNumbered(other, "out/audio", "a.mp3").second.close()
+        assertTrue(File(other, "out/audio/a.mp3").isFile)
+        gate.openWrite(File(tmp, "fresh3"), "a.txt", append = false).use { it.write("x".toByteArray()) }
+        assertEquals("x", File(tmp, "fresh3/a.txt").readText())
+        // 读不建
+        val missing = File(tmp, "missing")
+        assertEquals("file_not_found", code { gate.openRead(missing, "a.txt").close() })
+        assertFalse(missing.exists())
+    }
+
     @Test fun createNewNeverOverwritesAndNumbers() {
         gate.createNew(ws, "downloads/a.pdf", under = "downloads").use { it.write("1".toByteArray()) }
         assertEquals("file_exists", code { gate.createNew(ws, "downloads/a.pdf").close() })

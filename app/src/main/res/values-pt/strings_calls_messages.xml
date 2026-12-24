@@ -108,7 +108,6 @@
     <string name="calls_msg_standby_start_on_calls_page">Inicie a espera em segundo plano na página Chamadas</string>
     <string name="calls_msg_standby_starting">Iniciando a espera em segundo plano</string>
     <string name="calls_msg_unobserved_call">O Android está em uma chamada, mas o Mika ainda não recebeu o retorno dela</string>
-    <string name="calls_msg_verify_audio_first">Verifique primeiro o áudio nos dois sentidos do modo atual</string>
     <string name="calls_msg_auto_list_empty">A lista de atendimento automático está vazia</string>
     <string name="calls_msg_device_audio_not_ready">O áudio de chamada do dispositivo ainda não está pronto</string>
     <string name="calls_msg_configuring">Configurando as chamadas de IA</string>
@@ -187,14 +186,11 @@
     <string name="calls_msg_delete_in_catalog">Exclua os modelos em tempo real no catálogo de modelos de voz</string>
     <string name="calls_msg_voice_profile_deleted">Configuração de voz em tempo real excluída</string>
     <string name="calls_msg_voice_profile_unavailable_check">Configuração de voz em tempo real indisponível; verifique as credenciais</string>
-    <string name="calls_msg_voice_connected">Conectado ao serviço de voz em tempo real; o áudio nos dois sentidos do telefone ainda precisa de uma chamada de teste</string>
+    <string name="calls_msg_voice_connected">Conectado ao serviço de voz em tempo real</string>
     <string name="calls_msg_voice_auth_invalid">Credenciais ou permissões do serviço inválidas</string>
     <string name="calls_msg_voice_rate_limited">Solicitações demais ao serviço de voz em tempo real</string>
     <string name="calls_msg_voice_timeout">A conexão com o serviço de voz em tempo real expirou</string>
     <string name="calls_msg_voice_connect_failed">Não foi possível conectar ao serviço de voz em tempo real</string>
-    <string name="calls_msg_pick_listen_model">Escolha primeiro um modelo de escuta para chamadas</string>
-    <string name="calls_msg_audio_verified">Verificação do áudio nos dois sentidos registrada para este telefone</string>
-    <string name="calls_msg_audio_verify_canceled">Verificação do áudio nos dois sentidos removida; atendimento automático desativado</string>
     <string name="calls_msg_profiles_unreadable">Não foi possível ler as configurações de voz em tempo real</string>
     <string name="calls_msg_credentials_incomplete">As credenciais de voz em tempo real estão incompletas</string>
     <string name="calls_msg_new_profile_for_provider">Crie uma nova configuração para outro provedor</string>

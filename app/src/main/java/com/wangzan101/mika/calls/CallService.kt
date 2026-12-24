@@ -152,6 +152,54 @@ internal class CallNotifications(private val context: Context) {
         }
     }
 
+    /** 第一通 AI 接打的电话结束后问一次「双方声音正常吗？」,两个按钮回到 [CallNotificationAction];点开看这通电话的记录。 */
+    fun audioCheck(callId: String) {
+        runCatching {
+            val notificationManager = manager ?: return@runCatching
+            ready() // 用通话结束通知的频道;建频道顺带在这里
+            fun answer(ok: Boolean): Notification.Action {
+                val intent = Intent(context, CallNotificationAction::class.java).setAction(ACTION_AUDIO_CHECK)
+                    .setData(Uri.fromParts(AUDIO_CHECK_SCHEME, if (ok) AUDIO_OK else AUDIO_BAD, null))
+                val pending = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+                return Notification.Action.Builder(null,
+                    context.getString(if (ok) R.string.calls_audio_check_ok else R.string.calls_audio_check_bad), pending).build()
+            }
+            val openRecord = PendingIntent.getActivity(context, AUDIO_CHECK_ID, Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                .putExtra(MainActivity.EXTRA_OPEN_CALLS, true)
+                .putExtra(MainActivity.EXTRA_CALL_HISTORY_ID, callId),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val text = context.getString(R.string.calls_audio_check_text)
+            notificationManager.notify(AUDIO_CHECK_ID, Notification.Builder(context, COMPLETED_CHANNEL)
+                .setSmallIcon(android.R.drawable.sym_action_call)
+                .setContentTitle(context.getString(R.string.calls_audio_check_title))
+                .setContentText(text)
+                .setStyle(Notification.BigTextStyle().bigText(text))
+                .setContentIntent(openRecord)
+                .addAction(answer(ok = true))
+                .addAction(answer(ok = false))
+                .build())
+        }
+    }
+
+    /** 回答过了:「正常」收起通知;「不正常」换成一句已关掉自动接听,过一会儿自己消失。 */
+    fun audioCheckAnswered(turnedOff: Boolean) {
+        runCatching {
+            val notificationManager = manager ?: return@runCatching
+            if (!turnedOff) return@runCatching notificationManager.cancel(AUDIO_CHECK_ID)
+            val text = context.getString(R.string.calls_audio_check_off, context.getString(R.string.calls_audio_title))
+            notificationManager.notify(AUDIO_CHECK_ID, Notification.Builder(context, COMPLETED_CHANNEL)
+                .setSmallIcon(android.R.drawable.sym_action_call)
+                .setContentTitle(context.getString(R.string.calls_audio_check_title))
+                .setContentText(text)
+                .setStyle(Notification.BigTextStyle().bigText(text))
+                .setOnlyAlertOnce(true)
+                .setAutoCancel(true)
+                .setTimeoutAfter(15_000L)
+                .build())
+        }
+    }
+
     companion object {
         const val ACTION = "com.wangzan101.mika.calls.TAKEOVER"
         const val ACTION_CANCEL_LOCKED_DIAL = "com.wangzan101.mika.calls.CANCEL_LOCKED_DIAL"
@@ -159,7 +207,12 @@ internal class CallNotifications(private val context: Context) {
         const val CHANNEL = "mika_ai_calls"
         const val COMPLETED_CHANNEL = "mika_ai_call_completed"
         const val OWNER_ASK_CHANNEL = "mika_ai_call_owner_ask"
+        const val ACTION_AUDIO_CHECK = "com.wangzan101.mika.calls.AUDIO_CHECK"
+        const val AUDIO_CHECK_SCHEME = "mika-audio-check"
+        const val AUDIO_OK = "ok"
+        const val AUDIO_BAD = "bad"
         private const val ID = 90_117
+        private const val AUDIO_CHECK_ID = 90_122
         private fun completedId(callId: String) = 91_000 + (callId.hashCode() and 0x7fffffff) % 8_000
     }
 }
@@ -168,10 +221,14 @@ class CallNotificationAction : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
         val uri = intent.data ?: return
+        val app = context.applicationContext as? MikaApp ?: return
+        if (action == CallNotifications.ACTION_AUDIO_CHECK && uri.scheme == CallNotifications.AUDIO_CHECK_SCHEME) {
+            app.calls.answerAudioCheck(ok = uri.schemeSpecificPart == CallNotifications.AUDIO_OK)
+            return
+        }
         if (!((action == CallNotifications.ACTION && uri.scheme == "mika-call") ||
                 (action == CallNotifications.ACTION_CANCEL_LOCKED_DIAL && uri.scheme == CallNotifications.LOCKED_DIAL_SCHEME))) return
         val id = uri.schemeSpecificPart ?: return
-        val app = context.applicationContext as? MikaApp ?: return
         val pending = goAsync()
         CoroutineScope(Dispatchers.Main).launch {
             try {

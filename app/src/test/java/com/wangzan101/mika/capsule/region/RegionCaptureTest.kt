@@ -671,33 +671,7 @@ class RegionCaptureTest {
         assertFalse(lines.any { it.text == "右边整屏" })
     }
 
-    @Test fun mosaicDestroysCoveredPixelsAndCropDropsTheRest() {
-        val width = 4
-        val height = 4
-        val pixels = IntArray(width * height) { 0xFF00FF00.toInt() }
-        pixels[1 * width + 1] = 0xFF000000.toInt()
-        pixels[1 * width + 2] = 0xFFFFFFFF.toInt()
-        pixels[2 * width + 1] = 0xFF000000.toInt()
-        pixels[2 * width + 2] = 0xFFFFFFFF.toInt()
-        val outside = 0xFF112233.toInt()
-        pixels[0] = outside
-        val mosaicked = mosaicPixels(pixels, width, height, PxRect(1, 1, 3, 3), block = 2)
-        assertEquals(outside, mosaicked[0])
-        assertEquals(0xFF00FF00.toInt(), mosaicked[3])
-        val flat = mosaicked[1 * width + 1]
-        assertEquals(flat, mosaicked[1 * width + 2])
-        assertEquals(flat, mosaicked[2 * width + 1])
-        assertEquals(flat, mosaicked[2 * width + 2])
-        assertEquals(0xFF7F7F7F.toInt(), flat)
-        assertNotEquals(0xFF000000.toInt(), flat)
-        assertNotEquals(0xFFFFFFFF.toInt(), flat)
-
-        val wide = IntArray(6) { 0xFF010101.toInt() }
-        wide[2] = 0xFF123456.toInt()
-        val cropped = cropPixels(wide, 3, 2, PxRect(0, 0, 2, 2))
-        assertEquals(4, cropped.size)
-        assertFalse(cropped.contains(0xFF123456.toInt()))
-
+    @Test fun smearCoversOnlyPixelsUnderTheStroke() {
         val sw = 8
         val sh = 8
         val smearSrc = IntArray(sw * sh) { 0xFF00FF00.toInt() }
@@ -708,6 +682,23 @@ class RegionCaptureTest {
         assertEquals(0xFF00FF00.toInt(), smeared[7 * sw + 7])
         assertTrue(strokeHits(PxRect(4, 3, 5, 4), stroke, radius = 1f))
         assertFalse(strokeHits(PxRect(0, 0, 1, 1), stroke, radius = 1f))
+    }
+
+    @Test fun aLongFastMosaicSegmentCoversPixelsAlongItsWholeLine() {
+        // 一次移动事件里划过 1000 像素,两点之间离线 2 像素的格子仍在半径 3 以内
+        val stroke = listOf(0f to 0f, 1000f to 0f)
+        assertTrue(strokeHits(PxRect(7, 2, 8, 3), stroke, radius = 3f))
+        assertFalse(strokeHits(PxRect(7, 4, 8, 5), stroke, radius = 3f))
+
+        val width = 1001
+        val height = 8
+        val pixels = IntArray(width * height) { index -> if (index % 2 == 0) 0xFFFF0000.toInt() else 0xFF0000FF.toInt() }
+        val painted = mosaicStrokePixels(pixels, width, height, stroke, radius = 3f)
+        assertNotEquals(pixels[2 * width + 7], painted[2 * width + 7])
+
+        val spans = listOf(RegionSpan("12", PxRect(7, 2, 9, 3)))
+        val (lines, _) = RegionText.apply(spans, listOf(RegionMark.Mosaic(stroke, 3f)), PxRect(0, 0, width, height))
+        assertTrue(lines.isEmpty())
     }
 
     @Test fun dimLeavesTheStatusBarAndTheSelectionUndimmed() {
@@ -736,6 +727,47 @@ class RegionCaptureTest {
         assertTrue(kotlin.math.abs(back - px) <= 1)
         assertEquals(size, normToPx(999, size))
         assertEquals(0, normToPx(0, size))
+    }
+
+    @Test fun labelGripAboveTheCropStillStartsAMove() {
+        val map = FrameMap.of(200, 400, 200, 400)
+        val selection = PxRect(0, 100, 180, 280)
+        val atTop = RegionMark.Label("标签", PxRect(30, 100, 110, 160), fontPx = 20f)
+        var flow = RegionFlow(
+            stage = RegionStage.Editing,
+            tool = RegionTool.Text,
+            model = EditorModel(200, 400, selection = selection, marks = listOf(atTop), selected = 0),
+            hintConsumed = true,
+        )
+        // 框贴着选区顶边,把手画在选区外面
+        val grip = labelGrip(map.viewRectOf(atTop.bounds), 16f)
+        assertTrue(grip.second < map.viewRectOf(selection).t)
+        assertEquals(BoxHandle.Move, hitLabel(atTop, map, grip.first, grip.second, 16f))
+        flow = flow.pointerDown(map, grip.first, grip.second, 16f)
+        assertEquals(BoxHandle.Move, flow.model.drag?.handle)
+        assertEquals(0, flow.model.selected)
+        flow = flow.pointerMove(map, grip.first, grip.second + 40f)
+        flow = flow.pointerUp(map)
+        assertEquals(140, (flow.model.marks.single() as RegionMark.Label).bounds.t)
+    }
+
+    @Test fun draggingTheLabelGripCanReachTheTopOfTheCrop() {
+        val map = FrameMap.of(200, 400, 200, 400)
+        val selection = PxRect(0, 100, 180, 280)
+        val lower = RegionMark.Label("标签", PxRect(30, 150, 110, 210), fontPx = 20f)
+        var moving = RegionFlow(
+            stage = RegionStage.Editing,
+            tool = RegionTool.Text,
+            model = EditorModel(200, 400, selection = selection, marks = listOf(lower), selected = 0),
+            hintConsumed = true,
+        )
+        val lowGrip = labelGrip(map.viewRectOf(lower.bounds), 16f)
+        moving = moving.pointerDown(map, lowGrip.first, lowGrip.second, 16f)
+        moving = moving.pointerMove(map, lowGrip.first, lowGrip.second - 80f)
+        moving = moving.pointerUp(map)
+        val moved = moving.model.marks.single() as RegionMark.Label
+        assertEquals(100, moved.bounds.t)
+        assertEquals(lower.bounds.height, moved.bounds.height)
     }
 
     private fun element(name: String, bounds: List<Int>, secret: Boolean = false) = UiElement(

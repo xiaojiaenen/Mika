@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 6d96cde7318e -->
+<!-- translated-from: README.md @ 4826ee1853c8 -->
 
 <div align="center">
 
@@ -10,15 +10,16 @@
 
 操作 App、上網、跑程式、生成圖片和影片、接打電話、讀寫手機資料都行。它在一塊看不見的背景螢幕上做事，你照樣用你的手機。
 
-<a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/badge/下載%20APK-Android%2010%2B-2ea043?style=for-the-badge&logo=android&logoColor=white" alt="下載 APK" /></a> <a href="#三步開始"><img src="https://img.shields.io/badge/三步開始-↓-555?style=for-the-badge" alt="三步開始" /></a> <a href="../README.md"><img src="https://img.shields.io/badge/文件-使用說明-555?style=for-the-badge" alt="文件" /></a>
+<a href="https://github.com/wangzan101/Mika/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/download.zh-Hant.dark.svg" /><img src="../media/readme/download.zh-Hant.light.svg" height="102" alt="下載 APK" /></picture></a>&nbsp;<a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/star.zh-Hant.dark.svg" /><img src="../media/readme/star.zh-Hant.light.svg" height="102" alt="Star" /></picture></a>
+
+<sub>Android 10+ · 開源免費 · 沒有伺服器 · 不用 Root</sub><br/>
+<sub><a href="#三步開始">三步開始 ↓</a> · <a href="../README.md">文件</a></sub>
 
 <a href="https://github.com/wangzan101/Mika"><img src="https://img.shields.io/github/stars/wangzan101/Mika?style=flat&logo=github&label=Star&color=FFD700" alt="Star" /></a> <a href="https://github.com/wangzan101/Mika/releases"><img src="https://img.shields.io/github/downloads/wangzan101/Mika/total?label=%E4%B8%8B%E8%BC%89&color=2ea043" alt="下載量" /></a> <a href="https://github.com/wangzan101/Mika/releases/latest"><img src="https://img.shields.io/github/v/release/wangzan101/Mika?include_prereleases&label=%E7%89%88%E6%9C%AC" alt="版本" /></a> <a href="https://trendshift.io/repositories/326940#achievements"><img src="https://img.shields.io/badge/Trendshift-Kotlin%20日榜%2F週榜第一-555" alt="Trendshift" /></a>
 
-<sub>開源免費 · 沒有伺服器 · 不用 Root</sub>
-
 <img src="../media/readme/hero.webp" width="100%" alt="Mika 介紹動畫：先是 Mika 圖示和「住在你手機裡的 AI 助手」；接著說一句「比比附近三家奶茶，做成表格」，你照常滑手機，Mika 在背景螢幕上打開外送 App 逐家比價，做成表格交回對話；接著是三段實機錄影：上網比較兩款手機做成表格、看著小紅書到大眾點評收藏三家店、幫帳單畫花費圖；最後是它能做的八類事" />
 
-[English](../../README.md) · [简体中文](README.zh-CN.md) · 繁體中文 · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · 繁體中文 · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [ئۇيغۇرچە](README.ug.md) · [Uyghurche](README.ug-Latn.md)
 
 <sub>這份繁體中文版譯自簡體中文版。用詞不夠道地、或內容跟原文對不上的地方，歡迎直接發 PR 修改。</sub>
 
@@ -76,9 +77,9 @@
 - **操作 App**：「總結一下群組裡今天聊了什麼」；設成預設數位助理後，長按電源鍵也能帶著這個畫面叫它<sub>（什麼 App 都能用，不用 Root、不用每個 App 單獨適配；登入、驗證碼、付款交給你）</sub>
 - **上網**：「搜搜大家對這款耳機的評價，總結優缺點」「把這篇論文的 PDF 下載下來，翻成中文」<sub>（內建電腦版瀏覽器，登入過的網站保持登入，能下載、上傳）</sub>
 - **檔案**：「把這段錄音轉成文字，整理成會議紀錄」「把這幾張截圖裡的表格彙整成一個 Excel」<sub>（每個對話一個 Linux 沙箱，能跑 Python、Node 和 shell）</sub>
-- **生成**：傳一張照片「背景換成海邊」；「用這張照片做一段 5 秒的影片」<sub>（畫圖用 OpenAI 或 Gemini，做影片用火山方舟 Seedance，都用你自己的 Key）</sub>
-- **電話**：「打給王師傅，問明天幾點能來修冷氣」；接完電話，順手起草一則微信跟進訊息<sub>（標準模式：語音辨識 → 你的聊天模型 → 語音合成，什麼模型都行；也可以用即時模式，OpenAI Realtime 或火山方舟豆包）</sub>
-- **手機資料**：「明天的會改到 4 點，傳簡訊告訴與會的人」「剛才那則驗證碼是多少」「開勿擾，明早 7 點關掉」<sub>（刪除、傳簡訊前先問你）</sub>
+- **生成**：傳一張照片「背景換成海邊」；「用這張照片做一段 5 秒的影片」<sub>（畫圖用 OpenAI 或 Gemini，做影片用火山方舟 Seedance 或 OpenAI，都用你自己的 Key）</sub>
+- **電話**：「打給王師傅，問明天幾點能來修冷氣」；接完電話，順手起草一則微信跟進訊息<sub>（標準模式：語音辨識 → 你的聊天模型 → 語音合成，什麼模型都行；也可以用即時模式，OpenAI Realtime、火山方舟豆包或 Google Gemini Live）</sub>
+- **手機資料**：「明天的會改到 4 點，傳簡訊告訴與會的人」「剛才那則驗證碼是多少」「開勿擾，明早 7 點關掉」
 - **自動化**：「把幾個購物 App 的簽到都做了，以後每天 8 點自動做」「這件降價超過 50 元告訴我」
 - **小應用**：「幫我做個喝水紀錄」「這週喝了多少水？」<sub>（Mika 在聊天裡做的小工具，各有自己的資料和介面；定時任務、提醒也能往裡記）</sub>
 
@@ -88,6 +89,20 @@
 <tr>
 <td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="在微信裡傳給 Mika「看看 GitHub 上 wangzan101/Mika 這個倉庫現在多少 star，截圖傳給我」，Mika 在背景查完，文字和截圖傳回微信" /><br/><b>人在外面，微信裡傳一句</b><br/><sub>結果傳回微信；飛書也一樣</sub></td>
 <td align="center" width="74%"><img src="../media/readme/remote-computer.webp" width="700" alt="左邊電腦上的 Claude 一句話交辦任務，右邊手機上 Mika 在背景螢幕打開汽車之家查 SUV 銷量排行，結果回到電腦" /><br/><b>電腦上的 AI 助手也能交辦任務</b><br/><sub>在 Claude Code、Codex 說一句，手機上就辦起來（<a href="../computer.md">從電腦使用 Mika</a>）</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<th colspan="2" align="center">🤖 Any AI product can call Mika</th>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-doubao.webp" width="360" alt="In Doubao, say &quot;use Mika MCP, open Settings and look up this phone's model&quot;; Mika opens Settings in the background and replies with the model, system, chip, memory and storage" /><br/><b>Doubao</b><br/><sub>"Open Settings and tell me this phone's model"</sub></td>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-workbuddy.webp" width="360" alt="In WorkBuddy, say &quot;use Mika MCP to open Xiaohongshu and see what's there&quot;; Mika opens the app and lists the posts on the feed" /><br/><b>WorkBuddy</b><br/><sub>"Open Xiaohongshu and see what's there"</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-today.webp" width="180" alt="In Today, say &quot;open the first three jobs and just say hi&quot;; Mika opens each job on the app, greets the recruiter and moves on, then reports all three as delivered" /><br/><b>Today</b><br/><sub>"Open the first three jobs and say hi"</sub></td>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-manus.webp" width="180" alt="In Manus, ask to send a message to a test group; Mika opens WeChat, finds the group, sends the message and confirms it appeared" /><br/><b>Manus</b><br/><sub>"Send a message to the test group on WeChat"</sub></td>
 </tr>
 </table>
 
@@ -125,7 +140,7 @@
 - **擴充**：MCP 服務（Notion、GitHub 等照著引導就能接上）和外掛；飛書機器人（[飛書](../feishu.md)）。
 - **過程可查**：每一步點了什麼、輸入了什麼都能回看；Token 用量按天、按服務商統計。
 
-預設是**詢問模式**：只有花錢（下單、付款）會先問你，其他事直接做完。也可以改成**自主模式**（[詢問與自主](../modes.md)）。每一項的細節見[功能詳細說明](../features.md)。
+預設是**自主模式**，事情直接做完；在 設定 › 手機操作 裡關掉它，付款、打電話、解除安裝或清空 App 會先問你（[哪些事先問你](../modes.md)）。每一項的細節見[功能詳細說明](../features.md)。
 
 <details>
 <summary>已經寫好使用知識的 App 和網站（沒寫到的照樣能用）</summary>
@@ -139,13 +154,13 @@
 
 內建的服務商預設和「自定義」能接的介面類型，完整清單見英文版 README 的 [And more](../../README.md#and-more) 一節，會隨程式碼自動更新。
 
-也可以不填 Key：用 ChatGPT（Plus / Pro）、xAI / Grok、OpenRouter 帳號登入。新增模型的步驟和各家登入的注意事項見[模型與登入](../models.md)。
+也可以不填 Key：用 ChatGPT（Go / Plus / Pro / Business）、xAI / Grok、OpenRouter 帳號登入。新增模型的步驟和各家登入的注意事項見[模型與登入](../models.md)。
 
 </details>
 
 ## 能在哪些手機上用
 
-Android 10 起能聊天、上網、處理檔案；操作 App 需要 Android 12，**建議 Android 14+**。不確定自己的手機行不行？設定 › 進階 › 恢復與修復 › **相容性自我檢查**，一分鐘左右跑完，結果可以一鍵[回報給我們](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml)。
+Android 10 起能聊天、上網、處理檔案；操作 App 需要 Android 12，**建議 Android 14+**。不確定自己的手機行不行？設定 › 手機操作 › **相容性自我檢查**，一分鐘左右跑完，結果可以一鍵[回報給我們](https://github.com/wangzan101/Mika/issues/new?template=device-report.yml)。
 
 <details>
 <summary>詳細需求</summary>
@@ -161,9 +176,9 @@ Android 10 起能聊天、上網、處理檔案；操作 App 需要 Android 12�
 
 ## 隱私與安全
 
-- **沒有 Mika 伺服器**：你說的話、螢幕內容只會傳給你自己設定的模型服務商；API Key 和記憶加密保存在手機上，對話、執行紀錄只存在本機，檢查更新只連到 GitHub 和「關於」裡列出的更新鏡像（預設開啟，可以增刪或關掉）。
-- 記憶只記你明確說過的偏好和做法，可以查看、修改、刪除；密碼、驗證碼、卡號不記。
-- 自動操作第三方 App 和網站可能違反它們的使用條款，請自行判斷。重要的事用詢問模式，並檢查結果（[免責聲明](../disclaimer.md)）。微信等 App 有自己的風控，被自動操作時可能提示安全風險或限制登入：控制頻率，重要帳號謹慎使用。
+- **沒有 Mika 伺服器**：你說的話、螢幕內容只會傳給你自己設定的模型服務商；API Key 加密保存在手機上，記憶、對話、執行紀錄只存在本機（換手機時隨 Android 的備份和裝置轉移帶走，Key 不帶），檢查更新只連到 GitHub 和「關於」裡列出的更新鏡像（預設開啟，可以增刪或關掉）。
+- 記憶只記你明確說過的偏好和做法，可以查看、修改、刪除；密碼、驗證碼、卡號只在你要它記時才記。
+- 自動操作第三方 App 和網站可能違反它們的使用條款，請自行判斷。重要的事請檢查結果（[免責聲明](../disclaimer.md)）。微信等 App 有自己的風控，被自動操作時可能提示安全風險或限制登入：控制頻率，重要帳號謹慎使用。
 
 <details>
 <summary><b>常見問題</b></summary>
@@ -212,7 +227,7 @@ flowchart LR
 - **回報問題**：[開 Issue](https://github.com/wangzan101/Mika/issues/new/choose)，App 裡「關於 › 回報問題」可以附上診斷資訊
 - **參與貢獻**：門檻最低的是為某個 App 或網站補一份使用知識（純文字，不用寫程式）；也歡迎貢獻程式碼，見[貢獻指南](../../.github/CONTRIBUTING.zh-CN.md)
 
-<p align="center">⭐ 如果 Mika 幫你省了時間，點個 Star，讓更多人找到它。</p>
+<p align="center"><a href="https://github.com/wangzan101/Mika"><picture><source media="(prefers-color-scheme: dark)" srcset="../media/readme/star-card.zh-Hant.dark.svg" /><img src="../media/readme/star-card.zh-Hant.light.svg" width="640" alt="如果 Mika 幫你省了時間，點個 Star，讓更多人找到它。" /></picture></a></p>
 
 ## Star History
 

@@ -242,7 +242,7 @@ class ToolDispatcherTest {
         assertEquals("invalid_arguments", d.execute(call("end_not_done", """{"message":"m","subtype":"x"}""")).content.s("error"))
     }
 
-    @Test fun pressKeyAllowsOnlyNavigationAndEditingKeys() = runTest {
+    @Test fun pressKeyAllowsNavigationEditingVolumeAndMediaKeys() = runTest {
         val s = FakeScreen(); val d = toolDispatcher(s)
         for (k in listOf("KEYCODE_DPAD_UP", "KEYCODE_DPAD_CENTER", "KEYCODE_ENTER", "KEYCODE_NUMPAD_ENTER", "KEYCODE_DEL",
             "KEYCODE_FORWARD_DEL", "KEYCODE_TAB", "KEYCODE_SPACE", "KEYCODE_ESCAPE", "KEYCODE_PAGE_DOWN",
@@ -251,9 +251,15 @@ class ToolDispatcherTest {
         }
         assertEquals(listOf(19, 23, 66, 160, 67, 112, 61, 62, 111, 93, 122, 123, 4, 82, 66, 160, 4).map { "key $it" }, s.calls)
         s.calls.clear()
-        for (k in listOf("KEYCODE_VOLUME_UP", "KEYCODE_VOLUME_DOWN", "KEYCODE_POWER", "KEYCODE_SLEEP", "KEYCODE_WAKEUP",
+        // 音量、媒体键也能按(整机生效)
+        for (k in listOf("KEYCODE_VOLUME_UP", "KEYCODE_VOLUME_DOWN", "KEYCODE_VOLUME_MUTE", "KEYCODE_MEDIA_PLAY_PAUSE", "KEYCODE_MEDIA_NEXT", "KEYCODE_MEDIA_PREVIOUS")) {
+            assertTrue(k, d.execute(call("phone_press_key", """{"key":"$k"}""")).content["ok"]!!.jsonPrimitive.boolean)
+        }
+        assertEquals(listOf(24, 25, 164, 85, 87, 88).map { "key $it" }, s.calls)
+        s.calls.clear()
+        for (k in listOf("KEYCODE_POWER", "KEYCODE_SLEEP", "KEYCODE_WAKEUP",
             "KEYCODE_APP_SWITCH", "KEYCODE_HOME", "KEYCODE_SEARCH", "KEYCODE_ASSIST", "KEYCODE_CAMERA",
-            "KEYCODE_MEDIA_PLAY_PAUSE", "24", "25", "26", "223", "224", "3", "187", "-1", "99999")) {
+            "26", "223", "224", "3", "187", "-1", "99999")) {
             val r = d.execute(call("phone_press_key", """{"key":"$k"}"""))
             assertEquals(k, "invalid_arguments", r.content.s("error"))
         }
@@ -279,7 +285,8 @@ class ToolDispatcherTest {
     @Test fun pressKeyDescriptionNamesTheAllowlist() {
         val spec = toolDispatcher(FakeScreen()).definitions().first { it.name == "phone_press_key" }
         assertTrue(spec.description, "KEYCODE_NUMPAD_ENTER" in spec.description)
-        assertFalse(spec.description, "VOLUME" in spec.description)
+        assertTrue(spec.description, "KEYCODE_VOLUME_UP" in spec.description)
+        assertFalse(spec.description, "KEYCODE_POWER" in spec.description)
     }
 
     @Test fun observeAttachesImageOnlyWithVision() = runTest {

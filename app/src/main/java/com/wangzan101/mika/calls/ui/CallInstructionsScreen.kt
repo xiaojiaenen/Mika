@@ -176,7 +176,7 @@ private fun RuleCard(rule: CallInstruction, onToggle: (Boolean) -> Unit, onEdit:
         Hairline(start = 0.dp)
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onEdit, Modifier.testTag("call-instruction-edit-${rule.id}")) {
-                Text(stringResource(R.string.call_instructions_edit), style = action, color = c.accent)
+                Text(stringResource(R.string.call_instructions_edit), style = action, color = c.ink)
             }
             TextButton(onDelete, Modifier.testTag("call-instruction-delete-${rule.id}")) {
                 Text(stringResource(R.string.call_instructions_delete), style = action, color = c.bad)

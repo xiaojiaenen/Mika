@@ -248,6 +248,7 @@ private const val MAX_BOUNDARY = 200
 /**
  * 连续没有新数据的采集停止。读到没见过的新内容就重置计数:命令输出、子 Agent 回报、连接器的结果这些
  * 同样算任务在推进,只有模型自己写的进度说明不算(它不进观察)。别的工具不增加计数。
+ * 滚动、滑动是在往前走(列表还在加载、滚到底换方向都常见),读到新内容照样清零,没读到不算一次。
  */
 internal class NewDataTracker {
     private val seen = mutableSetOf<Long>()
@@ -281,10 +282,10 @@ internal class NewDataTracker {
     }
 
     companion object {
-        const val LIMIT = 3
+        const val LIMIT = 5
         private val COLLECTION_VERBS = setOf(
             Verb.Observe, Verb.ListElements, Verb.Query, Verb.Collect, Verb.PhoneExtract,
-            Verb.ReadPage, Verb.EvaluateJs, Verb.SiteCommand, Verb.Scroll, Verb.Swipe,
+            Verb.ReadPage, Verb.EvaluateJs, Verb.SiteCommand,
         )
     }
 }

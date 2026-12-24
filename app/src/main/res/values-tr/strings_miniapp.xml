@@ -2,7 +2,7 @@
 <resources>
     <string name="miniapp_flag_title">Mini uygulamalar</string>
     <string name="dev_miniapp_selftest">Mini uygulama öz testi</string>
-    <string name="dev_miniapp_selftest_sub">Telefon veritabanını ve sayfa deneme çalıştırmasını denetler</string>
+    <string name="dev_miniapp_selftest_sub">Veritabanı ve arayüz denemesi</string>
     <string name="dev_miniapp_selftest_running">Denetleniyor…</string>
     <string name="dev_miniapp_selftest_passed">Tüm denetimler geçti</string>
     <string name="dev_miniapp_selftest_failed">%1$d başarısız: %2$s</string>
@@ -40,11 +40,7 @@
     <string name="miniapp_suggestion">Mika öneriyor: %1$s</string>
     <string name="miniapp_suggestion_yes">Tamam</string>
     <string name="miniapp_suggestion_no">Gerek yok</string>
-    <string name="miniapp_paused">Mika duraklatıldı. Burada yine görüntüleyip kayıt ekleyebilirsin; Mika\'ya veya yapay zekâya verilen işler devam ettirince yapılır.</string>
     <string name="miniapp_unavailable">Bu mini uygulama artık yok</string>
-    <string name="dev_miniapp_samples">Örnek mini uygulamaları yükle</string>
-    <string name="dev_miniapp_samples_sub">Harcama defteri, fiyat takibi ve kargo kodlarını ekle, sonra harcama defterini aç</string>
-    <string name="dev_miniapp_samples_failed">Yüklenemedi: %1$s</string>
     <string name="miniapp_new">Yeni</string>
     <string name="miniapp_list_empty">Henüz mini uygulama yok. Mika\'ya neye ihtiyacın olduğunu söyle, senin için bir tane yapsın.</string>
     <string name="miniapp_new_draft">"Bana bir mini uygulama yap: "</string>

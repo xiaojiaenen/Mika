@@ -223,7 +223,7 @@ class GoogleGroundingSearchTest {
             model = "gemini-2.5-flash",
             client = client,
             keySupplier = { "gk-only" },
-            onKeyRejected = { key, _, status -> rejected += key to status },
+            keyLedger = { key, _, status -> rejected += key to status },
         )
 
         val result = search.search("q", 5) as WebSearchResult.Failure
@@ -245,7 +245,7 @@ class GoogleGroundingSearchTest {
             model = "gemini-2.5-flash",
             client = client,
             keySupplier = { keys.removeFirstOrNull() ?: "gk-1" },
-            onKeyRejected = { _, _, _ -> },
+            keyLedger = { _, _, _ -> },
         )
 
         val result = search.search("q", 5) as WebSearchResult.Failure
@@ -274,7 +274,7 @@ class GoogleGroundingSearchTest {
             model = "gemini-2.5-flash",
             client = client,
             keySupplier = { keys.removeFirstOrNull() },
-            onKeyRejected = { key, _, status -> rejected += key to status },
+            keyLedger = { key, _, status -> rejected += key to status },
         )
 
         assertTrue(search.search("q", 5) is WebSearchResult.Success)
@@ -306,7 +306,7 @@ class GoogleGroundingSearchTest {
             model = "gemini-2.5-flash",
             client = client,
             keySupplier = { keys.removeFirstOrNull() },
-            onKeyRejected = { key, _, status -> rejected += key to status },
+            keyLedger = { key, _, status -> rejected += key to status },
         )
 
         assertTrue(search.search("q", 5) is WebSearchResult.Success)

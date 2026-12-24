@@ -1,7 +1,11 @@
 package com.wangzan101.mika.cap.sandbox
 
 import com.wangzan101.mika.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
+import com.wangzan101.mika.core.workspace.FdSys
+import com.wangzan101.mika.core.workspace.NioFdSys
+import com.wangzan101.mika.core.workspace.OpenFd
 import com.wangzan101.mika.core.workspace.SandboxTree
+import com.wangzan101.mika.core.workspace.WorkspaceFileGate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
@@ -76,6 +80,29 @@ class TaskAttachmentImportTest {
             limits = AttachmentLimits(maxFileBytes = 4L shl 20, workspaceMaxBytes = 8L shl 30),
         )
         assertEquals(listOf("/workspace/inbox/b" to 1L), workspaceAccepted.added)
+    }
+
+    @Test fun failedDeletesLeaveOtherCopiesCleanAndPreserveTheRejectionReason() = runBlocking {
+        val ws = temp.newFolder()
+        val inbox = File(ws, "inbox").apply { mkdir() }
+        val existing = File(inbox, "keep").apply { writeText("original") }
+        val deletions = mutableListOf<String>()
+        val gate = WorkspaceFileGate(object : FdSys by NioFdSys {
+            override fun remove(dir: OpenFd, name: String) {
+                deletions += name
+                if (name == "blocked" || name == "oversized") throw IOException("unlink refused")
+                NioFdSys.remove(dir, name)
+            }
+        })
+        val result = Attachments.importBatch(
+            ws, gate, sequenceOf("blocked" to { bytes(1) }, "clean" to { bytes(2) }, "oversized" to { bytes(9) }),
+            freeBytes = { Attachments.MIN_FREE }, workspaceBytes = { 0 }, limits = AttachmentLimits(maxFileBytes = 8),
+        )
+        assertTrue(result.added.isEmpty())
+        assertEquals(listOf(AttachmentFailure("oversized", AttachmentFailureReason.TOO_LARGE)), result.failures)
+        assertEquals(setOf("blocked", "clean", "oversized"), deletions.toSet())
+        assertEquals(setOf("keep", "blocked", "oversized"), inbox.list()!!.toSet())
+        assertEquals("original", existing.readText())
     }
 
     @Test fun handlesSuccessIoFailureAndCancellation() = runBlocking {

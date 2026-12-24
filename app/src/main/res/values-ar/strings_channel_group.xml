@@ -1,13 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="channel_group_section_title">الخوادم والمجموعات</string>
-    <string name="channel_group_section_note">متوقف افتراضيًا. عند تشغيله، يرد Mika في مجموعة أو قناة خادم فقط عندما يذكره أحد، ويرد في المكان نفسه.</string>
     <string name="channel_group_allow_title">السماح بالإشارة في الخوادم والمجموعات</string>
-    <string name="channel_group_allow_sub">اسمح لـ Mika بالرد في المجموعات أو القنوات عند الإشارة إليها</string>
     <string name="channel_group_anyone_title">السماح للجميع عند الإشارة</string>
-    <string name="channel_group_anyone_sub">عند الإيقاف: أنت وحدك من يستطيع مناداة Mika في المجموعات. عند التشغيل: يستطيع أي عضو في المجموعة الدردشة مع Mika بذكره، لكن Mika لن يستخدم هاتفك أو معلوماتك الشخصية من أجله.</string>
+    <string name="channel_group_anyone_sub">يمكن للآخرين الدردشة فقط؛ لا يمكنهم استخدام هاتفك أو معلوماتك الشخصية.</string>
     <string name="channel_group_phone_others_title">السماح للآخرين بمهام الهاتف</string>
-    <string name="channel_group_phone_others_sub">عند الإيقاف: يستطيع الآخرون الدردشة والبحث في الويب فقط. عند التشغيل: يمكنهم أيضًا أن يطلبوا من Mika استخدام هاتفك، تمامًا مثلك.</string>
     <string name="channel_group_phone_warn_title">السماح للآخرين بالتحكم بهاتفك؟</string>
     <string name="channel_group_phone_warn_body">أي عضو في المجموعة يذكر Mika سيتمكن من فتح التطبيقات وتنفيذ المهام على هاتفك ورؤية النتائج، وقد يستخدم Mika معلوماتك المحفوظة من أجله. شغّل هذا فقط في مجموعات صغيرة تثق بها. رسائل المجموعات لا تفتح قفل شاشتك أبدًا.</string>
     <string name="channel_group_phone_warn_confirm">سماح</string>

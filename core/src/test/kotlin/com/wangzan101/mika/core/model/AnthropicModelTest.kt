@@ -277,6 +277,39 @@ class AnthropicModelTest {
         assertEquals(listOf(Part.Thinking("想", SignedThinking.signed(endpoint, "sig"))), r.parts)
     }
 
+    /** Gateways that keep the stream alive with empty `data:` lines must not break an Anthropic reply. */
+    @Test fun emptyDataEventsAreSkippedInStream() = runTest {
+        val sse = """
+            event: message_start
+            data: {"type":"message_start","message":{"usage":{"input_tokens":1}}}
+
+            data:
+
+            event: content_block_start
+            data: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}
+
+            event: content_block_delta
+            data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"好"}}
+
+            event: ping
+            data:
+
+            event: content_block_stop
+            data: {"type":"content_block_stop","index":0}
+
+            event: message_delta
+            data: {"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"output_tokens":1}}
+
+            event: message_stop
+            data: {"type":"message_stop"}
+
+        """.trimIndent() + "\n\n"
+        server.enqueue(MockResponse().setHeader("Content-Type", "text/event-stream").setBody(sse))
+        val r = model().completeStreaming("s", user, emptyList()) {}
+        assertEquals(listOf(Part.Text("好")), r.parts)
+        assertEquals(StopReason.EndTurn, r.stopReason)
+    }
+
     @Test fun streamingRateLimitAndOverloadErrorsAreClassified() = runTest {
         suspend fun streamError(type: String): ModelError {
             server.enqueue(MockResponse().setHeader("Content-Type", "text/event-stream").setBody(

@@ -201,7 +201,7 @@ class PageScript(private val tab: WebTab, private val useDocumentStart: Boolean 
 
     /**
      * 整页可读文字(PageText 的 JSON)。[scroll] 为真时读第一页前先往下滚至多 5 屏触发懒加载,读完复位;
-     * 核实结果时用 false,不碰页面的滚动位置。[whole] 为真时读整个 body,不只主内容区(等字出现或消失用)。
+     * 核实结果时用 false,不碰页面的滚动位置。[whole] 为真时读整个 body,不只主内容区。
      */
     suspend fun readPage(maxChars: Int, offset: Int, scroll: Boolean = true, whole: Boolean = false): String {
         val token = nextToken()
@@ -214,6 +214,10 @@ class PageScript(private val tab: WebTab, private val useDocumentStart: Boolean 
         }
         return r.toString()
     }
+
+    /** 在页面内匹配整页可见文字;读不到时返回 null。 */
+    suspend fun containsText(value: String): Boolean? =
+        (call("containsText(${quote(value)})") as? JsonPrimitive)?.booleanOrNull
 
     /** web_read_page 的整页读取(分段、可折叠的列表块、质量迹象;格式见 PageDigest),不滚动;读不到为 null。 */
     suspend fun digest(): JsonObject? {

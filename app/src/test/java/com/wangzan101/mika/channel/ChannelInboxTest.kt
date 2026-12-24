@@ -6,12 +6,17 @@ import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /** 所有远程渠道共用的收件规则。 */
 class ChannelInboxTest {
+    @get:Rule
+    val texts = com.wangzan101.mika.i18n.ChineseTexts()
+
     private val peer = ChannelPeer("any", "owner", "thread")
     private val notices = mutableListOf<Delivery.Notice>()
     private fun inbox(ask: Delivery.Ask?) = ChannelInbox("any", { ask }) { _, notice -> notices += notice }
@@ -42,5 +47,19 @@ class ChannelInboxTest {
             ChannelInputSink { received += it }, acknowledge = { acked++ })
         assertEquals(ChannelInput.Text(peer, "m2", "hi", "a1", true), received.single())
         assertEquals(1, acked)
+    }
+
+    /** 能放过收不了的附件的只有这条消息自己的图;引用里的图只算「有内容」,不让一个文件起任务。 */
+    @Test fun onlyOwnImagesExcuseOtherAttachments() {
+        val inbox = inbox(null)
+        val notice = inbox.unsupportedText()
+        assertEquals(false to notice, inbox.verdict("look", ownImages = true, otherAttachments = true))
+        assertEquals(false to null, inbox.verdict("", ownImages = true, otherAttachments = false))
+        assertEquals(true to null, inbox.verdict("summarize", ownImages = false, otherAttachments = true, quotedImages = true))
+        assertEquals(true to null, inbox.verdict("summarize", ownImages = false, otherAttachments = true))
+        assertEquals(false to null, inbox.verdict("what is it", ownImages = false, otherAttachments = false, quotedImages = true))
+        assertEquals(false to null, inbox.verdict("", ownImages = false, otherAttachments = false, quotedImages = true))
+        assertEquals(true to null, inbox.verdict("", ownImages = false, otherAttachments = false))
+        assertFalse(inbox.verdict("hi", ownImages = false, otherAttachments = false).first)
     }
 }

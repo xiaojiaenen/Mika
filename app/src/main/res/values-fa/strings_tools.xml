@@ -34,7 +34,7 @@
     <string name="tool_job_status">بررسی فرمان پس‌زمینه</string>
     <string name="tool_job_output">خواندن خروجی پس‌زمینه</string>
     <string name="tool_job_stop">توقف فرمان پس‌زمینه</string>
-    <string name="tool_export_file">دریافت خروجی فایل</string>
+    <string name="tool_hand_over_file">تحویل فایل</string>
     <string name="tool_open_page">باز کردن صفحهٔ وب</string>
     <string name="tool_switch_tab">تغییر زبانه</string>
     <string name="tool_switch_version">تغییر نسخهٔ صفحه</string>
@@ -105,4 +105,21 @@
     <string name="tool_root_capture_list">Capture status</string>
     <string name="tool_breeno_memory_read">Read Breeno memory</string>
     <string name="tool_root_grant_self">Grant Mika system permissions</string>
+    <string name="tool_open_link">باز کردن پیوند</string>
+    <string name="tool_spawn_agent">شروع زیرکار برای جست‌وجو</string>
+    <string name="tool_schedule_task">مدیریت کارهای زمان‌بندی‌شده</string>
+    <string name="tool_profile_edit">ویرایش «دربارهٔ شما»</string>
+    <string name="tool_do_each">تکرار برای هر مورد</string>
+    <string name="tool_history_read">مرور دوبارهٔ این گفتگو</string>
+    <string name="tool_notices_read">خواندن اعلان‌ها</string>
+    <string name="tool_view_user_screen">دیدن صفحه‌ای که فرستادید</string>
+    <string name="tool_view_past_screens">مرور دوبارهٔ صفحه‌های قبلی</string>
+    <string name="tool_describe_screen">خواندن صفحه از روی تصویر</string>
+    <string name="tool_find_visually">جست‌وجو در صفحه از روی تصویر</string>
+    <string name="tool_web_script">اجرای اسکریپت در صفحه</string>
+    <string name="tool_web_interact">اقدام با موس یا صفحه‌کلید</string>
+    <string name="tool_task_memory_search">جست‌وجو در کارهای گذشته</string>
+    <string name="tool_task_memory_timeline">خواندن مرحله‌های یک کار گذشته</string>
+    <string name="tool_task_memory_step">خواندن یک مرحله از کار گذشته</string>
+    <string name="tool_update_directory_description">به‌روزرسانی توضیح پوشه</string>
 </resources>

@@ -59,8 +59,12 @@ fun CallSettingsScreen(runtime: CallRuntime, onInstructions: (() -> Unit)? = nul
     standalone: Boolean = false, onHelperSetup: () -> Unit = {}, onAbout: () -> Unit = {},
     initialHistoryCallId: String? = null,
     updateAvailable: Boolean = false, focusRequest: Int = 0, onOpenVoiceCatalog: () -> Unit = {},
-    openStandbyChecklist: Boolean = false, onStandbyChecklistOpened: () -> Unit = {}) {
+    openStandbyChecklist: Boolean = false, onStandbyChecklistOpened: () -> Unit = {},
+    /** 缺电话、通知、电池这类系统权限时跳到设置 › 权限那一行(SettingsFocusKey)。 */
+    onOpenPermission: ((String) -> Unit)? = null) {
     var instructionsOpen by rememberSaveable { mutableStateOf(false) }
+    var templatesOpen by rememberSaveable { mutableStateOf(false) }
+    var personaOpen by rememberSaveable { mutableStateOf(false) }
     var voiceProfilesOpen by rememberSaveable { mutableStateOf(false) }
     var handledFocusRequest by rememberSaveable { mutableIntStateOf(0) }
     val workspaceState = rememberSaveableStateHolder()
@@ -68,6 +72,8 @@ fun CallSettingsScreen(runtime: CallRuntime, onInstructions: (() -> Unit)? = nul
     LaunchedEffect(focusRequest) {
         if (focusRequest > 0 && focusRequest != handledFocusRequest) {
             instructionsOpen = false
+            templatesOpen = false
+            personaOpen = false
             voiceProfilesOpen = false
             handledFocusRequest = focusRequest
         }
@@ -76,19 +82,25 @@ fun CallSettingsScreen(runtime: CallRuntime, onInstructions: (() -> Unit)? = nul
     LaunchedEffect(openStandbyChecklist) {
         if (openStandbyChecklist) {
             instructionsOpen = false
+            templatesOpen = false
+            personaOpen = false
             voiceProfilesOpen = false
         }
     }
     // 这里的子页都不是导航路由,系统返回键要先关子页,不能直接退出整个电话页
-    BackHandler(enabled = voiceProfilesOpen || instructionsOpen) {
+    BackHandler(enabled = voiceProfilesOpen || instructionsOpen || templatesOpen || personaOpen) {
         voiceProfilesOpen = false
         instructionsOpen = false
+        templatesOpen = false
+        personaOpen = false
     }
     // 电话几页用简约列表:浅灰页面、纯白分组、图标不垫底块
     val subPage = when {
         voiceProfilesOpen && runtime.realtimeMigrated -> 1
         voiceProfilesOpen -> 2
         instructionsOpen -> 3
+        templatesOpen -> 4
+        personaOpen -> 5
         else -> 0
     }
     PlainListTheme {
@@ -100,10 +112,12 @@ fun CallSettingsScreen(runtime: CallRuntime, onInstructions: (() -> Unit)? = nul
                 )
                 2 -> CallVoiceProfilesScreen(runtime) { voiceProfilesOpen = false }
                 3 -> CallInstructionsScreen(runtime.instructions) { instructionsOpen = false }
+                4 -> CallTemplatesScreen(runtime.templates) { templatesOpen = false }
+                5 -> CallPersonaScreen(runtime.personas) { personaOpen = false }
                 else -> workspaceState.SaveableStateProvider("call-workspace") {
                     CallSettingsWorkspace(runtime, taskDraft, onBack, onInstructions ?: { instructionsOpen = true },
-                        { voiceProfilesOpen = true }, standalone, onHelperSetup, onAbout, updateAvailable, focusRequest, initialHistoryCallId,
-                        openStandbyChecklist, onStandbyChecklistOpened)
+                        { voiceProfilesOpen = true }, { templatesOpen = true }, { personaOpen = true }, standalone, onHelperSetup, onAbout, updateAvailable, focusRequest, initialHistoryCallId,
+                        openStandbyChecklist, onStandbyChecklistOpened, onOpenPermission)
                 }
             }
         }
@@ -113,16 +127,22 @@ fun CallSettingsScreen(runtime: CallRuntime, onInstructions: (() -> Unit)? = nul
 @Composable
 private fun CallSettingsWorkspace(
     runtime: CallRuntime, taskDraft: CallTaskDraft,
-    onBack: () -> Unit, onInstructions: () -> Unit, onVoiceProfiles: () -> Unit,
+    onBack: () -> Unit, onInstructions: () -> Unit, onVoiceProfiles: () -> Unit, onTemplates: () -> Unit,
+    onPersona: () -> Unit,
     standalone: Boolean, onHelperSetup: () -> Unit, onAbout: () -> Unit, updateAvailable: Boolean,
     focusRequest: Int,
     initialHistoryCallId: String?,
     openStandbyChecklist: Boolean,
     onStandbyChecklistOpened: () -> Unit,
+    onOpenPermission: ((String) -> Unit)?,
 ) {
     val config by runtime.settings.state.collectAsState()
     val state by runtime.state.collectAsState()
     val history by runtime.history.collectAsState()
+    val persona by runtime.personas.state.collectAsState()
+    val instructionRows by runtime.instructions.items.collectAsState()
+    LaunchedEffect(runtime) { withContext(Dispatchers.IO) { runCatching { runtime.instructions.load() } } }
+    val activeInstructions = instructionRows.count { it.enabled && (it.expiresAtMs == null || it.expiresAtMs > System.currentTimeMillis()) }
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var controlBusy by remember { mutableStateOf(false) }
@@ -149,7 +169,7 @@ private fun CallSettingsWorkspace(
     val pendingLockedDial = state.lockedDialRequestId
     val failureText = stringResource(R.string.calls_action_failed)
     val settingsErrorText = stringResource(R.string.calls_device_system_settings_failed)
-    val device = rememberCallDeviceControls(runtime) { feedback = CallActionResult(false, settingsErrorText) }
+    val device = rememberCallDeviceControls(runtime, onOpenPermission) { feedback = CallActionResult(false, settingsErrorText) }
     val ready = state.manualReady && device.readiness.phoneAllowed && device.readiness.callNotificationsAllowed
     val canStartStandby = state.autoAnswerReady && config.autoAnswer && idle && pendingLockedDial == null &&
         device.readiness.standbyNotificationsAllowed && !busy && !controlBusy && !settingsBusy
@@ -237,9 +257,8 @@ private fun CallSettingsWorkspace(
     if (audioOpen) {
         BackHandler { audioOpen = false }
         CallAudioScreen(
-            config, state.audioDetail?.display(), canConfigure, canVerify = canConfigure && (ready || config.audioVerified),
-            onMode = { mode -> scope.launch { save { it.copy(audioMode = mode) } } },
-            onVerify = { verified -> perform { runtime.setAudioVerified(verified) } },
+            config, state.audioDetail?.display(), canConfigure,
+            onMode = { mode -> scope.launch { save { it.copy(audioMode = mode, audioCheckFailed = false) } } },
             onBack = { audioOpen = false },
         )
         return
@@ -249,7 +268,7 @@ private fun CallSettingsWorkspace(
         CallChecklistPage(
             missing, config, state, device, voiceSummary, canConfigure, canStartStandby,
             onBack = { checklistOpen = false }, onVoice = onVoiceProfiles, onPrepare = prepare,
-            onHelper = onHelperSetup, onAudio = { audioOpen = true }, onStartStandby = startStandby,
+            onHelper = onHelperSetup, onStartStandby = startStandby, onAudio = { audioOpen = true },
         )
         return
     }
@@ -258,11 +277,11 @@ private fun CallSettingsWorkspace(
         Page(stringResource(R.string.calls_settings_title), onBack = { settingsOpen = false }) {
             feedback?.takeIf { idle }?.let { CallFeedback(it) }
             CallPreferencesPage(
-                config, state, missing, voiceNeedsChange = CallSetupStep.Voice in missing,
+                config, state, voiceNeedsChange = CallSetupStep.Voice in missing,
                 canConfigure = canConfigure, voiceSummary = voiceSummary,
                 stopBusy = controlBusy || settingsBusy,
                 onStop = { perform(priority = true) { runtime.stop() } },
-                onVoiceProfiles = onVoiceProfiles, onChecklist = { checklistOpen = true }, onAudio = { audioOpen = true },
+                onVoiceProfiles = onVoiceProfiles,
                 onDefaultSim = { id -> scope.launch { save { it.copy(defaultOutgoingSimId = id) } } },
                 onSummaryEnabled = { enabled -> scope.launch { save { it.copy(summaryEnabled = enabled) } } },
                 onRecordAudio = { enabled -> scope.launch { save { it.copy(recordAudio = enabled) } } },
@@ -358,6 +377,9 @@ private fun CallSettingsWorkspace(
                             onProfile = { dialog = CallDialog.Profile }.takeIf { canConfigure },
                             onResume = { perform(priority = true) { runtime.resumeAutoAnswer() } },
                             onInstructions = onInstructions,
+                            onPersona = onPersona,
+                            personaSummary = personaSummary(persona),
+                            instructionsCount = activeInstructions,
                         )
                         CallWorkspaceTab.Task -> {
                             if (missing.isNotEmpty()) CallReadyCard(missing, config, false, ::openDeviceSettings)
@@ -366,7 +388,7 @@ private fun CallSettingsWorkspace(
                             editable = pendingLockedDial == null && !busy && !controlBusy,
                             canDial = idle && pendingLockedDial == null && !busy && !controlBusy,
                             feedback = visibleFeedback, onSetup = ::openDeviceSettings,
-                            voiceSummary = voiceSummary, onVoiceProfiles = onVoiceProfiles,
+                            voiceSummary = voiceSummary,
                             voiceBriefing = rememberCallVoiceBriefing(
                                 runtime, taskDraft,
                                 allowed = ready && idle && pendingLockedDial == null && !busy && !controlBusy,
@@ -384,6 +406,7 @@ private fun CallSettingsWorkspace(
                                     runtime.queueLockedDial(submission.number, simId = submission.simId, task = submission.brief)
                                 }
                             },
+                            templates = runtime.templates, onTemplates = onTemplates,
                             )
                         }
                         CallWorkspaceTab.History -> {
@@ -408,7 +431,7 @@ private fun CallSettingsWorkspace(
     }
 
     pendingReuse?.let { (number, brief) ->
-        AlertDialog(
+        MikaDialog(
             onDismissRequest = { pendingReuse = null },
             title = { Text(stringResource(R.string.calls_task_replace_title)) },
             text = { Text(stringResource(R.string.calls_task_replace_note)) },
@@ -431,10 +454,8 @@ private fun CallSettingsWorkspace(
                 }
             }
         }
-        CallDialog.Profile -> CallProfileDialog(config, onDismiss = { dialog = null }, onSave = { edits ->
-            save { latest ->
-                latest.copy(greeting = edits.greeting, systemPrompt = edits.systemPrompt, maxCallSeconds = edits.maxCallSeconds)
-            }
+        CallDialog.Profile -> CallGreetingDialog(config, onDismiss = { dialog = null }, onSave = { greeting ->
+            save { latest -> latest.copy(greeting = greeting) }
         })
         null -> Unit
     }
@@ -487,7 +508,7 @@ internal fun CurrentCallCard(
     var showActiveTask by rememberSaveable(state.callId) { mutableStateOf(false) }
     if (showActiveTask && state.activeTask != null) {
         val task = state.activeTask
-        AlertDialog(
+        MikaDialog(
             onDismissRequest = { showActiveTask = false },
             title = { Text(stringResource(R.string.calls_record_brief)) },
             text = {
@@ -573,16 +594,13 @@ internal fun CurrentCallCard(
                             showTakeover -> Triple(R.string.calls_takeover, onTakeover, "call-takeover")
                             else -> Triple(R.string.calls_answer, onAnswer, "call-answer")
                         }
-                        Button(onClick = action.second, enabled = if (cancelManual || showTakeover) canControl else canAnswer,
-                            modifier = Modifier.weight(1.25f).heightIn(min = 48.dp).testTag(action.third),
-                            shape = MikaShapes.Button, contentPadding = PaddingValues(horizontal = 7.dp, vertical = 6.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = MikaTheme.colors.accent, contentColor = MikaTheme.colors.onAccent),
-                        ) { Text(stringResource(action.first), textAlign = TextAlign.Center) }
+                        MikaButton(stringResource(action.first), action.second,
+                            Modifier.weight(1.25f).testTag(action.third),
+                            enabled = if (cancelManual || showTakeover) canControl else canAnswer, maxLines = 2)
                     }
-                    if (cancelAuto) OutlinedButton(onClick = onCancelAuto, enabled = canControl,
-                        modifier = Modifier.weight(1.25f).heightIn(min = 48.dp).testTag("call-cancel-auto"),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
-                    ) { Text(stringResource(R.string.calls_auto_cancel), textAlign = TextAlign.Center) }
+                    if (cancelAuto) MikaButton(stringResource(R.string.calls_auto_cancel), onCancelAuto,
+                        Modifier.weight(1.25f).testTag("call-cancel-auto"),
+                        kind = ButtonKind.Secondary, enabled = canControl, maxLines = 2)
                     if (state.canHangUp) TextButton(onClick = onHangup, enabled = canControl,
                         modifier = Modifier.weight(.85f).heightIn(min = 48.dp).testTag("call-hangup"),
                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
@@ -633,6 +651,10 @@ internal fun CallReceivePage(
     onSetup: () -> Unit, onToggle: (Boolean) -> Unit, onRules: () -> Unit, onBypass: () -> Unit,
     onProfile: (() -> Unit)?,
     onResume: () -> Unit, onInstructions: () -> Unit, onStartStandby: () -> Unit,
+    onPersona: (() -> Unit)? = null,
+    personaSummary: String = "",
+    /** 在用的交代有几条(开着、没过期),写在「给 AI 交代」行尾;0 条不写。 */
+    instructionsCount: Int = 0,
 ) {
     // 都准备好了就不再占一张卡;缺什么才在顶上提示
     if (missing.isNotEmpty()) CallReadyCard(missing, config, standby = false, onOpen = onSetup)
@@ -644,10 +666,11 @@ internal fun CallReceivePage(
         }
     }
     val autoLabel = stringResource(R.string.calls_auto_answer)
-    val canTurnOn = ready && config.audioVerified && state.phase == CallPhase.IDLE &&
-        config.hasIncomingSelection
+    val canTurnOn = ready && state.phase == CallPhase.IDLE && config.hasIncomingSelection
     val paused = state.autoAnswerStage == CallAutoAnswerStage.PAUSED
-    GroupCard {
+    // 默认接陌生号码要读通讯录:打开开关时顺手要权限,不用先进「接哪些来电」
+    val contacts = if (config.incomingScope == IncomingScope.STRANGERS) rememberCallContacts(loadRows = false) else null
+    GroupCard(Modifier.testTag("call-incoming-rules"), note = stringResource(R.string.calls_audio_check_note)) {
         ListRow(
             MikaIcons.Bell, autoLabel, autoAnswerSummary(config, state), first = true,
             tone = when (state.autoAnswerStage) {
@@ -657,28 +680,25 @@ internal fun CallReceivePage(
             },
         ) {
             MikaSwitch(
-                config.autoAnswer, onToggle,
+                config.autoAnswer, { checked ->
+                    if (checked) contacts?.takeIf { it.actionLabel != null }?.action?.invoke()
+                    onToggle(checked)
+                },
                 modifier = Modifier.testTag("call-auto-answer").semantics { contentDescription = autoLabel },
                 enabled = controlsEnabled && (config.autoAnswer || canTurnOn),
             )
         }
-        if (paused) ListRow(null, stringResource(R.string.calls_auto_resume), titleColor = MikaTheme.colors.accent,
+        if (paused) ListRow(null, stringResource(R.string.calls_auto_resume), titleColor = MikaTheme.colors.ink,
             onClick = onResume.takeIf { controlsEnabled }, modifier = Modifier.testTag("call-resume-auto"))
         // 后台待命正常时不用看;停了、需要处理时才出来
         val standbyStopped = !state.backgroundStandbyRunning && !state.backgroundStandbyStarting
         if (config.autoAnswer && standbyStopped && (canStartStandby || standbyNeedsSetup)) {
             CallBackgroundStandbyRow(config, state, canStartStandby, onStartStandby, onSetup.takeIf { standbyNeedsSetup })
         }
-    }
-
-    GroupLabel(stringResource(R.string.calls_rules))
-    GroupCard(Modifier.testTag("call-incoming-rules")) {
-        ListRow(MikaIcons.Person, stringResource(R.string.calls_rule_scope), first = true, onClick = onRules,
+        // 接哪些、等几秒在同一个弹窗里改,这里合成一行
+        ListRow(MikaIcons.Person, stringResource(R.string.calls_rule_scope),
+            stringResource(R.string.calls_rule_delay_summary, config.autoAnswerDelaySeconds), onClick = onRules,
             modifier = Modifier.testTag("call-rules-scope")) { RowValue(rulesSummary(config)); RowChevron() }
-        ListRow(MikaIcons.Clock, stringResource(R.string.calls_rule_delay), onClick = onRules,
-            modifier = Modifier.testTag("call-rules-delay")) {
-            RowValue(stringResource(R.string.calls_seconds_value, config.autoAnswerDelaySeconds)); RowChevron()
-        }
         ListRow(MikaIcons.Heart, stringResource(R.string.calls_bypass_title), onClick = onBypass,
             modifier = Modifier.testTag("call-rules-important")) {
             RowValue(if (config.bypassIncomingNumbers.isEmpty()) stringResource(R.string.calls_none_added)
@@ -689,27 +709,33 @@ internal fun CallReceivePage(
 
     GroupLabel(stringResource(R.string.calls_how_to_talk))
     GroupCard(note = stringResource(R.string.calls_privacy_note)) {
-        ListRow(MikaIcons.Message, stringResource(R.string.calls_greeting), first = true,
-            onClick = onProfile, modifier = Modifier.testTag("call-settings-profile")) {
-            RowValue(stringResource(if (config.greeting.isBlank()) R.string.calls_not_set else R.string.calls_is_set)); RowChevron()
-        }
+        // 开场白直接写在下面,不用点开才知道说什么;留空时写「等对方先开口」
+        ListRow(MikaIcons.Message, stringResource(R.string.calls_greeting),
+            greetingText(config).ifBlank { stringResource(R.string.calls_greeting_empty) }, first = true,
+            onClick = onProfile, modifier = Modifier.testTag("call-settings-profile")) { RowChevron() }
         ListRow(MikaIcons.Doc, stringResource(R.string.calls_instructions_entry), onClick = onInstructions,
-            modifier = Modifier.testTag("call-instructions")) { RowChevron() }
+            modifier = Modifier.testTag("call-instructions")) {
+            if (instructionsCount > 0) RowValue(stringResource(R.string.calls_instructions_count, instructionsCount))
+            RowChevron()
+        }
+        if (onPersona != null) {
+            ListRow(MikaIcons.Person, stringResource(R.string.call_persona_title), onClick = onPersona,
+                modifier = Modifier.testTag("call-persona-entry")) { RowValue(personaSummary); RowChevron() }
+        }
     }
 }
 
-/** ⑭: the settings that rarely change — voice, this phone's setup, records, and turning AI calls off. */
+/** ⑭: 不常改的:通话语音、双卡时的默认拨号卡、记录,和停用 AI 电话。准备清单从顶上的「还差几步」进,不在这里常驻。 */
 @Composable
 private fun CallPreferencesPage(
-    config: CallConfig, state: CallRuntimeState, missing: List<CallSetupStep>, voiceNeedsChange: Boolean,
+    config: CallConfig, state: CallRuntimeState, voiceNeedsChange: Boolean,
     canConfigure: Boolean, voiceSummary: String, stopBusy: Boolean,
-    onStop: () -> Unit, onVoiceProfiles: () -> Unit, onChecklist: () -> Unit, onAudio: () -> Unit,
+    onStop: () -> Unit, onVoiceProfiles: () -> Unit,
     onDefaultSim: (String?) -> Unit,
     onSummaryEnabled: (Boolean) -> Unit,
     onRecordAudio: (Boolean) -> Unit,
 ) {
     var simOpen by rememberSaveable { mutableStateOf(false) }
-    GroupLabel(stringResource(R.string.calls_settings_sound))
     GroupCard {
         ListRow(MikaIcons.Mic, stringResource(R.string.calls_voice_title), first = true,
             onClick = onVoiceProfiles.takeIf { canConfigure }, modifier = Modifier.testTag("call-settings-voice")) {
@@ -719,21 +745,10 @@ private fun CallPreferencesPage(
         }
     }
 
-    GroupLabel(stringResource(R.string.calls_settings_this_phone))
-    GroupCard {
-        ListRow(MikaIcons.Check, stringResource(R.string.calls_checklist_title),
-            first = true, tone = if (missing.isEmpty()) TileTone.Ok else TileTone.Warn,
-            onClick = onChecklist, modifier = Modifier.testTag("call-settings-checklist")) {
-            if (missing.isEmpty()) RowValue(stringResource(R.string.calls_checklist_done))
-            else RowValue(stringResource(R.string.calls_checklist_left, missing.size), ValueTone.Warn)
-            RowChevron()
-        }
-        ListRow(MikaIcons.Sound, stringResource(R.string.calls_audio_title),
-            onClick = onAudio, modifier = Modifier.testTag("call-settings-audio")) {
-            if (config.audioVerified) RowValue(callAudioSummary(config).substringBefore(" · "))
-            else RowValue(stringResource(R.string.calls_not_confirmed), ValueTone.Warn)
-            RowChevron()
-        }
+    // 单卡手机没得选,不占一行
+    if (state.simOptions.size > 1) {
+        Spacer(Modifier.height(12.dp))
+        GroupCard {
         val preferred = config.defaultOutgoingSimId
         val selected = state.simOptions.firstOrNull { it.id == preferred }
         val summary = when {
@@ -757,6 +772,7 @@ private fun CallPreferencesPage(
                 RadioRow(sim.label, preferred == sim.id, onClick = { onDefaultSim(sim.id) }, enabled = canConfigure,
                     subtitle = if (sim.isDefault) stringResource(R.string.calls_default) else null)
             }
+        }
         }
     }
 
@@ -793,12 +809,13 @@ private fun CallPreferencesPage(
 internal fun callVoiceShort(summary: String): String = summary.substringBefore(" · ")
 
 @Composable
-private fun autoAnswerSummary(config: CallConfig, state: CallRuntimeState): String = when (state.autoAnswerStage) {
-    CallAutoAnswerStage.OFF -> stringResource(when {
-        !config.enabled -> R.string.calls_system_default
-        !state.manualReady -> R.string.calls_needs_setup
-        else -> R.string.calls_auto_off_short
-    })
+private fun autoAnswerSummary(config: CallConfig, state: CallRuntimeState): String? = when (state.autoAnswerStage) {
+    // 只是关着时开关自己就说明了,不再写一遍
+    CallAutoAnswerStage.OFF -> when {
+        !config.enabled -> stringResource(R.string.calls_system_default)
+        !state.manualReady -> stringResource(R.string.calls_needs_setup)
+        else -> null
+    }
     CallAutoAnswerStage.BLOCKED -> state.autoAnswerBlockedReason?.display() ?: stringResource(R.string.calls_needs_setup)
     CallAutoAnswerStage.STANDBY -> stringResource(R.string.calls_auto_standby_short)
     CallAutoAnswerStage.BUSY -> stringResource(R.string.calls_auto_busy)
@@ -837,11 +854,7 @@ internal fun CallExpandIcon(expanded: Boolean) {
 
 @Composable
 internal fun CallPrimaryButton(text: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(
-        onClick = onClick, enabled = enabled, modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
-        shape = MikaShapes.Button,
-        colors = ButtonDefaults.buttonColors(containerColor = MikaTheme.colors.accent, contentColor = MikaTheme.colors.onAccent),
-    ) { Text(text) }
+    MikaButton(text, onClick, modifier.fillMaxWidth(), enabled = enabled)
 }
 
 @Composable
@@ -861,51 +874,39 @@ private fun phaseLabel(phase: CallPhase): String = stringResource(when (phase) {
     CallPhase.IDLE -> R.string.calls_no_current
 })
 
+/** 界面上显示的开场白:存的是默认那句时按当前语言显示。 */
 @Composable
-private fun CallProfileDialog(config: CallConfig, onDismiss: () -> Unit, onSave: suspend (CallConfig) -> Boolean) {
+private fun greetingText(config: CallConfig): String =
+    if (CallPolicy.migrateDefaultGreeting(config.greeting) == CallPolicy.DEFAULT_GREETING) stringResource(R.string.calls_default_greeting)
+    else config.greeting
+
+/** 开场白:只改接起来先说的这一句。 */
+@Composable
+private fun CallGreetingDialog(config: CallConfig, onDismiss: () -> Unit, onSave: suspend (String) -> Boolean) {
     val localizedDefaultGreeting = stringResource(R.string.calls_default_greeting)
-    val initialGreeting = if (CallPolicy.migrateDefaultGreeting(config.greeting) == CallPolicy.DEFAULT_GREETING) {
-        localizedDefaultGreeting
-    } else {
-        config.greeting
-    }
-    var greeting by rememberSaveable { mutableStateOf(initialGreeting) }
-    var prompt by rememberSaveable { mutableStateOf(config.systemPrompt) }
-    var seconds by rememberSaveable { mutableStateOf(config.maxCallSeconds.toString()) }
+    val initial = greetingText(config)
+    var greeting by rememberSaveable { mutableStateOf(initial) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val duration = seconds.toIntOrNull()?.takeIf { it == 0 || it in CallPolicy.MIN_SECONDS..CallPolicy.MAX_SECONDS }
-    AlertDialog(
+    MikaDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text(stringResource(R.string.calls_profile)) },
+        title = { Text(stringResource(R.string.calls_greeting)) },
         text = {
-            Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MikaTextField(greeting, { greeting = it }, modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.calls_greeting)) }, maxLines = 3, enabled = !busy,
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                MikaTextField(greeting, { greeting = it }, modifier = Modifier.fillMaxWidth().testTag("call-greeting-input"),
+                    maxLines = 3, enabled = !busy,
                     supportingText = { Text(stringResource(R.string.calls_greeting_hint)) })
-                MikaTextField(prompt, { prompt = it }, modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.calls_instructions)) }, maxLines = 5, enabled = !busy)
-                MikaTextField(seconds, { seconds = it.filter(Char::isDigit).take(3) }, modifier = Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.calls_duration)) }, singleLine = true, enabled = !busy,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 if (error) Text(stringResource(R.string.calls_action_failed), color = MaterialTheme.colorScheme.error)
             }
         },
         confirmButton = {
-            TextButton(enabled = duration != null && !busy, onClick = {
-                val maxSeconds = duration ?: return@TextButton
+            TextButton(enabled = !busy, onClick = {
                 busy = true
                 scope.launch {
                     try {
-                        val savedGreeting = if (greeting.trim() == localizedDefaultGreeting.trim()) {
-                            CallPolicy.DEFAULT_GREETING
-                        } else {
-                            greeting
-                        }
-                        if (onSave(config.copy(greeting = savedGreeting, systemPrompt = prompt, maxCallSeconds = maxSeconds))) onDismiss()
-                        else error = true
+                        val saved = if (greeting.trim() == localizedDefaultGreeting.trim()) CallPolicy.DEFAULT_GREETING else greeting
+                        if (onSave(saved)) onDismiss() else error = true
                     } finally { busy = false }
                 }
             }) { Text(stringResource(R.string.calls_save)) }

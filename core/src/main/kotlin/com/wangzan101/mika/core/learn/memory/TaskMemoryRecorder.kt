@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.learn.memory
 
+import com.wangzan101.mika.core.model.takeWhole
 import com.wangzan101.mika.core.screen.observation.ObsKind
 import com.wangzan101.mika.core.screen.observation.PlaceKind
 import com.wangzan101.mika.core.run.record.RunEvent
@@ -113,5 +114,5 @@ object TaskMemoryRecorder {
     private const val APP_MAX = 8
     private const val SITE_MAX = 8
 
-    private fun String.clip(max: Int): String = if (length <= max) this else take(max) + "…"
+    private fun String.clip(max: Int): String = if (length <= max) this else takeWhole(max) + "…"
 }

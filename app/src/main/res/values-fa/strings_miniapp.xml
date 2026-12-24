@@ -2,7 +2,7 @@
 <resources>
     <string name="miniapp_flag_title">مینی‌اپ‌ها</string>
     <string name="dev_miniapp_selftest">خودآزمایی مینی‌اپ</string>
-    <string name="dev_miniapp_selftest_sub">بررسی پایگاه داده گوشی و اجرای آزمایشی صفحه</string>
+    <string name="dev_miniapp_selftest_sub">پایگاه داده و اجرای آزمایشی رابط</string>
     <string name="dev_miniapp_selftest_running">در حال بررسی…</string>
     <string name="dev_miniapp_selftest_passed">همه بررسی‌ها موفق بود</string>
     <string name="dev_miniapp_selftest_failed">%1$d مورد ناموفق: %2$s</string>
@@ -40,11 +40,7 @@
     <string name="miniapp_suggestion">پیشنهاد Mika: %1$s</string>
     <string name="miniapp_suggestion_yes">باشه</string>
     <string name="miniapp_suggestion_no">لازم نیست</string>
-    <string name="miniapp_paused">Mika متوقف شده است. اینجا همچنان می‌توانی ببینی و ثبت کنی؛ کارهایی که به Mika یا هوش مصنوعی سپرده می‌شود تا ادامه دادن صبر می‌کند.</string>
     <string name="miniapp_unavailable">این مینی‌اپ دیگر وجود ندارد</string>
-    <string name="dev_miniapp_samples">نصب مینی‌اپ‌های نمونه</string>
-    <string name="dev_miniapp_samples_sub">دفتر هزینه، پایش قیمت و کدهای مرسوله را اضافه کن و دفتر هزینه را باز کن</string>
-    <string name="dev_miniapp_samples_failed">نصب نشد: %1$s</string>
     <string name="miniapp_new">جدید</string>
     <string name="miniapp_list_empty">هنوز مینی‌اپی نیست. به Mika بگو چه می‌خواهی تا برایت بسازد.</string>
     <string name="miniapp_new_draft">"برایم یک مینی‌اپ بساز: "</string>

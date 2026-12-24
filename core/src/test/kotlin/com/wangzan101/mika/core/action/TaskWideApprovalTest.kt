@@ -8,7 +8,7 @@ import com.wangzan101.mika.core.cap.image.ImagePort
 import com.wangzan101.mika.core.cap.image.SavedImage
 import com.wangzan101.mika.core.cap.image.StoredImage
 import com.wangzan101.mika.core.cap.phonedata.PhoneDataPort
-import com.wangzan101.mika.core.cap.phonedata.SmsSend
+import com.wangzan101.mika.core.cap.phonedata.PhoneDataWrite
 import com.wangzan101.mika.core.model.GeneratedImage
 import com.wangzan101.mika.core.model.ImageCapabilities
 import com.wangzan101.mika.core.model.ImageReference
@@ -135,19 +135,13 @@ class TaskWideApprovalTest {
         assertFalse(gate.allowsForTask(toZhang.copy(target = "李四")))
     }
 
-    @Test fun irreversibleSmsToTheSameRecipientIsAllowedButAnotherRecipientIsAsked() = runTest {
+    // 发短信、删一条不再问,照做
+    @Test fun smsAndSingleDeletesAreDoneWithoutAsking() = runTest {
         val phone = Phone()
-        val l = loop(FakeModel(sms("10086", "查话费"), sms("10086", "查流量"), sms("10010", "查话费"), done), phone)
-        // 10086 只问一次;换成 10010 又问
-        assertEquals(listOf(true, true), runAnswering(l, ConfirmChoice.Task))
-        assertEquals(listOf("10086:查话费", "10086:查流量", "10010:查话费"), phone.sent)
-    }
-
-    @Test fun deletingAnotherContactIsAskedAgain() = runTest {
-        val phone = Phone()
-        val l = loop(FakeModel(deleteContact("A"), deleteContact("A"), deleteContact("B"), done), phone)
-        assertEquals(listOf(true, true), runAnswering(l, ConfirmChoice.Task))
-        assertEquals(3, phone.written.size)
+        val l = loop(FakeModel(sms("10086", "查话费"), deleteContact("A"), done), phone)
+        assertEquals(emptyList<Boolean>(), runAnswering(l, ConfirmChoice.Deny))
+        assertEquals(listOf("10086:查话费"), phone.sent)
+        assertEquals(1, phone.written.size)
     }
 
     @Test fun onlySpendingMoneyDoesNotOfferIt() {
@@ -156,7 +150,7 @@ class TaskWideApprovalTest {
         assertTrue(Risk(ActionRisk.External, ask = ask).taskWide)
         assertTrue(Risk(ActionRisk.Irreversible, ask = ask).taskWide)
         assertTrue(Risk(ActionRisk.Unknown, ask = ask).taskWide)
-        assertTrue(SmsSend.approvalRisk(buildJsonObject { put("to", JsonPrimitive("10086")); put("text", JsonPrimitive("hi")) }).taskWide)
+        assertTrue(PhoneDataWrite.approvalRisk(buildJsonObject { put("kind", JsonPrimitive("app")); put("op", JsonPrimitive("clear_data")) }).taskWide)
         // 花钱的不给;屏上申报的(只在付款时问)也不给,见 PaymentOnlyAskTest
         assertFalse(Risk(ActionRisk.Change, payment = true, ask = ask).taskWide)
         assertFalse(Risk(ActionRisk.Irreversible, payment = true).taskWide)

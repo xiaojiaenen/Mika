@@ -14,6 +14,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +57,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -70,6 +73,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -87,10 +91,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** 分组小标题:13 / 500,辅助文字色。 */
+/** 分组小标题:13 / 500,辅助文字色。往里缩 16,和卡片里的图标、文字起点对齐(不停在卡片外沿)。 */
 @Composable
 fun GroupLabel(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier.padding(top = 8.dp, bottom = 8.dp), style = MikaType.Label, color = MikaTheme.colors.ink3)
+    Text(text, modifier.padding(start = 16.dp, top = 6.dp, bottom = 8.dp), style = MikaType.Label, color = MikaTheme.colors.ink3)
 }
 
 /** 分组下面的说明,和卡片里的文字对齐。 */
@@ -102,14 +106,14 @@ fun FooterNote(text: String, modifier: Modifier = Modifier, color: Color = Color
     )
 }
 
-/** 一行摘要 + 可展开的「详情」:默认只显示 [summary],点「详情」展开 [detail] 全文。间距由调用方用 [modifier] 给。 */
+/** 一行摘要 + 可展开的「详情」:默认只显示 [summary](可以为空,只留「详情」),点「详情」展开 [detail] 全文。间距由调用方用 [modifier] 给。 */
 @Composable
 fun DetailNote(summary: String, detail: String, modifier: Modifier = Modifier) {
     var open by rememberSaveable { mutableStateOf(false) }
     val reduce = MikaTheme.reduceMotion
     val chevronAngle by animateFloatAsState(if (open) 90f else 0f, MikaMotion.switch(reduce), label = "detail-chevron")
     Column(modifier) {
-        Text(summary, style = MikaType.Hint, color = MikaTheme.colors.ink3)
+        if (summary.isNotBlank()) Text(summary, style = MikaType.Hint, color = MikaTheme.colors.ink3)
         if (detail.isNotBlank()) {
             Row(
                 Modifier.clickable { open = !open }.padding(top = 4.dp),
@@ -118,11 +122,11 @@ fun DetailNote(summary: String, detail: String, modifier: Modifier = Modifier) {
                 DirectionalIcon(
                     MikaIcons.Chevron, null,
                     Modifier.size(MikaSize.SmallIcon).rotate(chevronAngle),
-                    tint = MikaTheme.colors.accent,
+                    tint = MikaTheme.colors.ink2,
                 )
                 Text(
                     tr(R.string.details), Modifier.padding(start = 2.dp),
-                    style = MikaType.Hint.copy(fontWeight = FontWeight.SemiBold), color = MikaTheme.colors.accent,
+                    style = MikaType.Hint.copy(fontWeight = FontWeight.SemiBold), color = MikaTheme.colors.ink2,
                 )
             }
             AnimatedVisibility(
@@ -241,7 +245,7 @@ fun FoldRow(
                         ValueTone.Ok -> if (LocalPlainList.current) c.ink3 else c.ok
                         ValueTone.Warn -> c.warn
                         ValueTone.Bad -> c.bad
-                        ValueTone.Link -> c.accent
+                        ValueTone.Link -> c.ink
                     }
                     Text(
                         trailingText,
@@ -282,13 +286,13 @@ private fun FoldExpandPill(expanded: Boolean, reduceMotion: Boolean) {
     }
 }
 
-/** 图标块的底色和图形色。默认中性;只有状态才上色。 */
+/** 图标块的底色和图形色。默认中性;只有状态才上色。[Accent] 是「添加」这类动作行,也用黑白,不用强调色。 */
 enum class TileTone {
     Neutral, Accent, Ok, Warn, Bad;
 
     fun colors(c: MikaColors): Pair<Color, Color> = when (this) {
         Neutral -> c.neutralSoft to c.ink
-        Accent -> c.accentSoft to c.accent
+        Accent -> c.neutralSoft to c.ink
         Ok -> c.okSoft to c.ok
         Warn -> c.warnSoft to c.warn
         Bad -> c.badSoft to c.bad
@@ -305,7 +309,8 @@ fun IconTile(icon: ImageVector, tone: TileTone = TileTone.Neutral, brandTile: Co
     // 简约列表:图标直接画,不垫底块;占位宽度不变,分隔线和文字仍对齐
     if (brandTile == null && LocalPlainList.current) {
         Box(Modifier.size(MikaSize.Tile), contentAlignment = Alignment.Center) {
-            Icon(icon, null, Modifier.size(22.dp), tint = if (tone == TileTone.Neutral || tone == TileTone.Ok) MikaTheme.colors.ink else fg)
+            // 图标比标题浅一档:先看到字,图标只是帮着认
+            Icon(icon, null, Modifier.size(22.dp), tint = if (tone == TileTone.Neutral || tone == TileTone.Ok) MikaTheme.colors.ink2 else fg)
         }
         return
     }
@@ -360,6 +365,8 @@ fun ListRow(
     titleMaxLines: Int = Int.MAX_VALUE,
     /** 解释这一行是什么的说明:简约列表里收到卡片下面当脚注,别处照旧显示在标题下。 */
     note: String? = null,
+    /** 标题后面的小标签(如接入方式「远程」「USB」);标题长了省略标题,标签留着。 */
+    titleTag: String? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val c = MikaTheme.colors
@@ -367,55 +374,100 @@ fun ListRow(
     // 所在组让不让画图标在测量时才定(见 rememberCardIcon),这里只管有没有图标
     val iconShown = if (brandTile != null) AlwaysShowIcon else rememberCardIcon(icon)
     val sub = listOfNotNull(subtitle?.takeIf { it.isNotEmpty() }, note?.takeIf { !noteInCard && it.isNotEmpty() }).joinToString("\n").ifEmpty { null }
-    Row(
+    RowSlots(
         modifier.fillMaxWidth()
             .topHairline(first, c.hair) { if (icon != null && iconShown()) TextStartWithIcon else TextStartPlain }
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .heightIn(min = MikaSize.RowMin)
             .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) {
-            Row(Modifier.collapsedUnless(iconShown), verticalAlignment = Alignment.CenterVertically) {
-                IconTile(icon, tone, brandTile)
-                Spacer(Modifier.width(RowGap))
+        icon = {
+            if (icon != null) {
+                Row(Modifier.collapsedUnless(iconShown), verticalAlignment = Alignment.CenterVertically) {
+                    IconTile(icon, tone, brandTile)
+                    Spacer(Modifier.width(RowGap))
+                }
             }
-        }
-        Column(Modifier.weight(1f).padding(vertical = 11.dp)) {
-            Text(title, style = MikaType.Body, color = titleColor.takeOrElse { c.ink },
-                maxLines = titleMaxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            if (!sub.isNullOrEmpty()) Text(sub, Modifier.padding(top = 2.dp), style = MikaType.Caption, color = c.ink3)
-            if (!detail.isNullOrEmpty()) Text(detail, Modifier.padding(top = 2.dp), style = MikaType.Hint, color = detailColor.takeOrElse { c.ink3 })
-        }
-        // 行尾最多占标题旁可用宽度的一半出头:值再长也只省略值,标题不被挤没
-        Row(
-            Modifier.trailingSlot(TrailingMaxFraction, RowGap),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(RowGap),
-            content = trailing,
-        )
-    }
+        },
+        title = {
+            Column(Modifier.padding(vertical = 11.dp)) {
+                if (titleTag == null) Text(title, style = MikaType.Body, color = titleColor.takeOrElse { c.ink },
+                    maxLines = titleMaxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                else Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, Modifier.weight(1f, fill = false), style = MikaType.Body, color = titleColor.takeOrElse { c.ink },
+                        maxLines = titleMaxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Text(titleTag, Modifier.padding(start = 8.dp).background(c.fill, RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
+                        style = MikaType.Caption, color = c.ink2, maxLines = 1)
+                }
+                if (!sub.isNullOrEmpty()) Text(sub, Modifier.padding(top = 2.dp), style = MikaType.Caption, color = c.ink3)
+                if (!detail.isNullOrEmpty()) Text(detail, Modifier.padding(top = 2.dp), style = MikaType.Hint, color = detailColor.takeOrElse { c.ink3 })
+            }
+        },
+        trailing = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(RowGap),
+                content = trailing,
+            )
+        },
+    )
 }
 
 /** 行里图标块、标题、行尾之间的间距。 */
 private val RowGap = 14.dp
 
-/** 行尾([ListRow] 的 trailing)最多占图标块以外宽度的比例。 */
+/** 两边都放不下时,行尾([ListRow] 的 trailing)最多占图标块以外宽度的比例。 */
 private const val TrailingMaxFraction = 0.52f
 
 /**
- * 行尾的位置:宽度不超过父布局给的最大宽度的 [fraction](宽度不受限时不管),有内容时前面空出 [gap],
- * 没内容时整块不占地方(和以前一样,标题一直排到行尾)。一次测量,不用子组合。
+ * 一行里图标、标题、行尾怎么分宽度:标题和行尾各按自己要的宽度占,放得下就都不省略
+ * (短标题旁边的长值,如「0.1.62 可更新」,不再被一刀切的比例截断);
+ * 两边加起来放不下时,行尾最多占 [TrailingMaxFraction],标题拿剩下的 —— 省略的是行尾的值,标题不被挤没。
+ * 行尾没内容时整块不占地方,标题一直排到行尾。各块纵向居中,一次测量,不用子组合。
  */
-private fun Modifier.trailingSlot(fraction: Float, gap: Dp) = layout { measurable, constraints ->
-    val gapPx = gap.roundToPx()
-    val c = if (constraints.hasBoundedWidth) {
-        val max = ((constraints.maxWidth * fraction).roundToInt() - gapPx).coerceAtLeast(0)
-        constraints.copy(minWidth = 0, maxWidth = max)
-    } else constraints.copy(minWidth = 0)
-    val p = measurable.measure(c)
-    if (p.width == 0) layout(0, p.height) {}
-    else layout(p.width + gapPx, p.height) { p.placeRelative(gapPx, 0) }
+@Composable
+private fun RowSlots(
+    modifier: Modifier,
+    icon: @Composable () -> Unit,
+    title: @Composable () -> Unit,
+    trailing: @Composable () -> Unit,
+) {
+    Layout(contents = listOf(icon, title, trailing), modifier = modifier) { (iconM, titleM, trailM), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val gapPx = RowGap.roundToPx()
+        val iconP = iconM.firstOrNull()?.measure(loose)
+        val iconW = iconP?.width ?: 0
+        val titleItem = titleM.first()
+        val trailItem = trailM.firstOrNull()
+        val trailP: Placeable?
+        val titleP: Placeable
+        if (constraints.hasBoundedWidth) {
+            val avail = (constraints.maxWidth - iconW).coerceAtLeast(0)
+            val trailNeed = trailItem?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
+            val gapW = if (trailNeed > 0) gapPx else 0
+            val titleNeed = titleItem.maxIntrinsicWidth(Constraints.Infinity)
+            // 放得下就按需要给;放不下时,标题要的少就把剩下的都给行尾,否则行尾退到比例上限
+            val cap = ((avail * TrailingMaxFraction).roundToInt() - gapW).coerceAtLeast(0)
+            val spare = (avail - gapW - titleNeed).coerceAtLeast(0)
+            trailP = trailItem?.measure(loose.copy(maxWidth = trailNeed.coerceAtMost(maxOf(cap, spare))))
+            val used = (trailP?.width ?: 0).let { if (it > 0) it + gapPx else 0 }
+            val titleW = (avail - used).coerceAtLeast(0)
+            titleP = titleItem.measure(loose.copy(minWidth = titleW, maxWidth = titleW))
+        } else {
+            trailP = trailItem?.measure(loose)
+            titleP = titleItem.measure(loose)
+        }
+        val trailW = trailP?.width ?: 0
+        val w = if (constraints.hasBoundedWidth) constraints.maxWidth
+        else iconW + titleP.width + if (trailW > 0) trailW + gapPx else 0
+        val h = maxOf(iconP?.height ?: 0, titleP.height, trailP?.height ?: 0)
+            .coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(w, h) {
+            fun place(p: Placeable?, x: Int) = p?.placeRelative(x, (h - p.height) / 2)
+            place(iconP, 0)
+            place(titleP, iconW)
+            place(trailP, w - trailW)
+        }
+    }
 }
 
 enum class ValueTone { Plain, Ok, Warn, Bad, Link }
@@ -433,18 +485,32 @@ fun RowScope.RowValue(text: String, tone: ValueTone = ValueTone.Plain, modifier:
             ValueTone.Ok -> if (LocalPlainList.current) c.ink3 else c.ok
             ValueTone.Warn -> c.warn
             ValueTone.Bad -> c.bad
-            ValueTone.Link -> c.accent
+            ValueTone.Link -> c.ink
         },
         maxLines = 1,
         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
     )
 }
 
-/** 行尾的小箭头:点进去还有一页。 */
+/**
+ * 行尾的小箭头:点进去还有一页。比行尾的值再淡一档,一页几十个箭头不抢眼。
+ * 图形只占 16dp 图标中间一小条,左边本来就空着:往左让出 [ChevronTuck] 的位置,值和箭头之间不再空一大截,
+ * 箭头自己的位置不动。
+ */
 @Composable
 fun RowChevron() {
-    DirectionalIcon(MikaIcons.Chevron, null, Modifier.size(MikaSize.SmallIcon), tint = MikaTheme.colors.ink3)
+    DirectionalIcon(
+        MikaIcons.Chevron, null,
+        Modifier.layout { m, c ->
+            val p = m.measure(c)
+            val tuck = ChevronTuck.roundToPx().coerceAtMost(p.width)
+            layout(p.width - tuck, p.height) { p.placeRelative(-tuck, 0) }
+        }.size(MikaSize.SmallIcon),
+        tint = MikaTheme.colors.ink3.copy(alpha = 0.6f),
+    )
 }
+
+private val ChevronTuck = 8.dp
 
 /** 单选行:左边圆圈,选中时实心强调色。分隔线从文字处开始。 */
 @Composable
@@ -557,35 +623,6 @@ fun InputRow(
             FieldClearButton(clearDescription, onClear, clearModifier.padding(start = 4.dp))
         }
         if (trailing != null) Box(Modifier.padding(start = 8.dp)) { trailing() }
-    }
-}
-
-/**
- * 卡片里和 [InputRow] 排成一列的选择行:左边同样宽的标题,现在选的值从输入框里文字的位置起排,行尾一个小箭头;
- * 点了由调用方弹出选择。同一张卡片里既有输入行又有选择行时用它,两种行的内容上下对齐。
- */
-@Composable
-fun PickRow(
-    label: String,
-    value: String,
-    onClick: () -> Unit,
-    first: Boolean = false,
-    labelWidth: Dp = 84.dp,
-    modifier: Modifier = Modifier,
-) {
-    val c = MikaTheme.colors
-    Row(
-        modifier.fillMaxWidth().topHairline(first, TextStartPlain, c.hair)
-            .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = MikaSize.RowMin).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, Modifier.width(labelWidth), style = MikaType.Body, color = c.ink)
-        Text(
-            value, Modifier.weight(1f), style = MikaType.Body, color = c.ink,
-            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-        )
-        RowChevron()
     }
 }
 

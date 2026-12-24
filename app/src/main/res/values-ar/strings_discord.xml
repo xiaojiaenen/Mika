@@ -2,7 +2,6 @@
 <resources>
     <string name="discord_title">Discord</string>
     <string name="discord_entry_subtitle">تحكم في Mika عبر رسائل Discord الخاصة ببوتك</string>
-    <string name="discord_intro">تحدّث مع Mika في رسائل Discord الخاصة باستخدام بوتك الشخصي. لا يمر أي شيء عبر خادم مشترك.</string>
     <string name="discord_entry_unbound">غير متصل</string>
     <string name="discord_entry_paused">متوقف مؤقتًا</string>
     <string name="discord_entry_connected">متصل</string>
@@ -38,9 +37,6 @@
     <string name="discord_bot_label">البوت</string>
     <string name="discord_owner_label">المالك المرتبط</string>
     <string name="discord_receive_title">استقبال رسائل Discord</string>
-    <string name="discord_receive_subtitle">أبقِ Discord متصلاً في الخلفية لتستقبل Mika رسائلك الخاصة</string>
-    <string name="discord_unlock_title">فتح قفل الشاشة عن بُعد</string>
-    <string name="discord_unlock_subtitle">متوقف افتراضياً. إذا كان هاتفك مقفلاً عند مراسلة Mika، يسمح لها بفتح الشاشة برمز PIN أو كلمة المرور المحفوظة.</string>
     <string name="discord_actions_section">إجراءات</string>
     <string name="discord_send_test">إرسال رسالة تجريبية</string>
     <string name="discord_sending_test">جارٍ الإرسال…</string>
@@ -60,11 +56,12 @@
     <string name="discord_notif_turn_off">إيقاف</string>
     <string name="discord_open_short">فتح</string>
     <string name="discord_step1_item1_title">1. أنشئ تطبيقاً وبوتاً في Discord</string>
-    <string name="discord_step1_item1_sub">اضغط فتح وسجّل الدخول، انقر New Application، افتح تبويب Bot واضغط Reset Token ثم Copy.</string>
+    <string name="discord_step1_item1_sub">بعد الفتح: New Application ← Bot ← Reset Token، ثم انسخ الرمز.</string>
     <string name="discord_step1_item3_title">2. الصق رمز البوت</string>
-    <string name="discord_step1_item3_sub">الصق الرمز أدناه واضغط تحقق (لا تحتاج الرسائل الخاصة إلى أذونات الخادم).</string>
+    <string name="discord_step1_item3_sub">لا حاجة لتحديد أي أذونات للخادم.</string>
     <string name="discord_pair_step1_title">1. أضف البوت إلى خادم خاص أولاً</string>
-    <string name="discord_pair_step1_sub">يحظر Discord الرسائل الخاصة ما لم تشتركا في خادم أو تصرّح للتطبيق. اضغط إضافة، اختر خادماً خاصاً، ثم Authorize.</string>
+    <string name="discord_pair_step1_sub">اضغط «إضافة»، واختر خادمًا خاصًا بك، ثم Authorize.</string>
+    <string name="discord_pair_why">يسمح Discord بالرسائل المباشرة فقط مع بوت يشاركك خادمًا (أو سبق أن أذنت له)، لذا أضفه أولًا إلى أحد خوادمك.</string>
     <string name="discord_add_bot_short">إضافة</string>
     <string name="discord_pair_step2_title">2. انسخ رمز الاقتران</string>
     <string name="discord_pair_step3_title">3. افتح الرسالة الخاصة وأرسل</string>
@@ -79,7 +76,7 @@
     <string name="discord_group_step1_title">1. أضف البوت إلى خادمك</string>
     <string name="discord_group_step1_sub">إن لم يكن هناك بعد، استخدم رابط «إضافة البوت» نفسه الذي استخدمته عند الإقران واختر ذلك الخادم.</string>
     <string name="discord_group_step2_title">2. اسمح له بالقراءة والكتابة في القناة</string>
-    <string name="discord_group_step2_sub">يجب أن يرى البوت القناة ويرسل الرسائل فيها (إعدادات القناة ← الأذونات). معظم الخوادم تسمح بذلك مسبقًا.</string>
+    <string name="discord_group_step2_sub">معظم الخوادم تسمح بذلك مسبقًا؛ وإلا فغيّره من إعدادات القناة ← الأذونات.</string>
     <string name="discord_group_step3_title">3. اذكر البوت</string>
     <string name="discord_group_step3_sub">في تلك القناة، اكتب @اسم_البوت وما تحتاجه. يرد Mika في القناة.</string>
 </resources>

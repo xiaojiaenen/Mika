@@ -2,7 +2,6 @@
 <resources>
     <string name="discord_title">Discord</string>
     <string name="discord_entry_subtitle">کنترل Mika از طریق پیام خصوصی Discord با ربات خودتان</string>
-    <string name="discord_intro">با ربات شخصی خودتان در پیام خصوصی Discord با Mika گفتگو کنید. هیچ پیامی از سرور مشترک نمی‌گذرد.</string>
     <string name="discord_entry_unbound">متصل نیست</string>
     <string name="discord_entry_paused">متوقف شده</string>
     <string name="discord_entry_connected">متصل</string>
@@ -38,9 +37,6 @@
     <string name="discord_bot_label">ربات</string>
     <string name="discord_owner_label">مالک جفت‌شده</string>
     <string name="discord_receive_title">دریافت پیام‌های Discord</string>
-    <string name="discord_receive_subtitle">Discord را در پس‌زمینه متصل نگه دارید تا Mika پیام‌های خصوصی شما را دریافت کند</string>
-    <string name="discord_unlock_title">باز کردن قفل صفحه از راه دور</string>
-    <string name="discord_unlock_subtitle">به‌طور پیش‌فرض خاموش است. اگر هنگام پیام خصوصی در Discord گوشی قفل باشد، به Mika اجازه می‌دهد با پین یا رمز ذخیره‌شده صفحه را باز کند.</string>
     <string name="discord_actions_section">اقدامات</string>
     <string name="discord_send_test">ارسال پیام آزمایشی</string>
     <string name="discord_sending_test">در حال ارسال…</string>
@@ -60,11 +56,12 @@
     <string name="discord_notif_turn_off">خاموش کردن</string>
     <string name="discord_open_short">باز کردن</string>
     <string name="discord_step1_item1_title">۱. یک برنامه و ربات Discord بسازید</string>
-    <string name="discord_step1_item1_sub">باز کردن را بزنید و وارد شوید، New Application بسازید، به تب Bot بروید و Reset Token سپس Copy را بزنید.</string>
+    <string name="discord_step1_item1_sub">پس از باز شدن: New Application ← Bot ← Reset Token و توکن را کپی کنید.</string>
     <string name="discord_step1_item3_title">۲. توکن ربات را جای‌گذاری کنید</string>
-    <string name="discord_step1_item3_sub">توکن را پایین جای‌گذاری و تأیید کنید (پیام خصوصی نیازی به مجوز سرور ندارد).</string>
+    <string name="discord_step1_item3_sub">لازم نیست هیچ مجوز سروری را تیک بزنید.</string>
     <string name="discord_pair_step1_title">۱. ابتدا ربات را به یک سرور خصوصی اضافه کنید</string>
-    <string name="discord_pair_step1_sub">Discord تا زمانی که سرور مشترک یا مجوز برنامه نباشد پیام خصوصی را مسدود می‌کند. افزودن را بزنید، سرور خصوصی را انتخاب و Authorize کنید.</string>
+    <string name="discord_pair_step1_sub">روی «افزودن» بزنید، یکی از سرورهای خودتان را انتخاب کنید و Authorize را بزنید.</string>
+    <string name="discord_pair_why">Discord فقط با رباتی اجازهٔ پیام خصوصی می‌دهد که با شما در یک سرور باشد (یا قبلاً مجوز داده باشید)، پس اول آن را به یکی از سرورهایتان اضافه کنید.</string>
     <string name="discord_add_bot_short">افزودن</string>
     <string name="discord_pair_step2_title">۲. کد جفت‌سازی را کپی کنید</string>
     <string name="discord_pair_step3_title">۳. پیام خصوصی را باز و ارسال کنید</string>
@@ -79,7 +76,7 @@
     <string name="discord_group_step1_title">1. ربات را به سرور اضافه کنید</string>
     <string name="discord_group_step1_sub">اگر هنوز آنجا نیست، از همان پیوند «افزودن ربات» هنگام جفت‌سازی استفاده کنید و آن سرور را انتخاب کنید.</string>
     <string name="discord_group_step2_title">2. اجازه خواندن و نوشتن در کانال بدهید</string>
-    <string name="discord_group_step2_sub">ربات باید کانال را ببیند و بتواند در آن پیام بفرستد (تنظیمات کانال ← مجوزها). بیشتر سرورها از قبل اجازه می‌دهند.</string>
+    <string name="discord_group_step2_sub">بیشتر سرورها از قبل اجازه می‌دهند؛ وگرنه در تنظیمات کانال ← مجوزها تغییرش دهید.</string>
     <string name="discord_group_step3_title">3. ربات را منشن کنید</string>
     <string name="discord_group_step3_sub">در آن کانال بنویسید @نام_ربات و کاری که می‌خواهید. Mika در کانال پاسخ می‌دهد.</string>
 </resources>

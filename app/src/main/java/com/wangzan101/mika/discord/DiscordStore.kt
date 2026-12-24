@@ -1,7 +1,7 @@
 package com.wangzan101.mika.discord
 
+import com.wangzan101.mika.diag.MikaLog
 import android.content.Context
-import android.util.Log
 import com.wangzan101.mika.channel.ChannelGroups
 import com.wangzan101.mika.channel.PendingChannelMessage
 import com.wangzan101.mika.core.run.ChannelPeer
@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 
 @Serializable
@@ -34,16 +35,10 @@ private data class DiscordState(
     val recentSources: Map<String, String> = emptyMap(),
     val pending: List<PendingChannelMessage> = emptyList(),
     val acknowledgedMessages: List<String> = emptyList(),
+    val dmHistoryCursor: String? = null,
 )
 
-@Serializable
-private data class DiscordUnlockGrant(
-    val allowed: Boolean = false,
-    val ownerUserId: String = "",
-    val dmChannelId: String = "",
-)
-
-/** Discord 账号(加密)、收件箱记录(待处理 + 已确认的消息 id)和远程解锁授权。 */
+/** Discord 账号(加密)和收件箱记录(待处理 + 已确认的消息 id)。 */
 class DiscordStore internal constructor(
     private val dir: File,
     private val cipher: KeyCipher,
@@ -53,15 +48,16 @@ class DiscordStore internal constructor(
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val accountFile get() = File(dir, "account.enc")
     private val stateFile get() = File(dir, "state.json")
-    private val unlockFile get() = File(dir, "unlock.json")
 
     private val _account = MutableStateFlow(readAccount())
     val account: StateFlow<DiscordAccount?> = _account.asStateFlow()
 
-    private val _unlockAllowed = MutableStateFlow(readUnlock()?.allowed == true)
-    val unlockAllowed: StateFlow<Boolean> = _unlockAllowed.asStateFlow()
-
     private var state = readState()
+
+    init {
+        // 解锁改由「手机操作」统一开关管，旧版单渠道授权文件不再使用
+        runCatching { File(dir, "unlock.json").delete() }
+    }
 
     /** 群里 @Mika 的开关;主人是绑定的那个用户。 */
     val groups = ChannelGroups(File(dir, "group_policy.json")) { _account.value?.ownerUserId }
@@ -73,7 +69,6 @@ class DiscordStore internal constructor(
         val previous = _account.value
         if (previous == null || previous.ownerUserId != account.ownerUserId || previous.botUserId != account.botUserId) {
             writeState(DiscordState())
-            setUnlockAllowed(false)
         }
         dir.mkdirs()
         val raw = json.encodeToString(DiscordAccount.serializer(), account).encodeToByteArray()
@@ -102,22 +97,10 @@ class DiscordStore internal constructor(
         }
     }
 
-    @Synchronized fun setUnlockAllowed(allowed: Boolean) {
-        dir.mkdirs()
-        val acc = _account.value
-        val grant = if (allowed && acc != null) {
-            DiscordUnlockGrant(allowed = true, ownerUserId = acc.ownerUserId, dmChannelId = acc.dmChannelId)
-        } else {
-            DiscordUnlockGrant(allowed = false)
-        }
-        AtomicFiles.write(unlockFile, json.encodeToString(DiscordUnlockGrant.serializer(), grant), durable = true)
-        _unlockAllowed.value = grant.allowed
-    }
-
+    /** 只有已绑定的主人在自己的私信对话里才行，群里的消息不算。 */
     @Synchronized fun canUnlock(peer: ChannelPeer?): Boolean {
-        if (peer == null || !accepts(peer)) return false
-        val grant = readUnlock()?.takeIf { it.allowed } ?: return false
-        return peer.peerId == grant.ownerUserId && peer.threadId == grant.dmChannelId
+        if (peer == null || peer.group != null || !accepts(peer)) return false
+        return isOwner(peer.peerId, peer.threadId)
     }
 
     @Synchronized fun hasMessage(messageId: String): Boolean =
@@ -136,25 +119,28 @@ class DiscordStore internal constructor(
         replyToAskId: String? = null,
         noticeOnly: Boolean = false,
         requireMatchingAsk: Boolean? = null,
+        alsoNotice: String? = null,
     ): PendingChannelMessage? {
         if (!accepts(peer) || hasMessage(messageId)) return null
-        val entry = PendingChannelMessage(messageId, peer, text, replyToAskId, noticeOnly, requireMatchingAsk)
-        writeState(state.copy(pending = state.pending + entry))
+        val entry = PendingChannelMessage(messageId, peer, text, replyToAskId, noticeOnly, requireMatchingAsk, alsoNotice)
+        val dmCursor = if (peer.group == null) latestMessageId(state.dmHistoryCursor, messageId) else state.dmHistoryCursor
+        writeState(state.copy(pending = state.pending + entry, dmHistoryCursor = dmCursor))
         return entry
     }
 
     @Synchronized fun pending(): List<PendingChannelMessage> = state.pending
 
-    /** 离线补收从这条之后开始:收过(确认过或待处理)的消息里编号最大的;还没收过时为空,不补。 */
-    @Synchronized fun catchUpCursor(): String? =
-        (state.acknowledgedMessages + state.pending.map { it.messageId })
-            .maxWithOrNull(compareBy({ it.length }, { it }))
+    /** 主人私信里已落盘的最大消息编号,频道消息不会推进私信补收。 */
+    @Synchronized fun catchUpCursor(): String? = state.dmHistoryCursor
 
-    @Synchronized fun acknowledge(messageId: String) {
-        if (messageId in state.acknowledgedMessages && state.pending.none { it.messageId == messageId }) return
+    @Synchronized fun acknowledge(messageId: String, privateMessage: Boolean = false) {
+        val dmCursor = if (privateMessage) latestMessageId(state.dmHistoryCursor, messageId) else state.dmHistoryCursor
+        if (dmCursor == state.dmHistoryCursor && messageId in state.acknowledgedMessages &&
+            state.pending.none { it.messageId == messageId }) return
         writeState(
             state.copy(
                 pending = state.pending.filterNot { it.messageId == messageId },
+                dmHistoryCursor = dmCursor,
                 acknowledgedMessages = (state.acknowledgedMessages.filterNot { it == messageId } + messageId)
                     .takeLast(MAX_ACKNOWLEDGED_MESSAGES),
             ),
@@ -164,19 +150,26 @@ class DiscordStore internal constructor(
     @Synchronized fun clear() {
         accountFile.delete()
         stateFile.delete()
-        unlockFile.delete()
         state = DiscordState()
         _account.value = null
-        _unlockAllowed.value = false
     }
 
     private fun readAccount(): DiscordAccount? = runCatching {
         if (!accountFile.isFile) return@runCatching null
         json.decodeFromString(DiscordAccount.serializer(), cipher.decrypt(accountFile.readBytes()).decodeToString())
-    }.onFailure { Log.w(TAG, "Failed to read discord account", it) }.getOrNull()
+    }.onFailure { MikaLog.w(TAG, "Failed to read discord account", it) }.getOrNull()
 
     private fun readState(): DiscordState = runCatching {
-        if (!stateFile.isFile) DiscordState() else json.decodeFromString(DiscordState.serializer(), stateFile.readText())
+        if (!stateFile.isFile) return@runCatching DiscordState()
+        val raw = json.parseToJsonElement(stateFile.readText()).jsonObject
+        val saved = json.decodeFromJsonElement(DiscordState.serializer(), raw)
+        if ("dmHistoryCursor" in raw) return@runCatching saved
+        val lastDm = _account.value?.let { saved.recentSources["${it.ownerUserId}:${it.dmChannelId}"] }
+            ?.takeIf { it in saved.acknowledgedMessages }
+        val privateIds = saved.pending.filter { it.peer.group == null }.map { it.messageId } + listOfNotNull(lastDm)
+        // 较旧的确认记录没有来源;找不到已落盘的私信时,保留旧的补收起点,避免重放任务。
+        saved.copy(dmHistoryCursor = privateIds.maxWithOrNull(MESSAGE_ORDER)
+            ?: (saved.acknowledgedMessages + saved.pending.map { it.messageId }).maxWithOrNull(MESSAGE_ORDER))
     }.getOrElse { DiscordState() }
 
     private fun writeState(next: DiscordState) {
@@ -185,15 +178,14 @@ class DiscordStore internal constructor(
         state = next
     }
 
-    private fun readUnlock(): DiscordUnlockGrant? = runCatching {
-        if (!unlockFile.isFile) return@runCatching null
-        json.decodeFromString(DiscordUnlockGrant.serializer(), unlockFile.readText())
-    }.getOrNull()
+    private fun latestMessageId(previous: String?, next: String): String =
+        if (previous == null || MESSAGE_ORDER.compare(next, previous) > 0) next else previous
 
     private fun peerKey(peer: ChannelPeer) = "${peer.peerId}:${peer.threadId}"
 
     companion object {
         private const val TAG = "DiscordStore"
+        private val MESSAGE_ORDER = compareBy<String>({ it.length }, { it })
         internal const val MAX_ACKNOWLEDGED_MESSAGES = 512
     }
 }

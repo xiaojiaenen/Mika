@@ -1,13 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="channel_group_section_title">سرورها و گروه‌ها</string>
-    <string name="channel_group_section_note">به‌طور پیش‌فرض خاموش است. وقتی روشن باشد، Mika در گروه یا کانال سرور فقط وقتی کسی آن را منشن کند پاسخ می‌دهد، همان‌جا.</string>
     <string name="channel_group_allow_title">اجازه پاسخ به منشن در سرور و گروه</string>
-    <string name="channel_group_allow_sub">وقتی Mika در گروه یا کانال منشن شد پاسخ دهد</string>
     <string name="channel_group_anyone_title">اجازه به همه هنگام منشن</string>
-    <string name="channel_group_anyone_sub">خاموش: در گروه‌ها فقط شما می‌توانید Mika را صدا بزنید. روشن: هر کسی در گروه می‌تواند با منشن کردن Mika با آن گفتگو کند، اما Mika برای او از گوشی یا اطلاعات شخصی شما استفاده نمی‌کند.</string>
+    <string name="channel_group_anyone_sub">دیگران فقط می‌توانند گفتگو کنند؛ نمی‌توانند از گوشی یا اطلاعات شخصی شما استفاده کنند.</string>
     <string name="channel_group_phone_others_title">اجازه اجرای کارهای گوشی برای دیگران</string>
-    <string name="channel_group_phone_others_sub">خاموش: دیگران فقط می‌توانند گفتگو کنند و در وب جستجو کنند. روشن: آن‌ها هم مثل شما می‌توانند از Mika بخواهند با گوشی شما کار انجام دهد.</string>
     <string name="channel_group_phone_warn_title">به دیگران اجازه کنترل گوشی بدهید؟</string>
     <string name="channel_group_phone_warn_body">هر کسی در گروه که Mika را منشن کند می‌تواند روی گوشی شما برنامه باز کند، کار انجام دهد و نتیجه را ببیند، و Mika ممکن است اطلاعات ذخیره‌شده شما را برای او به کار ببرد. فقط در گروه‌های کوچک و مورد اعتماد روشن کنید. پیام‌های گروه هرگز قفل صفحه را باز نمی‌کنند.</string>
     <string name="channel_group_phone_warn_confirm">اجازه دادن</string>

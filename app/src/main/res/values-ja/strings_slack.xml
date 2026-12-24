@@ -2,7 +2,6 @@
 <resources>
     <string name="slack_title">Slack</string>
     <string name="slack_entry_subtitle">Socket Mode を使って Slack DM から Mika を操作</string>
-    <string name="slack_intro">自分専用の Slack アプリを使ってプライベート DM で Mika とチャットできます。公開サーバーは不要です。</string>
     <string name="slack_entry_unbound">未接続</string>
     <string name="slack_entry_paused">一時停止</string>
     <string name="slack_entry_connected">接続済み</string>
@@ -43,9 +42,6 @@
     <string name="slack_workspace_label">ワークスペース</string>
     <string name="slack_owner_label">ペアリング済みオーナー</string>
     <string name="slack_receive_title">Slack メッセージを受信</string>
-    <string name="slack_receive_subtitle">DM を受け取れるようバックグラウンドで Slack に接続します</string>
-    <string name="slack_unlock_title">リモート画面ロック解除</string>
-    <string name="slack_unlock_subtitle">初期設定ではオフです。Slack DM から依頼した時に画面がロックされていれば、保存済みの PIN・パスワードでロック解除します。</string>
     <string name="slack_actions_section">操作</string>
     <string name="slack_send_test">テストメッセージを送信</string>
     <string name="slack_sending_test">送信中…</string>
@@ -67,9 +63,8 @@
     <string name="slack_notif_turn_off">オフにする</string>
     <string name="slack_open_short">開く</string>
     <string name="slack_step1_item1_title">1. 設定ファイルをコピー</string>
-    <string name="slack_step1_item1_sub">権限を自動設定する Slack アプリ設定をコピーします。</string>
     <string name="slack_step1_item2_title">2. Slack アプリを作成＆インストール</string>
-    <string name="slack_step1_item2_sub">「開く」→ Create New App → From a manifest でワークスペースを選び、設定を貼り付けて Install to Workspace を押します。</string>
+    <string name="slack_step1_item2_sub">「開く」→ Create New App → From a manifest で設定を貼り付け、Install to Workspace をクリックします。</string>
     <string name="slack_step1_item3_title">3. 2 つのトークンを貼り付け</string>
     <string name="slack_step1_item3_sub">Basic Information → App-Level Tokens で connections:write 付きの xapp- トークンを作成し、OAuth &amp; Permissions から xoxb- トークンをコピーします。</string>
     <string name="slack_tokens_label">App・Bot トークン</string>
@@ -84,7 +79,8 @@
     <string name="slack_supported">対応済み</string>
     <string name="slack_footer">個人 DM：ここで Mika と話せるのはペアリングしたあなたの Slack アカウントだけです。「サーバーとグループ」をオンにしない限り、ワークスペースのチャンネルや他の人は無視されます。トークンは端末内に安全に保存されます。</string>
     <string name="slack_group_step1_title">1. アプリがメンションを受け取れるようにする</string>
-    <string name="slack_group_step1_sub">Mika の設定から作ったアプリならそのままで大丈夫です。以前のアプリは、Slack App Settings の OAuth &amp; Permissions に app_mentions:read、Event Subscriptions に app_mention を追加し、Reinstall to Workspace をタップします。</string>
+    <string name="slack_group_step1_sub">Mika の設定で作ったアプリはそのままで大丈夫です。古いアプリは「詳細」を見てください。</string>
+    <string name="slack_group_old_app">古いアプリで @ メンションを受け取るには：OAuth &amp; Permissions に app_mentions:read、Event Subscriptions に app_mention を追加し、Reinstall to Workspace をタップします。</string>
     <string name="slack_group_step2_title">2. アプリをチャンネルに招待</string>
     <string name="slack_group_step2_sub">チャンネルで /invite @Mika（あなたのアプリ名）を送ります。</string>
     <string name="slack_group_step3_title">3. アプリをメンション</string>
