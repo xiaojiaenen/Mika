@@ -8,6 +8,8 @@
   - `MikaVoiceInteractionService`:系统认的那个助理服务,本身什么都不做,只是声明(`res/xml/voice_interaction.xml`:会话服务、识别服务、`supportsAssist`;锁屏上不叫出)。
   - `MikaVoiceSessionService`:每次叫出新建一个 `AssistantSession`。
   - `MikaRecognitionService`:占位的识别服务。安卓要求助理同时带一个识别服务,选成助理时系统会把「默认语音识别」一起换成它。它不识别,直接回客户端错误。
+  - `MikaAssistActivity`:系统按 Activity 方式启动助手时的落点;已绑着语音交互服务就开会话,否则转给 `WakeOverlayActivity`。
+  - `WakeOverlayActivity`:未设默认数字助理时电源键 / 唤醒词的兜底浮层,画同一个 `AssistantPanel`,不打开 Mika 主界面。
 - **功能**(`app/assistant/`):
   - `AssistantSession`:会话本身,画在系统给的会话窗口里(不要悬浮窗权限);界面在 `assistant/ui/AssistantPanel.kt`。
   - `AssistScreen`:把系统交来的屏幕变成和胶囊一样的 `CapturedScreen`。
@@ -35,12 +37,19 @@
 
 ## 设置
 
-悬浮胶囊设置页底部一组「设为默认数字助理」:显示 Mika 此刻是不是(`RoleManager.isRoleHeld(ROLE_ASSISTANT)`,回到页面时重看),点了打开系统的「辅助与语音输入」,没有就「默认应用」,再没有打开设置首页。普通 App 不能自己申请这个角色;内置助手(shell)连着、还没设时多一行「用内置助手一键设置」,执行 `cmd role add-role-holder android.app.role.ASSISTANT <包名>`,和用户在系统里选效果一样。
+设置首页「唤醒与对话」(`WakeAndConversationScreen`)把叫出 Mika 的方式收在一处:
+
+- **长按电源键**:三档目标(小布 / Mika / Gemini),由 `WakeRouting` 经 root 写 `/data/system/mika-hook/config.json`,`mika-hook` 在 `system_server` 里按目标分发;默认保持系统原样(小布),没装模块或没开 root 命令时选项不可选。
+- **默认数字助理**(`AssistantRoleRow`):显示 Mika 此刻是不是(`RoleManager.isRoleHeld(ROLE_ASSISTANT)`,回到页面时重看),点了打开系统的「辅助与语音输入」,没有就「默认应用」,再没有打开设置首页。普通 App 不能自己申请这个角色;用户明确选过 Mika 后,开机/更新/回到页面时 `AssistantRole` 会异步校正这个角色。
+- **语音唤醒**:`WakeWordToggle` 开关(默认关),开启后 `KwsService` 常驻听麦用 sherpa-onnx 检测「你好米卡」,命中后自动开听;语音包页也共用这一个开关。
+
+不论哪条路,唤醒后都落在助手面板(`AssistantSession` 或 `WakeOverlayActivity`),不会直接打开 Mika 主界面。电源键静默唤起(可打字或说话),语音唤醒自动开听。
 
 ## 没做的
 
 - 没用 App 主动交给助理的内容(网址、结构化数据)。
-- 不在锁屏上叫出;没有热词唤醒。
+- 不在锁屏上叫出(`voice_interaction.xml` 的 `supportsLaunchVoiceAssistFromKeyguard=false`),锁屏需先解锁。
+- 没有系统级热词通道(安卓的热词检测 API 只给预装助手),本地唤醒词靠前台麦克风服务实现,耗电与保活需在真机验收。
 - 清单里的 `voice-interaction-service` 没有单独开关「要不要屏幕结构 / 截图」的属性,给不给由叫出方式和系统设置决定。
 
 ## 验证

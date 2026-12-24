@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wake_page_title">唤醒与对话</string>
+    <string name="wake_power_group">长按电源键</string>
+    <string name="wake_power_lead">选择长按电源键后由谁应答。需要安装 Mika Hook（LSPosed 模块）并打开 root 命令。</string>
+    <string name="wake_target_breeno">小布（系统默认）</string>
+    <string name="wake_target_mika">Mika</string>
+    <string name="wake_target_gemini">Gemini</string>
+    <string name="wake_hook_ready">电源键接管已安装。</string>
+    <string name="wake_hook_missing">电源键接管未安装，系统保持原有行为。</string>
+    <string name="wake_hook_root_needed">root 命令未开启，无法读取或修改电源键目标。</string>
+    <string name="wake_assistant_group">默认数字助理</string>
+    <string name="wake_voice_group">语音唤醒</string>
+    <string name="wake_panel_note">唤醒后直接弹出助手面板，不会打开 Mika 主界面。电源键静默唤起，可打字或说话；语音唤醒会自动开始聆听。</string>
+    <string name="wake_keyguard_note">锁屏唤醒尚未启用，请先解锁再唤醒 Mika。</string>
+</resources>

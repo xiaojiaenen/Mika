@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -40,15 +39,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.wangzan101.mika.R
 import com.wangzan101.mika.about.DownloadPhase
+import com.wangzan101.mika.assistant.ui.WakeWordToggle
 import com.wangzan101.mika.download.DownloadProgress
 import com.wangzan101.mika.settings.ui.models.Page
 import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
-import com.wangzan101.mika.voice.kws.KwsService
-import com.wangzan101.mika.voice.kws.KwsSettings
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.core.content.ContextCompat
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.MikaDialog
 import com.wangzan101.mika.ui.components.MikaSwitch
@@ -76,35 +71,6 @@ fun VoicePacksScreen(onBack: () -> Unit) {
     Page(stringResource(R.string.voice_packs_title), onBack) {
         WakeWordToggle()
         VoicePacksSection(viewModel)
-    }
-}
-
-/** 唤醒词开关:常驻听麦检测「你好米卡」。默认关,开了才启动麦克风前台服务。 */
-@Composable
-private fun WakeWordToggle() {
-    val context = LocalContext.current
-    var on by remember { mutableStateOf(KwsSettings.enabled(context)) }
-    GroupCard {
-        ListRow(
-            MikaIcons.Mic,
-            stringResource(R.string.kws_toggle_title),
-            subtitle = stringResource(R.string.kws_toggle_subtitle),
-            trailing = {
-                Switch(
-                    checked = on,
-                    onCheckedChange = { checked ->
-                        if (checked && ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                            // 没麦克风权限时让主页去申请;这里不直接弹,避免和页面权限流重复
-                            on = false
-                            return@Switch
-                        }
-                        on = checked
-                        KwsSettings.setEnabled(context, checked)
-                        if (checked) KwsService.start(context) else KwsService.stop(context)
-                    },
-                )
-            },
-        )
     }
 }
 

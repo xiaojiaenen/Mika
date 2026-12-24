@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wake_page_title">Wake &amp; conversation</string>
+    <string name="wake_power_group">Long-press power button</string>
+    <string name="wake_power_lead">Choose what answers a long press of the power button. Requires the Mika Hook LSPosed module and root commands enabled.</string>
+    <string name="wake_target_breeno">Breeno (system default)</string>
+    <string name="wake_target_mika">Mika</string>
+    <string name="wake_target_gemini">Gemini</string>
+    <string name="wake_hook_ready">Power key hook is installed.</string>
+    <string name="wake_hook_missing">Power key hook is not installed; the system keeps its original behavior.</string>
+    <string name="wake_hook_root_needed">Root commands are off, so the power key target cannot be read or changed.</string>
+    <string name="wake_assistant_group">Default digital assistant</string>
+    <string name="wake_voice_group">Voice wake-up</string>
+    <string name="wake_panel_note">Waking Mika opens the assistant panel, never the main app. The power button starts quietly so you can type; the wake word starts listening right away.</string>
+    <string name="wake_keyguard_note">Lock-screen wake-up is not enabled yet; unlock the phone first, then wake Mika.</string>
+</resources>

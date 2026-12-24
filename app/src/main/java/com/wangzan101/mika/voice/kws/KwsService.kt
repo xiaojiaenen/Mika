@@ -114,11 +114,9 @@ class KwsService : Service() {
     private fun wakeAssistant() {
         val opened = runCatching { MikaVoiceInteractionService.showSession(startListening = true) }.getOrDefault(false)
         if (opened) return
-        // 没绑成语音交互服务(用户没设成默认助理)时,退到 ACTION_VOICE_COMMAND 入口
+        // 没绑成语音交互服务(用户没设成默认助理)时,退到专用助手浮层并自动开听,不打开主界面
         runCatching {
-            startActivity(Intent(this, com.wangzan101.mika.assist.MikaAssistActivity::class.java)
-                .setAction(Intent.ACTION_VOICE_COMMAND)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            com.wangzan101.mika.assist.WakeOverlayActivity.start(this, startListening = true)
         }.onFailure { Log.w(TAG, "cannot open assistant from background: ${it.javaClass.simpleName}") }
     }
 

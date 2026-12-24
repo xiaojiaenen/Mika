@@ -1,7 +1,7 @@
 package com.wangzan101.mika.settings.ui
 
 /** 设置里能进入的子页面;[Home] 是设置首页,[Advanced] 只放扩展和排查、调试用的入口。 */
-enum class SettingsPage { Home, Advanced, AppAccess, PhoneOps, MessagingChannels, Wechat, Telegram, Discord, Slack, AppPace, Capsule, CapsuleEntries, Language, Recommendations, Sandbox, Plugins, EnvVars, SelfCheck, ComputerAccess, McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, ProactiveDiag, Backup, WebSearch, Permissions }
+enum class SettingsPage { Home, Advanced, AppAccess, PhoneOps, MessagingChannels, Wechat, Telegram, Discord, Slack, AppPace, Capsule, CapsuleEntries, Wake, Language, Recommendations, Sandbox, Plugins, EnvVars, SelfCheck, ComputerAccess, McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, ProactiveDiag, Backup, WebSearch, Permissions }
 
 /**
  * 子页的上一层。顶栏返回按钮和系统返回键都按这张表走,不要在各子页各记一遍——
@@ -10,7 +10,7 @@ enum class SettingsPage { Home, Advanced, AppAccess, PhoneOps, MessagingChannels
 internal fun SettingsPage.parent(): SettingsPage = when (this) {
     SettingsPage.Home -> SettingsPage.Home
     SettingsPage.Advanced, SettingsPage.PhoneOps,
-    SettingsPage.MessagingChannels, SettingsPage.Capsule,
+    SettingsPage.MessagingChannels, SettingsPage.Capsule, SettingsPage.Wake,
     SettingsPage.Language, SettingsPage.Recommendations,
     SettingsPage.Proactive, SettingsPage.Backup, SettingsPage.WebSearch,
     SettingsPage.ComputerAccess, SettingsPage.McpServers, SettingsPage.Permissions -> SettingsPage.Home

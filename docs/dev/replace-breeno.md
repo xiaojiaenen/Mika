@@ -38,8 +38,10 @@ Movo/Eta 的解法就是 hook 这个方法,按「目标」分发:
 | LSPosed 模块骨架(libxposed 102,配置通道,CI) | ✅ 有 | `companions/mika-hook/` |
 | 个人数据(短信/通话/通讯录/日历/健康/媒体) | ✅ 有 | `core/cap/phonedata/` |
 | Root 工具(11 个,含抓包/文件/后台命令) | ✅ 有 | `core/cap/root/` |
-| **电源键接管(system_server hook)** | ❌ 缺 | 待建 |
-| **小布记忆(com.oplus.aimemory)** | ❌ 缺 | 待建 |
+| **电源键接管(system_server hook)** | ✅ 已实现,默认保持小布,可在「唤醒与对话」切换目标 | `companions/mika-hook/src/main/java/com/wangzan101/mika/hook/SystemServerHooks.kt`, `app/assistant/WakeRouting.kt` |
+| **唤醒与对话设置页 / 兜底面板** | ✅ 已实现(电源键三档、默认助理角色、语音唤醒) | `app/assistant/ui/WakeAndConversationScreen.kt`, `app/assist/WakeOverlayActivity.kt` |
+| **本地语音唤醒「你好米卡」** | ✅ 已实现,待发声验收 | `app/voice/kws/`, `docs/dev/assistant.md` |
+| **小布记忆(com.oplus.aimemory)** | ✅ 已实现(进程内只读桥) | `companions/mika-hook/src/main/java/com/wangzan101/mika/hook/MemoryHostDatabase.kt`, `core/cap/root/BreenoMemoryTool.kt` |
 | **ColorOS 私有数据(便签/录音摘要)** | ❌ 缺 | 待建 |
 | **一圈即搜** | ❌ 缺 | 待建 |
 | 通知历史本地库 | ❌ 缺 | 待建 |

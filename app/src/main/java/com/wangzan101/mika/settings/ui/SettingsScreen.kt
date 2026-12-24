@@ -324,6 +324,7 @@ fun SettingsScreen(
             memorySummary = rememberMemorySummary(remember { MemoryRuntime.of(context) }).value,
             onOpenMemory = onOpenMemory, onOpenSkills = onOpenSkills,
             capsuleMode = capsuleMode, onOpenCapsule = { page = SettingsPage.Capsule },
+            onOpenWake = { page = SettingsPage.Wake },
             language = language, onOpenLanguage = { page = SettingsPage.Language },
             onOpenBackup = { page = SettingsPage.Backup },
             onOpenPersonas = onOpenPersonas,
@@ -428,6 +429,7 @@ fun SettingsScreen(
             onOpenEntries = { page = SettingsPage.CapsuleEntries },
         )
         SettingsPage.CapsuleEntries -> CapsuleEntriesScreen(onBack = back)
+        SettingsPage.Wake -> com.wangzan101.mika.assistant.ui.WakeAndConversationScreen(onBack = back)
         SettingsPage.Plugins -> PluginsScreen(
             pluginRegistry, onBack = back,
             envVarCount = envVars.changes.collectAsState(envVars.all()).value.size,
@@ -557,6 +559,8 @@ internal fun SettingsContent(
     /** 悬浮胶囊此刻的选择,写在「悬浮胶囊」一行的右边。 */
     capsuleMode: CapsuleMode = CapsuleMode.DEFAULT,
     onOpenCapsule: () -> Unit = {},
+    /** 「唤醒与对话」入口:电源键长按、默认数字助理、本地语音唤醒都收在这一页。 */
+    onOpenWake: () -> Unit = {},
     /** 此刻选的界面语言,写在「语言与外观」一行的右边。 */
     language: AppLanguage = AppLanguage.System,
     onOpenLanguage: () -> Unit = {},
@@ -668,10 +672,13 @@ internal fun SettingsContent(
         }
         }
 
-        // 界面:悬浮胶囊、语言与外观(通知开没开、弹不弹出在权限页「通知」一行)
+        // 界面:怎么叫出 Mika、悬浮胶囊、语言与外观
         CardGap()
         GroupCard {
-            ListRow(MikaIcons.Ring, CapsuleSettingsCopy.TITLE, first = true, onClick = onOpenCapsule) {
+            ListRow(MikaIcons.Mic, stringResource(R.string.wake_page_title), first = true, onClick = onOpenWake) {
+                RowChevron()
+            }
+            ListRow(MikaIcons.Ring, CapsuleSettingsCopy.TITLE, onClick = onOpenCapsule) {
                 RowValue(if (capsuleMode == CapsuleMode.Off) stringResource(R.string.state_turned_off) else CapsuleSettingsCopy.label(capsuleMode))
                 RowChevron()
             }

@@ -374,6 +374,14 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <!-- 未设默认数字助理时电源键/唤醒词的兜底面板:只画助手面板,不打开主界面 -->
+        <activity
+            android:name=".assist.WakeOverlayActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service
             android:name=".assist.MikaVoiceInteractionService"
             android:exported="true"
