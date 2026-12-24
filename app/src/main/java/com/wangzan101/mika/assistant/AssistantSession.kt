@@ -31,6 +31,7 @@ import com.wangzan101.mika.core.screen.user.CapturedScreen
 import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.animationsOff
 import com.wangzan101.mika.voice.HoldToTalk
 import com.wangzan101.mika.voice.SpeechFailure
 import com.wangzan101.mika.voice.ui.VoiceCopy
@@ -109,6 +110,11 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         window?.window?.let {
             WindowCompat.setDecorFitsSystemWindows(it, false)
             it.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            it.setDimAmount(0f)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) runCatching {
+                it.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                it.setBackgroundBlurRadius(24)
+            }
         }
     }
 
@@ -117,7 +123,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         setViewTreeSavedStateRegistryOwner(owners)
         setViewTreeViewModelStoreOwner(owners)
         setContent {
-            MikaTheme {
+            MikaTheme(reduceMotion = animationsOff(context)) {
                 AssistantPanel(
                     ui, talk,
                     onSend = { send(null) },

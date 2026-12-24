@@ -1,7 +1,9 @@
 package com.wangzan101.mika.assist
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,6 +17,7 @@ import com.wangzan101.mika.capsule.CapsuleVoice
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.MainActivity
 import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.animationsOff
 import com.wangzan101.mika.voice.HoldToTalk
 import com.wangzan101.mika.voice.SpeechFailure
 import com.wangzan101.mika.voice.ui.VoiceCopy
@@ -42,12 +45,16 @@ class WakeOverlayActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val startListening = intent?.getBooleanExtra(EXTRA_START_LISTENING, false) == true
-        // 面板自己带 0.32 的半透明底色,别让系统再叠一层变暗
+        // 面板自己带半透明玻璃底,别让系统再叠一层变暗;Android 12+ 把后面的画面磨砂,层次更像系统浮层
         window.setDimAmount(0f)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) runCatching {
+            window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            window.setBackgroundBlurRadius(24)
+        }
         WindowCompat.setDecorFitsSystemWindows(window, false)
         talk = CapsuleTalk(this, { app.voice }, scope, ::spoken)
         setContent {
-            MikaTheme {
+            MikaTheme(reduceMotion = animationsOff(this)) {
                 AssistantPanel(
                     ui, talk,
                     onSend = { send(null) },
