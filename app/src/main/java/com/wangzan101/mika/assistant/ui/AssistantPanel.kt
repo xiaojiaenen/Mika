@@ -2,7 +2,9 @@ package com.wangzan101.mika.assistant.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -246,9 +248,10 @@ private fun VoiceStage(ui: AssistantUi, talk: CapsuleTalk, onOpenMika: () -> Uni
             }
             Text(status, style = MikaType.Label, color = colors.accent, maxLines = 1)
             Spacer(Modifier.height(3.dp))
-            when (state) {
+            val current = state
+            when (current) {
                 is HoldToTalk.State.Listening -> Text(
-                    (state.stable + state.tail).ifBlank { stringResource(R.string.assistant_hint) },
+                    (current.stable + current.tail).ifBlank { stringResource(R.string.assistant_hint) },
                     style = MikaType.Body, color = colors.ink, maxLines = 4, overflow = TextOverflow.Ellipsis,
                 )
                 HoldToTalk.State.Converting -> Text(
@@ -312,9 +315,10 @@ private fun ScreenRow(ui: AssistantUi, onShareChoice: (Int) -> Unit) {
 private fun MicButton(talk: CapsuleTalk, onTap: () -> Unit, onHoldStart: () -> Unit, onHoldEnd: () -> Unit) {
     val colors = MikaTheme.colors
     val listening = talk.active && !talk.released
-    val pulse = if (listening && !MikaTheme.reduceMotion) rememberInfiniteTransition(label = "mic-pulse").animateFloat(
+    val pulseRaw = rememberInfiniteTransition(label = "mic-pulse").animateFloat(
         1f, 1.08f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "mic-pulse",
-    ).value else 1f
+    ).value
+    val pulse = if (listening && !MikaTheme.reduceMotion) pulseRaw else 1f
     val desc = stringResource(R.string.assistant_mic)
     Box(
         Modifier.size(40.dp).graphicsLayer { scaleX = pulse; scaleY = pulse }

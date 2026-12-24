@@ -14,6 +14,7 @@ import com.wangzan101.mika.assistant.AssistantUi
 import com.wangzan101.mika.assistant.ui.AssistantPanel
 import com.wangzan101.mika.capsule.CapsuleTalk
 import com.wangzan101.mika.capsule.CapsuleVoice
+import com.wangzan101.mika.capsule.handIn
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.MainActivity
 import com.wangzan101.mika.ui.theme.MikaTheme

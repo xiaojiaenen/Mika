@@ -2,13 +2,13 @@ package com.wangzan101.mika.assistant.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,9 +59,10 @@ internal fun WakeOrb(
             appear.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 380f, visibilityThreshold = 0.001f))
         }
     }
-    val breath = if (reduceMotion) 0f else rememberInfiniteTransition(label = "wake-orb-breath").animateFloat(
+    val breathRaw = rememberInfiniteTransition(label = "wake-orb-breath").animateFloat(
         0f, 1f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "wake-orb-breath",
     ).value
+    val breath = if (reduceMotion) 0f else breathRaw
     val glow = (0.10f + 0.08f * breath + 0.16f * level) * appear.value
 
     Box(modifier, contentAlignment = Alignment.Center) {
